@@ -278,7 +278,6 @@ import services.backend.tools.macro_recorder
 import services.backend.router.dynamic_model_router
 import services.backend.tools.offline_vision_tools
 import services.backend.tools.voice_persona_tools
-import services.backend.tools.context_fusion_tools
 import services.backend.tools.document_tools
 import services.backend.tools.obsidian_tools
 import services.backend.tools.browser_operator_tools
@@ -504,6 +503,7 @@ import services.backend.tools.desktop_vision_telemetry_tools
 import services.backend.tools.clipboard_tools
 import services.backend.tools.data_transform_tools
 import services.backend.tools.context_fusion_tools
+import services.backend.tools.data_pipe_tools
 
 
 

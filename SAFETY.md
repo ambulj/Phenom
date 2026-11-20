@@ -5053,3 +5053,17 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 ### 2. Tool Tier Classifications
 - `capture_active_context_fusion`: **Tier 0** (Captures unified multi-app snapshot of active desktop state). Read-only inspection, zero state mutation.
+
+## 121. Sovereign Cross-App Data Pipe & Cursor Insertion Dispatcher (Phase 57-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Rule 8 Anti-Checkout Barrier Invariant (`INTEROP-04.1`, `INTEROP-04.2`, Rule 8)**:
+   - "Payments are impossible by construction. Fill carts and stop. Never type or store passwords."
+   - Any attempt to pipe text into windows containing "Checkout", "Payment", "Place Order", "Buy Now", "Password", or "PIN" in their title or process metadata immediately raises `SafetyViolationError`.
+2. **Non-Destructive Clipboard Preservation (`INTEROP-04.3`)**:
+   - The user's active clipboard contents are captured prior to dispatch and restored immediately following injection, ensuring the operator's active copy-paste workflow is never overwritten.
+3. **ActionLog Auditing & Privacy (`INTEROP-04.4`, Rules 2, 11)**:
+   - Every dispatch is written to `action_log`. Character counts and target application names are logged; raw payload text is omitted (Rule 11).
+
+### 2. Tool Tier Classifications
+- `pipe_data_to_application`: **Tier 1** (Injects data payload into target desktop application window after Rule 8 barrier check). Requires operator preview / confirmation.
