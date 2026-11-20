@@ -4796,6 +4796,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `inspect_photo_index_stats`: **Tier 0** (Returns photo metrics, camera model distribution, and asserts Rule 6 compliance). Read-only diagnostic tool.
 - `index_photo_file`: **Tier 1** (Performs read-only visual and EXIF feature extraction and indexes a photo). Workspace indexing operation, requires confirmation preview.
 
+---
+
+## 106. Natural Language Query Intent Parser & Query Expansion Synthesizer (Phase 54-04)
+
+### 1. Invariants & Safety Guarantees
+1. **100% Offline Local Query Parsing & Expansion (`SEARCH-04.1`, `SEARCH-04.2`)**:
+   - Natural language query decomposition and semantic thesaurus expansion execute strictly in-memory on the local machine using deterministic regex parsers and an offline engineering lexicon. Zero user search terms or queries are ever sent to external cloud APIs (Rule 4).
+2. **Transparent Query Plan Inspectability (`SEARCH-04.3`)**:
+   - `explain_search_query_plan` exposes the exact facet filters, date ranges, and expanded concepts derived from user queries for auditability and transparency.
+
+### 2. Tool Tier Classifications
+- `parse_and_execute_deep_search`: **Tier 0** (Parses natural language query into structured facets and executes hybrid search). Read-only query execution, runs automatically and logged.
+- `explain_search_query_plan`: **Tier 0** (Explains how a query is parsed into filters, keywords, and expansions without executing). Read-only inspection tool.
+
 
 
 

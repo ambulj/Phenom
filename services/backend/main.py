@@ -490,6 +490,7 @@ import services.backend.tools.swarm_refactor_telemetry_tools
 import services.backend.tools.deep_search_core_tools
 import services.backend.tools.deep_search_crawler_tools
 import services.backend.tools.photo_search_tools
+import services.backend.tools.search_query_tools
 
 
 
