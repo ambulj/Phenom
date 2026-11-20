@@ -4823,6 +4823,25 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 ### 2. Tool Tier Classifications
 - `broadcast_search_telemetry`: **Tier 0** (Gathers search execution metrics, results, and plan explanation for CyberHUD). Read-only broadcast, runs automatically and logged.
 
+---
+
+## 108. Sovereign Playwright Session Manager & Anti-Bot Sandboxed Context (Phase 55-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Isolated Ephemeral Sandboxing (`BROWSE-01.1`, `BROWSE-01.2`)**:
+   - Every browser session runs inside an isolated ephemeral context with dedicated temporary user data storage. Upon session closure, the directory is immediately shredded and unlinked, preventing any persistent cookies, tracking tokens, or history from remaining on disk (Rule 4).
+2. **Ad & Telemetry Route Interception (`BROWSE-01.3`)**:
+   - Built-in Playwright network request router actively inspects outgoing requests and drops connections to known tracking networks, advertising domains, and telemetry beacons, minimizing bandwidth and preventing surveillance leakage.
+3. **Guardian Emergency Kill Switch Integration (`BROWSE-01.1`, Rule 3)**:
+   - All Playwright driver and Chromium browser subprocess PIDs are registered with the Guardian Kill Switch (`guardian.track_pid`), and emergency callbacks trigger synchronous session detachment, guaranteeing instant $< 25.0\text{ ms}$ process termination upon emergency stop.
+
+### 2. Tool Tier Classifications
+- `launch_browser_session`: **Tier 1** (Starts an isolated Playwright Chromium instance with ephemeral storage). Reversible process lifecycle, runs with confirmation/logging.
+- `navigate_browser_session`: **Tier 1** (Navigates active browser session to target URL and captures page telemetry). Reversible navigation.
+- `close_browser_session`: **Tier 1** (Closes browser session, terminates subprocesses, and shreds ephemeral user data directory). Reversible process cleanup.
+- `inspect_browser_session_state`: **Tier 0** (Inspects active session telemetry, URLs, and ad-blocking metrics). Read-only inspection, runs automatically and logged.
+
+
 
 
 
