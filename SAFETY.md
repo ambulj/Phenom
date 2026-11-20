@@ -4964,3 +4964,21 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 ### 2. Tool Tier Classifications
 - `capture_desktop_perception`: **Tier 0** (Perceives in-memory window/desktop bitmap and extracts visible text tokens with bounding boxes). Read-only perception, zero state mutation.
 - `ground_desktop_target`: **Tier 0** (Resolves natural language text label or button name to screen pixel coordinates). Read-only coordinate resolution.
+
+## 115. Safe Native Desktop Action Dispatcher & Rule 8 Barrier (Phase 56-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Rule 8 Anti-Checkout Barrier Invariant (`VISION-03.1`, Rule 8)**:
+   - "Payments are impossible by construction. Fill carts and stop. Never type or store passwords."
+   - Any attempt to click purchase triggers ("Place Order", "Buy Now", "Pay Now", "Subscribe", "Checkout") immediately raises `SafetyViolationError` prior to any mouse movement or keystroke dispatch.
+   - Permitted shopping additions ("Add to Cart", "Add to Bag") pass through safely.
+2. **Credential Typing Barrier (`VISION-03.2`, Rule 8)**:
+   - Any attempt to type into sensitive fields ("password", "pin", "cvv", "credit card", "security code") raises `SafetyViolationError`.
+3. **Action Logging & Guardian Kill Switch (`VISION-03.3`, Rules 2, 3)**:
+   - Every dispatched click, keystroke batch, or window focus is written to `action_log`. Keystroke contents are masked to length only (Rule 11).
+   - Under Guardian kill switch halt, all action tools raise `RuntimeError` immediately with zero input event emissions.
+
+### 2. Tool Tier Classifications
+- `execute_safe_desktop_click`: **Tier 1** (Clicks desktop UI element or coordinate after pre-action Rule 8 check). Requires operator preview / confirmation.
+- `execute_safe_desktop_type`: **Tier 1** (Types text into focused desktop control after credential barrier check). Requires operator preview / confirmation.
+- `focus_desktop_window`: **Tier 0** (Brings application window to foreground). Read-only window focus, no input mutation.

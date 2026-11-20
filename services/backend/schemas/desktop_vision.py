@@ -112,3 +112,33 @@ class GroundingMatch(BaseModel):
     center_x: int = Field(description="Target center X coordinate for clicking")
     center_y: int = Field(description="Target center Y coordinate for clicking")
     source: str = Field(default="UIA", description="Perception source: 'UIA' or 'OCR'")
+
+
+
+class DesktopActionType(str, Enum):
+    """Supported native desktop automation action types."""
+    CLICK_CONTROL = "CLICK_CONTROL"
+    CLICK_COORDINATES = "CLICK_COORDINATES"
+    TYPE_TEXT = "TYPE_TEXT"
+    FOCUS_WINDOW = "FOCUS_WINDOW"
+
+
+class DesktopActionRequest(BaseModel):
+    """Specification for a native desktop input action."""
+    action_type: DesktopActionType = Field(description="Action type to dispatch")
+    hwnd: Optional[int] = Field(default=None, description="Target window HWND")
+    control_id: Optional[str] = Field(default=None, description="Target accessible control ID")
+    target_name: Optional[str] = Field(default=None, description="Target label, button text, or element description")
+    x: Optional[int] = Field(default=None, description="Screen X coordinate for coordinate clicks")
+    y: Optional[int] = Field(default=None, description="Screen Y coordinate for coordinate clicks")
+    text: Optional[str] = Field(default=None, description="Text string to type")
+    reason: str = Field(default="", description="Operator or agent rationale for executing this desktop action")
+
+
+class DesktopActionResult(BaseModel):
+    """Outcome of a dispatched desktop automation action."""
+    success: bool = Field(description="Whether the action dispatched successfully")
+    action_type: DesktopActionType = Field(description="Action type executed")
+    target_description: str = Field(description="Description of target control or coordinates")
+    execution_duration_ms: float = Field(default=0.0, description="Dispatch latency in milliseconds")
+    error_message: Optional[str] = Field(default=None, description="Error details if action failed or blocked")
