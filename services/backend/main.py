@@ -471,6 +471,8 @@ import services.backend.tools.streaming_vad_tools
 from services.backend.voice.streaming_vad_filter import streaming_vad
 import services.backend.tools.streaming_whisper_tools
 from services.backend.voice.streaming_whisper_engine import streaming_whisper_engine
+import services.backend.tools.neural_tts_tools
+from services.backend.voice.neural_tts_engine import neural_tts_engine
 
 
 

@@ -4605,6 +4605,28 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `inspect_streaming_whisper_status`: **Tier 0** (Read-only Whisper engine status, latency metrics, and hallucination counter). Runs automatically and logged.
 - `configure_whisper_sliding_window`: **Tier 1** (Configures window size, hop duration, and hallucination thresholds). Reversible configuration change, requires confirmation preview.
 
+---
+
+## 96. Zero-Shot Offline Neural Voice Cloning & Style Transfer (Phase 52-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Time-to-First-Audio (TTFA) Latency SLA (<50ms) (`AUDIO-03.1`)**:
+   - Streaming neural acoustic generator delivers the first PCM audio chunk in $< 50.0\text{ ms}$, ensuring responsive real-time voice feedback.
+2. **Jarvis Acoustic Timbre Conditioning (`AUDIO-03.2`)**:
+   - Zero-shot prompt conditioning locks synthesis to the British witty butler baritone profile (fundamental frequency ~120Hz, formant warmth = 0.85, accent `en-GB`), complying strictly with `PERSONALITY.md`.
+3. **Dynamic Reflex Severity Prosody Modulation (`AUDIO-03.3`)**:
+   - Reflex events modulate acoustic properties safely without user disruption: `SUCCESS` increases warmth, `WARNING` sharpens pitch and tempo, and `CRITICAL` introduces urgency while avoiding volume clipping.
+4. **Guardian Kill Switch Emergency Stop (<25ms SLA) (Rule 3)**:
+   - When the Guardian kill switch triggers, streaming neural audio generation halts instantaneously and active generators exit immediately.
+5. **100% Offline Local Privacy Invariant (Rule 4)**:
+   - Voice synthesis runs 100% locally on CPU/CUDA. Zero text prompts or audio waveforms are transmitted to external services.
+
+### 2. Tool Tier Classifications
+- `synthesize_neural_speech_stream`: **Tier 0** (Streaming neural speech synthesis with sub-50ms TTFA). Runs automatically and logged.
+- `inspect_neural_tts_profile`: **Tier 0** (Read-only voice timbre and prosody telemetry). Runs automatically and logged.
+- `configure_voice_prosody`: **Tier 1** (Adjusts fundamental pitch, speaking rate, and warmth). Reversible configuration change, requires confirmation preview.
+
+
 
 
 

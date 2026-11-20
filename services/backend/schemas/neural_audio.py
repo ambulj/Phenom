@@ -114,3 +114,45 @@ class StreamingWhisperStatus(BaseModel):
     last_transcript: str = ""
     is_offline_guaranteed: bool = True
 
+
+class VoiceTimbreStyle(str, Enum):
+    """Acoustic persona timbres for zero-shot neural voice cloning."""
+    JARVIS_BRITISH_BUTLER = "JARVIS_BRITISH_BUTLER"
+    TACTICAL_EXECUTIVE = "TACTICAL_EXECUTIVE"
+    CALM_CONCISE = "CALM_CONCISE"
+
+
+class ProsodyModulationConfig(BaseModel):
+    """Dynamic emotion and prosody adjustments matching reflex severity."""
+    timbre: VoiceTimbreStyle = Field(default=VoiceTimbreStyle.JARVIS_BRITISH_BUTLER)
+    pitch_scale: float = Field(default=1.0, ge=0.5, le=2.0, description="Fundamental frequency multiplier")
+    tempo_scale: float = Field(default=1.0, ge=0.5, le=2.0, description="Speaking rate multiplier")
+    warmth: float = Field(default=0.85, ge=0.0, le=1.0, description="Harmonic depth / butler warmth")
+    urgency: float = Field(default=0.0, ge=0.0, le=1.0, description="Acoustic tension for critical alerts")
+    accent: str = Field(default="en-GB", description="British accent code")
+
+
+class SynthesizedAudioStreamChunk(BaseModel):
+    """Streaming audio chunk emitted during neural voice synthesis."""
+    chunk_index: int = Field(default=0, ge=0)
+    samples: List[float] = Field(default_factory=list, description="PCM float32 samples [-1.0, 1.0]")
+    samples_count: int = Field(default=0, ge=0)
+    sample_rate: int = Field(default=24000, description="Sample rate in Hz (24kHz studio)")
+    duration_ms: float = Field(default=0.0, ge=0.0)
+    ttfa_ms: float = Field(default=0.0, ge=0.0, description="Time to first audio in ms (<50ms)")
+    is_first_chunk: bool = False
+    is_last_chunk: bool = False
+    timbre: VoiceTimbreStyle = VoiceTimbreStyle.JARVIS_BRITISH_BUTLER
+    timestamp: float = Field(default_factory=time.time)
+
+
+class NeuralTTSStatus(BaseModel):
+    """Operational telemetry for the neural speech synthesizer."""
+    is_active: bool = True
+    active_timbre: VoiceTimbreStyle = VoiceTimbreStyle.JARVIS_BRITISH_BUTLER
+    average_ttfa_ms: float = 0.0
+    total_chunks_streamed: int = 0
+    total_utterances_synthesized: int = 0
+    is_offline_guaranteed: bool = True
+
+
