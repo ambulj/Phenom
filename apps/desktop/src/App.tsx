@@ -103,6 +103,7 @@ import { WorkflowHandoffCard } from './components/CyberHUD/WorkflowHandoffCard';
 import { ReflexRadarOverlay } from './components/CyberHUD/ReflexRadarOverlay';
 import { SpatialAudioHUD } from './components/CyberHUD/SpatialAudioHUD';
 import { SwarmRefactorHUD } from './components/CyberHUD/SwarmRefactorHUD';
+import { SpotlightSearchModal } from './components/CyberHUD/SpotlightSearchModal';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
 
@@ -280,6 +281,8 @@ export const App: React.FC = () => {
   const [spatialAudioExternalEvent, setSpatialAudioExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showSwarmRefactorHUD, setShowSwarmRefactorHUD] = useState<boolean>(true);
   const [swarmRefactorExternalEvent, setSwarmRefactorExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showSpotlightSearch, setShowSpotlightSearch] = useState<boolean>(false);
+  const [spotlightExternalEvent, setSpotlightExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showAgentSwarmMesh, setShowAgentSwarmMesh] = useState<boolean>(false);
   const [agentSwarmMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTaskAuctionProtocol, setShowTaskAuctionProtocol] = useState<boolean>(false);
@@ -580,6 +583,9 @@ export const App: React.FC = () => {
           } else if (mtype === 'SWARM_REFACTOR_TELEMETRY' || mtype.startsWith('swarm_refactor.')) {
             setSwarmRefactorExternalEvent({ type: mtype, payload });
             setShowSwarmRefactorHUD(true);
+          } else if (mtype === 'DESKTOP_SEARCH_TELEMETRY' || mtype.startsWith('spotlight.') || mtype.startsWith('desktop_search.')) {
+            setSpotlightExternalEvent({ type: mtype, payload });
+            setShowSpotlightSearch(true);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
             setWorkflowBatchApprovalExternalEvent({ type: mtype, payload });
             setShowWorkflowBatchApproval(true);
@@ -1078,6 +1084,13 @@ export const App: React.FC = () => {
   useEffect(() => {
 
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
+
+      // Ctrl+Shift+F triggers Spotlight Deep Search Modal (Milestone 54)
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        setShowSpotlightSearch((prev) => !prev);
+        return;
+      }
 
       // Alt+Space or Ctrl+Space triggers Voice push-to-talk (Task 6E.10)
       if ((e.altKey && (e.code === 'Space' || e.key === ' ')) || (e.ctrlKey && (e.code === 'Space' || e.key === ' '))) {
@@ -1908,6 +1921,18 @@ export const App: React.FC = () => {
           }}
         />
       )}
+
+      {/* CyberHUD Spotlight Deep Search Modal (Phase 54-05) */}
+      <SpotlightSearchModal
+        isOpen={showSpotlightSearch}
+        onClose={() => setShowSpotlightSearch(false)}
+        externalEvent={spotlightExternalEvent}
+        sendMessage={(msg) => {
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify(msg));
+          }
+        }}
+      />
 
       {/* Dynamic Micro-Sandbox & AST Jail HUD (SEC-04, ENV-02) */}
       {showSandboxExecutionJail && (
