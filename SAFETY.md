@@ -4626,6 +4626,28 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `inspect_neural_tts_profile`: **Tier 0** (Read-only voice timbre and prosody telemetry). Runs automatically and logged.
 - `configure_voice_prosody`: **Tier 1** (Adjusts fundamental pitch, speaking rate, and warmth). Reversible configuration change, requires confirmation preview.
 
+---
+
+## 97. Spatial 3D Audio Positioning & Soundstage Engine (Phase 52-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time Bounding Box to Vector Translation (`AUDIO-04.1`)**:
+   - Foreground window coordinates are translated in real time into normalized listener vectors $(x, y, z)$ where $x \in [-1.0, 1.0]$, $y \in [-1.0, 1.0]$, and $z = \text{listener distance}$.
+2. **Multi-Monitor HRTF Interpolation (`AUDIO-04.2`)**:
+   - Panning azimuth and elevation are smoothly interpolated using exponential smoothing ($\alpha = 0.30$) across multi-monitor topologies (e.g. primary $[0, 1920]$ and secondary $[1920, 3840]$), preventing acoustic jarring or speaker crackle.
+3. **Graceful Centering Fallback (`AUDIO-04.3`)**:
+   - When no window is focused, or when windows are minimized, hidden, or backgrounded, the soundstage automatically smoothly returns to center $(0.0, 0.0, z)$ with stereo pan $0.0$.
+4. **Guardian Kill Switch Emergency Centering (<25ms SLA) (Rule 3)**:
+   - When the Guardian kill switch triggers, the spatial soundstage instantly snaps to neutral center $(0.0, 0.0, z)$, neutralizing all directional bias.
+5. **Local-First Privacy Invariant (Rule 4)**:
+   - All window coordinate tracking and audio coordinate math occur entirely in local memory with zero external telemetric reporting.
+
+### 2. Tool Tier Classifications
+- `resolve_spatial_soundstage_position`: **Tier 0** (Calculates 3D audio coordinates, azimuth, elevation, and pan for a window). Runs automatically and logged.
+- `inspect_spatial_soundstage_state`: **Tier 0** (Read-only soundstage telemetry and active orientation). Runs automatically and logged.
+- `configure_spatial_soundstage`: **Tier 1** (Configures screen geometry, multi-monitor layout, and smoothing factor). Reversible configuration change, requires confirmation preview.
+
+
 
 
 

@@ -156,3 +156,54 @@ class NeuralTTSStatus(BaseModel):
     is_offline_guaranteed: bool = True
 
 
+class MultiMonitorLayout(str, Enum):
+    """Multi-monitor desktop display topology."""
+    SINGLE = "SINGLE"
+    DUAL_HORIZONTAL = "DUAL_HORIZONTAL"
+    DUAL_VERTICAL = "DUAL_VERTICAL"
+    TRIPLE_HORIZONTAL = "TRIPLE_HORIZONTAL"
+
+
+class SpatialCoordinates3D(BaseModel):
+    """Normalized 3D coordinates relative to listener origin (0, 0, 0)."""
+    x: float = Field(default=0.0, ge=-2.0, le=2.0, description="Lateral position: -1.0 (left) to 1.0 (right)")
+    y: float = Field(default=0.0, ge=-2.0, le=2.0, description="Vertical position: -1.0 (bottom) to 1.0 (top)")
+    z: float = Field(default=1.0, ge=0.1, le=5.0, description="Depth / forward distance from listener")
+
+
+class SpatialSoundstageOrientation(BaseModel):
+    """Calculated 3D audio soundstage orientation and HRTF parameters."""
+    coordinates: SpatialCoordinates3D = Field(default_factory=SpatialCoordinates3D)
+    azimuth_deg: float = Field(default=0.0, ge=-180.0, le=180.0, description="Azimuth angle in degrees (-90 left, +90 right)")
+    elevation_deg: float = Field(default=0.0, ge=-90.0, le=90.0, description="Elevation angle in degrees (-45 down, +45 up)")
+    distance: float = Field(default=1.0, ge=0.1, le=5.0, description="Euclidean distance from listener")
+    pan_stereo: float = Field(default=0.0, ge=-1.0, le=1.0, description="Normalized stereo pan: -1.0 (left) to +1.0 (right)")
+    hrtf_filtering_enabled: bool = True
+    monitor_id: int = Field(default=0, ge=0, description="Display monitor index")
+    is_centered_fallback: bool = False
+    timestamp: float = Field(default_factory=time.time)
+
+
+class SpatialSoundstageConfig(BaseModel):
+    """Configuration for desktop multi-monitor spatial audio soundstage."""
+    layout: MultiMonitorLayout = Field(default=MultiMonitorLayout.DUAL_HORIZONTAL)
+    primary_width: int = Field(default=1920, ge=640)
+    primary_height: int = Field(default=1080, ge=480)
+    secondary_width: int = Field(default=1920, ge=0)
+    secondary_height: int = Field(default=1080, ge=0)
+    listener_distance_meters: float = Field(default=0.75, ge=0.2, le=3.0, description="Nominal distance from listener to screen")
+    smoothing_alpha: float = Field(default=0.30, ge=0.05, le=1.0, description="Exponential moving average interpolation factor")
+    enable_hrtf: bool = Field(default=True, description="Enable Head-Related Transfer Function simulation")
+
+
+class SpatialSoundstageStatus(BaseModel):
+    """Operational telemetry for the spatial audio soundstage engine."""
+    is_active: bool = True
+    current_orientation: SpatialSoundstageOrientation = Field(default_factory=SpatialSoundstageOrientation)
+    is_fallback_active: bool = False
+    active_window_title: Optional[str] = None
+    target_monitor_id: int = 0
+    total_repositions: int = 0
+
+
+
