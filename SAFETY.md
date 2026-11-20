@@ -4563,6 +4563,28 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `broadcast_reflex_telemetry`: **Tier 0** (Read-only telemetry aggregation for desktop CyberHUD). Runs automatically and logged.
 - `dispatch_telegram_reflex_alert`: **Tier 0** (Sanitized formatting and queuing of remote push alerts). Runs automatically and logged.
 
+---
+
+## Section 94: Streaming VAD & Acoustic Noise Suppression Governance (Milestone 52 Phase 1)
+
+### 1. Safety Policies & Invariants
+1. **Sub-15ms Speech Onset Detection (`AUDIO-01.1`)**:
+   - The streaming VAD filter calculates RMS energy and dBFS on incoming 16kHz audio sample buffers.
+   - Speech onset transitions must be detected within $< 15.0\text{ ms}$ to guarantee low conversational latency.
+2. **Dynamic Noise Gating (`AUDIO-01.2`)**:
+   - Acoustic noise gate suppresses audio samples below the dynamic threshold using spectral subtraction factor (85-90%), preventing false positives from keyboard typing or fan noise.
+3. **Instantaneous Acoustic Barge-In (<10ms SLA) (`AUDIO-01.3`)**:
+   - Whenever operator speech onset is detected while Phenom audio playback is active, an immediate `BargeInEvent` is dispatched.
+   - The audio playback engine must mute or duck output within $< 10.0\text{ ms}$ to yield the conversational floor to the operator.
+4. **Local-First Privacy Invariant (Rule 4)**:
+   - All audio frames processed by `StreamingVADFilter` reside strictly in local memory buffers.
+   - Raw audio samples are never forwarded to external cloud APIs or recorded to unencrypted disk logs.
+
+### 2. Tool Tier Classifications
+- `inspect_acoustic_stream_state`: **Tier 0** (Read-only VAD status, noise floor, SNR, and latency telemetry). Runs automatically and logged.
+- `process_audio_stream_frame`: **Tier 0** (In-memory frame processing, energy calculation, and barge-in check). Runs automatically and logged.
+- `configure_streaming_vad`: **Tier 1** (Updates noise gate threshold, attack, release, and hold settings). Requires confirmation preview.
+
 
 
 

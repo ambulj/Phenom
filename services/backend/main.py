@@ -467,6 +467,8 @@ import services.backend.tools.contextual_anchor_tools
 from services.backend.reflex import contextual_anchor_manager, action_suggester
 import services.backend.tools.reflex_telemetry_tools
 from services.backend.reflex import telegram_alert_stream
+import services.backend.tools.streaming_vad_tools
+from services.backend.voice.streaming_vad_filter import streaming_vad
 
 
 
