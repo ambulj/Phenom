@@ -4780,6 +4780,22 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `trigger_incremental_reindex`: **Tier 1** (Triggers filesystem crawl and index updates across monitored roots). Workspace indexing operation, requires confirmation preview.
 - `configure_search_crawler_roots`: **Tier 1** (Configures which root directories the search crawler is allowed to monitor). Filesystem scope modification, requires confirmation preview.
 
+---
+
+## 105. Read-Only Offline Multimodal Visual Asset & Photo Indexer (Phase 54-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Absolute AGENTS.md Rule 6 Enforcement (`SEARCH-03.1`)**:
+   - Photos and images are indexed and searched only. Never moved, renamed, edited, or deleted.
+   - `MultimodalPhotoIndexer` opens files exclusively in binary read-only (`"rb"`). The class contains zero write, delete, move, or rename methods by construction, verified programmatically by `is_rule_6_compliant`.
+2. **Local Multimodal Metadata & Color Extraction (`SEARCH-03.2`, `SEARCH-03.3`)**:
+   - Decodes EXIF metadata (camera make/model, timestamps, dimensions) and computes color distribution / dHash entirely in local memory using Pillow. Zero image data is sent to external cloud APIs (Rule 4).
+
+### 2. Tool Tier Classifications
+- `search_photos_multimodal`: **Tier 0** (Searches indexed photos using visual tags, scenes, color palettes, and EXIF metadata). Read-only query execution, runs automatically and logged.
+- `inspect_photo_index_stats`: **Tier 0** (Returns photo metrics, camera model distribution, and asserts Rule 6 compliance). Read-only diagnostic tool.
+- `index_photo_file`: **Tier 1** (Performs read-only visual and EXIF feature extraction and indexes a photo). Workspace indexing operation, requires confirmation preview.
+
 
 
 

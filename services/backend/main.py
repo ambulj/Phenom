@@ -489,6 +489,7 @@ from services.backend.swarm.worktree_test_runner import worktree_test_runner
 import services.backend.tools.swarm_refactor_telemetry_tools
 import services.backend.tools.deep_search_core_tools
 import services.backend.tools.deep_search_crawler_tools
+import services.backend.tools.photo_search_tools
 
 
 
