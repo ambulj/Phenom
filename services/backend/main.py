@@ -480,6 +480,9 @@ from services.backend.swarm.worktree_enclave_manager import worktree_enclave_man
 import services.backend.tools.swarm_refactor_consensus_tools
 from services.backend.swarm.task_auction_governor import task_auction_governor
 from services.backend.swarm.consensus_quorum_engine import consensus_quorum_engine
+import services.backend.tools.ast_refactor_tools
+from services.backend.swarm.ast_transformer import ast_transformer
+from services.backend.swarm.ast_safety_verifier import ast_safety_verifier
 
 
 

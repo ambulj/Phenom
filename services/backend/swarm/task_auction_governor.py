@@ -68,7 +68,7 @@ class TaskAuctionGovernor:
             self._allocations.clear()
             self._task_allocations.clear()
             self._task_to_agent.clear()
-            logger.warning("Guardian emergency halt executed in TaskAuctionGovernor: VRAM zeroized.")
+        logger.debug("Guardian emergency halt executed in TaskAuctionGovernor: VRAM zeroized.")
 
     @property
     def allocated_vram_mb(self) -> int:

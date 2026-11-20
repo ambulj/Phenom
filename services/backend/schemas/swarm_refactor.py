@@ -195,3 +195,48 @@ class ConsensusQuorumResult(BaseModel):
     reason: str
     votes_cast: int
     total_effective_weight: float
+
+
+# =========================================================================
+# Phase 53-03: AST-Level Refactoring & Semantic Code Transformer Schemas
+# =========================================================================
+
+class ASTTransformType(str, Enum):
+    """Supported semantic AST code transformation categories."""
+    PRUNE_UNUSED_IMPORTS = "PRUNE_UNUSED_IMPORTS"
+    INJECT_TYPE_ANNOTATIONS = "INJECT_TYPE_ANNOTATIONS"
+    MIGRATE_METHOD_SIGNATURE = "MIGRATE_METHOD_SIGNATURE"
+
+
+class ASTMutationEntry(BaseModel):
+    """Granular AST node modification entry."""
+    mutation_type: str = Field(description="Type of mutation, e.g., PRUNED_IMPORT, INJECTED_ANNOTATION")
+    target_node: str = Field(description="Node name or identifier mutated")
+    line_number: Optional[int] = Field(default=None, description="Original line number of mutation")
+    details: str = Field(default="", description="Human-readable description of AST mutation")
+
+
+class ASTSafetyReport(BaseModel):
+    """Semantic AST validation audit outcome."""
+    is_safe: bool = True
+    syntax_valid: bool = True
+    circular_dependencies_detected: bool = False
+    undefined_names_count: int = 0
+    undefined_names: List[str] = Field(default_factory=list)
+    violations: List[str] = Field(default_factory=list)
+    diagnostics: Optional[str] = None
+
+
+class ASTTransformResult(BaseModel):
+    """Outcome of an AST code transformation operation."""
+    success: bool = True
+    file_path: Optional[str] = None
+    original_code: str
+    transformed_code: str
+    diff_unified: str = Field(default="", description="Unified text diff of transformation")
+    mutations: List[ASTMutationEntry] = Field(default_factory=list)
+    mutations_count: int = 0
+    safety_report: ASTSafetyReport = Field(default_factory=ASTSafetyReport)
+    elapsed_ms: float = 0.0
+    error_message: Optional[str] = None
+

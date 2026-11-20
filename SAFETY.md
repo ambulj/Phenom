@@ -4690,6 +4690,27 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `submit_refactor_proposal_and_vote`: **Tier 1** (Submits a refactor proposal or casts a CRDT consensus vote). Modifies quorum state, requires confirmation preview.
 - `operator_resolve_quorum`: **Tier 1** (Decisive human operator intervention to approve or veto deadlocked proposals). Explicit decision override, requires confirmation preview.
 
+---
+
+## 100. AST-Level Refactoring & Semantic Code Transformer (Phase 53-03)
+
+### 1. Invariants & Safety Guarantees
+1. **100% In-Memory Syntax Validity Guarantee (`SWARM-03.1`)**:
+   - Every transformed code string is verified through native Python `ast.parse()` prior to disk persistence. Any syntax violation immediately blocks filesystem mutation.
+2. **Strict Semantic Invariant Verifier (`SWARM-03.2`)**:
+   - Mutations that introduce undefined identifiers, unreferenced variables, or circular module dependency cycles are automatically detected and rejected.
+   - Argument renaming in function signatures cascades into function body expressions to guarantee referential integrity.
+   - `__future__` imports, explicit `__all__` exports, and active symbol usages are strictly preserved during dead import pruning.
+3. **Granular AST Diff & Node Mutation Ledger (`SWARM-03.3`)**:
+   - Generates unified text diffs and itemized AST node mutation logs for full auditability and operator inspection prior to commit.
+4. **Enclave Confinement Enforcement (Rule 1 & Rule 4)**:
+   - File transformations bound to a worktree enclave enforce strict directory confinement (`is_path_confined()`). Attempts to mutate paths outside the designated enclave raise `PermissionError`.
+
+### 2. Tool Tier Classifications
+- `inspect_ast_diff_and_safety`: **Tier 0** (Simulates AST transformations, produces diffs, and validates safety invariants without modifying disk). Read-only, runs automatically and logged.
+- `transform_code_ast`: **Tier 1** (Executes AST transformations and optionally persists safe code within worktree enclaves). Reversible workspace operation, requires confirmation preview.
+
+
 
 
 

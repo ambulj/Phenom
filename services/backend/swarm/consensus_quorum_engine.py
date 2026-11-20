@@ -70,7 +70,7 @@ class ConsensusQuorumEngine:
                 if proposal.status == ConsensusStatus.DEBATING:
                     proposal.status = ConsensusStatus.DEADLOCKED
                     proposal.resolution_reason = "Guardian emergency kill switch triggered: debate frozen."
-            logger.warning("Guardian emergency halt executed in ConsensusQuorumEngine: all proposals frozen.")
+        logger.debug("Guardian emergency halt executed in ConsensusQuorumEngine: all proposals frozen.")
 
     def create_proposal(
         self,
