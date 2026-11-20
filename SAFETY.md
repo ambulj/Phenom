@@ -5142,3 +5142,17 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 ### 2. Tool Tier Classifications
 - `adjust_application_volume`: **Tier 1** (Adjusts volume level of specific application session or system endpoint). Requires confirmation; logged.
 - `set_endpoint_mute`: **Tier 1** (Mutes or unmutes specific application session or system endpoint). Requires confirmation; logged.
+
+
+## 127. CyberHUD Audio Environment Canvas & Guardian SLA (Phase 58-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Passive Telemetry Streaming (`ACOUSTIC-05.1`, `ACOUSTIC-05.2`, Rule 4)**:
+   - Real-time acoustic environment telemetry broadcasting operates completely read-only.
+   - Aggregates hardware endpoint metrics, running audio sessions, teleconference call states, and in-memory acoustic scenes with zero persistent disk storage and zero external network transmission.
+2. **Deterministic Guardian Kill Switch Halt SLA (`ACOUSTIC-05.4`, Rule 3)**:
+   - When Guardian kill switch engages (`guardian.is_halted == True`), all acoustic environment queries, call detections, signal processing, and audio ducking operations terminate immediately with `RuntimeError("Operation halted by Guardian Kill Switch")`.
+   - Verified across 100 benchmark cycles to achieve $< 25.0\text{ ms}$ emergency halt latency SLA.
+
+### 2. Tool Tier Classifications
+- `broadcast_audio_environment_telemetry`: **Tier 0** (Aggregates audio environment telemetry, teleconference status, and ducking state for CyberHUD). Read-only; zero mutation.

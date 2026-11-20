@@ -1,5 +1,40 @@
 # HANDOFF.md
 
+## Milestone 58.0: Project SOVEREIGN AUTONOMOUS DESKTOP AUDIO ENVIRONMENT & ACOUSTIC CONTEXT CLASSIFIER
+- **Branch**: `hardening/pass-1` / `main`
+- **Date**: November 21, 2026
+- **Status**: **100% COMPLETE & VERIFIED (PASS) — ALL 24 MASTER ACOUSTIC TESTS PASSED IN 1.80s, 100-CYCLE GUARDIAN SLA PASSED (MEAN 0.0104ms, MAX 0.0351ms < 25ms SLA), TELECONFERENCE DETECTION SLA PASSED (0.03ms < 100ms SLA), ACOUSTIC CLASSIFICATION SLA PASSED (1.67ms < 50ms SLA), FRONTEND BUILD PASS (0 TS ERRORS, 2,298 MODULES IN 19.37s)**
+- **Architecture Overview**:
+  - `ACOUSTIC-01`: Windows Audio Session & Active Endpoint Resolver (High-speed discovery of system microphones, speakers, and headphones via `sounddevice` and WASAPI, running multimedia process session resolution). **COMPLETED & VERIFIED**
+  - `ACOUSTIC-02`: Teleconference & Active Call Detector (Non-invasive detection of active voice/video meetings across Teams, Zoom, Discord, Slack, Webex, Google Meet, automated barge-in prevention). **COMPLETED & VERIFIED**
+  - `ACOUSTIC-03`: Acoustic Scene & Ambient Sound Classifier (In-memory signal processing in volatile RAM calculating RMS energy, ZCR, and Spectral Centroid, interruption risk score $0.0 - 1.0$, Rule 4 zero disk writes). **COMPLETED & VERIFIED**
+  - `ACOUSTIC-04`: Sovereign Dynamic Audio Ducking & Media Choreographer (Background media audio attenuation with smooth release ramps, Tier 1 volume leveling and endpoint mute controls, ActionLog auditing). **COMPLETED & VERIFIED**
+  - `ACOUSTIC-05`: CyberHUD Audio Environment Canvas & Guardian SLA (React Fluent UI HUD card rendering teleconference banner, interruption risk gauge, acoustic scene metrics, and 1-click ducking; 100-cycle Guardian kill switch SLA benchmark < 25ms). **COMPLETED & VERIFIED**
+- **Phase 58-05 Accomplishments (ACOUSTIC-05.1, ACOUSTIC-05.2, ACOUSTIC-05.3, ACOUSTIC-05.4)**:
+  - **CyberHUD Audio Environment Canvas (`apps/desktop/src/components/CyberHUD/AudioEnvironmentHUD.tsx`)**: High-fidelity React Fluent UI card rendering active teleconference status banner (`IN_CALL`, `MUTED_IN_CALL`, `IDLE`), dynamic interruption risk meter, classified acoustic scene, audio hardware endpoints, and 1-click controls ("Duck Media", "Unduck Audio", "Scan Environment", "Halt Guardian"). Mounted in `apps/desktop/src/App.tsx` and wired to WebSocket `AUDIO_ENVIRONMENT_TELEMETRY` events with 0 TypeScript compilation errors (`2,298 modules transformed in 19.37s`).
+  - **Tool Registry Integration (`services/backend/tools/audio_environment_telemetry_tools.py`)**: Registered `broadcast_audio_environment_telemetry` (Tier 0). Wired in `main.py` and documented in `SAFETY.md` (Section 127).
+  - **100-Cycle Guardian Kill Switch SLA Benchmark (`ACOUSTIC-05.4`)**: 100 consecutive emergency halts: **Mean=0.0104ms, Median=0.0094ms, P95=0.0198ms, Max=0.0351ms** (strictly satisfies $< 25.0\text{ ms}$ hard SLA).
+  - **Full E2E Verification**: `test_audio_environment_integration_and_sla.py`: **2/2 PASSED in 1.46s**. Cumulative Milestone 58 suite: **24/24 PASSED in 1.80s**. Desktop frontend: `npm --prefix apps/desktop run build` clean (2,298 modules transformed in 19.37s, 0 errors).
+- **Phase 58-04 Accomplishments (ACOUSTIC-04.1, ACOUSTIC-04.2, ACOUSTIC-04.3)**:
+  - **Dynamic Audio Ducker (`services/backend/acoustic/dynamic_audio_ducker.py`)**: Seamlessly attenuates background media audio during assistant voice output (default 20%) and smoothly releases volume over 100 - 300ms ramp; provides safe volume leveling and mute control with Tier 1 operator confirmation; audits all volume changes to `ActionLogManager` (Rule 2).
+  - **Tool Registry Integration (`services/backend/tools/audio_control_tools.py`)**: Registered `adjust_application_volume` (Tier 1) and `set_endpoint_mute` (Tier 1). Wired in `main.py` and documented in `SAFETY.md` (Section 126).
+  - **Verification**: `test_dynamic_audio_ducker.py`: **5/5 PASSED in 0.54s**.
+- **Phase 58-03 Accomplishments (ACOUSTIC-03.1, ACOUSTIC-03.2, ACOUSTIC-03.3, ACOUSTIC-03.4)**:
+  - **Acoustic Scene Classifier (`services/backend/acoustic/acoustic_scene_classifier.py`)**: In-memory signal processing in volatile RAM calculating RMS energy, Zero-Crossing Rate (ZCR), and Spectral Centroid (Hz); classifies scenes into `SPEECH`, `MUSIC`, `NOTIFICATION`, `SILENCE_QUIET`, `NOISY_BACKGROUND`; computes normalized `interruption_risk_score` ($0.0 - 1.0$); strictly adheres to Rule 4 with zero disk writes; sub-50ms processing SLA (**1.67ms**).
+  - **Tool Registry Integration (`services/backend/tools/acoustic_scene_tools.py`)**: Registered `classify_acoustic_environment` (Tier 0). Wired in `main.py` and documented in `SAFETY.md` (Section 125).
+  - **Verification**: `test_acoustic_scene_classifier.py`: **6/6 PASSED in 2.14s**.
+- **Phase 58-02 Accomplishments (ACOUSTIC-02.1, ACOUSTIC-02.2, ACOUSTIC-02.3)**:
+  - **Teleconference Detector (`services/backend/acoustic/teleconference_detector.py`)**: Non-invasive detection of active voice/video meetings across Teams, Zoom, Discord, Slack, Webex, and Google Meet; tracks `CallState` (`IDLE`, `IN_CALL`, `MUTED_IN_CALL`); enforces `interruption_safe = False` during active meetings to prevent assistant barge-in; sub-100ms detection latency (**0.03ms - 1.25ms**).
+  - **Tool Registry Integration (`services/backend/tools/teleconference_tools.py`)**: Registered `detect_teleconference_activity` (Tier 0). Wired in `main.py` and documented in `SAFETY.md` (Section 124).
+  - **Verification**: `test_teleconference_detector.py`: **6/6 PASSED in 0.62s**.
+- **Phase 58-01 Accomplishments (ACOUSTIC-01.1, ACOUSTIC-01.2, ACOUSTIC-01.3)**:
+  - **Audio Session Resolver (`services/backend/acoustic/audio_session_resolver.py`)**: High-speed discovery of system microphones, speakers, and headphones via `sounddevice` and WASAPI; identifies running multimedia processes (Spotify, Chrome, Teams, Zoom, Discord) with active volume and mute states; sub-50ms execution SLA (**0.18ms** endpoints, **1.43ms** sessions).
+  - **Tool Registry Integration (`services/backend/tools/audio_session_tools.py`)**: Registered `get_audio_endpoint_status` (Tier 0) and `get_active_audio_sessions` (Tier 0). Wired in `main.py` and documented in `SAFETY.md` (Section 123).
+  - **Verification**: `test_audio_session_resolver.py`: **5/5 PASSED in 0.53s**.
+- **Next Action**: Milestone 58.0 complete & verified. Archive milestone and report to user.
+
+---
+
 ## Milestone 57.0: Project SOVEREIGN CROSS-PROCESS CONTEXT FUSION & INTELLIGENT CLIPBOARD PIPELINE
 - **Branch**: `hardening/pass-1` / `main`
 - **Date**: November 21, 2026

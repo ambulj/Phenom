@@ -509,6 +509,7 @@ import services.backend.tools.audio_session_tools
 import services.backend.tools.teleconference_tools
 import services.backend.tools.acoustic_scene_tools
 import services.backend.tools.audio_control_tools
+import services.backend.tools.audio_environment_telemetry_tools
 
 
 

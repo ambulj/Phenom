@@ -107,6 +107,7 @@ import { SpotlightSearchModal } from './components/CyberHUD/SpotlightSearchModal
 import { BrowserRadarHUD } from './components/CyberHUD/BrowserRadarHUD';
 import { DesktopVisionHUD } from './components/CyberHUD/DesktopVisionHUD';
 import { ContextFusionHUD } from './components/CyberHUD/ContextFusionHUD';
+import { AudioEnvironmentHUD } from './components/CyberHUD/AudioEnvironmentHUD';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
 
@@ -292,6 +293,8 @@ export const App: React.FC = () => {
   const [desktopVisionExternalEvent, setDesktopVisionExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showContextFusionHUD, setShowContextFusionHUD] = useState<boolean>(true);
   const [contextFusionExternalEvent, setContextFusionExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showAudioEnvironmentHUD, setShowAudioEnvironmentHUD] = useState<boolean>(true);
+  const [audioEnvironmentExternalEvent, setAudioEnvironmentExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showAgentSwarmMesh, setShowAgentSwarmMesh] = useState<boolean>(false);
   const [agentSwarmMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTaskAuctionProtocol, setShowTaskAuctionProtocol] = useState<boolean>(false);
@@ -604,6 +607,9 @@ export const App: React.FC = () => {
           } else if (mtype === 'CONTEXT_FUSION_TELEMETRY' || mtype.startsWith('context_interop.') || mtype.startsWith('context_fusion.')) {
             setContextFusionExternalEvent({ type: mtype, payload });
             setShowContextFusionHUD(true);
+          } else if (mtype === 'AUDIO_ENVIRONMENT_TELEMETRY' || mtype.startsWith('acoustic.') || mtype.startsWith('audio_environment.')) {
+            setAudioEnvironmentExternalEvent({ type: mtype, payload });
+            setShowAudioEnvironmentHUD(true);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
             setWorkflowBatchApprovalExternalEvent({ type: mtype, payload });
             setShowWorkflowBatchApproval(true);
@@ -2032,6 +2038,32 @@ export const App: React.FC = () => {
             onEmergencyStop={() => {
               if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
                 wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'context_fusion_emergency_stop' }));
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* CyberHUD Audio Environment & Acoustic Sentinel (Phase 58-05) */}
+      {showAudioEnvironmentHUD && (
+        <div style={{ position: 'fixed', top: 90, left: 24, zIndex: 125 }}>
+          <AudioEnvironmentHUD
+            externalEvent={audioEnvironmentExternalEvent}
+            onClose={() => setShowAudioEnvironmentHUD(false)}
+            onToggleDucking={(shouldDuck) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                const action = shouldDuck ? 'duck_audio' : 'unduck_audio';
+                wsRef.current.send(JSON.stringify({ type: action, args: {} }));
+              }
+            }}
+            onScanEnvironment={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'classify_acoustic_environment', args: {} }));
+              }
+            }}
+            onEmergencyStop={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'audio_environment_emergency_stop' }));
               }
             }}
           />
