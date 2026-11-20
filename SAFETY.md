@@ -5205,3 +5205,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 ### 2. Tool Tier Classifications
 - `terminate_desktop_process`: **Tier 1** (Terminate an unresponsive or runaway desktop application process). Requires explicit user confirmation; preview indicates target application, PID, and whether force-kill is requested.
+
+
+## 131. Working Set Compactor & Memory Optimizer (Phase 59-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Non-Destructive Memory Reclaiming (`SENTINEL-04.1`, `SENTINEL-04.2`)**:
+   - Trims working sets via Win32 `EmptyWorkingSet(handle)` on targeted or top user-mode processes and executes local Python `gc.collect()`.
+   - Leaves process state, heap memory, and data integrity completely intact; merely pages out dormant private bytes.
+   - Protected system processes (`csrss.exe`, `smss.exe`, `services.exe`) are skipped to prevent operating system page fault thrashing.
+2. **Sub-100ms Execution SLA (`SENTINEL-04.3`)**:
+   - Compaction scan is bounded to at most 20 candidate processes, ensuring complete execution in $< 100\text{ ms}$.
+3. **Audited & Guardian Kill Switch Protected (Rules 2 & 3)**:
+   - Full action logging with reclaimed RAM metadata.
+   - Deterministically halted when `guardian.is_halted == True`.
+
+### 2. Tool Tier Classifications
+- `optimize_system_memory`: **Tier 1** (Trim process working sets and reclaim host RAM). Requires user confirmation; preview indicates current available RAM and target processes.
