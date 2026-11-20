@@ -5126,3 +5126,19 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 ### 2. Tool Tier Classifications
 - `classify_acoustic_environment`: **Tier 0** (Inspect ambient acoustic environment and interruption risk score). Read-only; zero mutation.
+
+
+## 126. Sovereign Dynamic Audio Ducking & Media Choreographer (Phase 58-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Gradual Attenuation & Release Ramping (`ACOUSTIC-04.1`)**:
+   - Audio ducking applies smooth volume multipliers ($0.0 - 1.0$) with non-blocking execution.
+   - Restoration uses smooth release ramps ($100 - 300\text{ ms}$) to prevent acoustic popping or sudden volume spikes.
+2. **Operator Volume Agency & Tier 1 Enforcement (`ACOUSTIC-04.2`, Rules 1, 2)**:
+   - Modifying system endpoint volume or application volume level requires Tier 1 operator confirmation with preview functions.
+   - All volume adjustments and mute toggles are audited to `ActionLogManager` (Rule 2).
+   - Under Guardian kill switch halt: any active ducking is immediately aborted and volume is restored.
+
+### 2. Tool Tier Classifications
+- `adjust_application_volume`: **Tier 1** (Adjusts volume level of specific application session or system endpoint). Requires confirmation; logged.
+- `set_endpoint_mute`: **Tier 1** (Mutes or unmutes specific application session or system endpoint). Requires confirmation; logged.
