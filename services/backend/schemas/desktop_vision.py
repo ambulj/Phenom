@@ -1,0 +1,85 @@
+"""
+Pydantic Schemas for Sovereign Desktop Screen Vision & Windows UIA Automation (Milestone 56.0).
+Provides data structures for Windows UIA controls, bounding coordinates,
+active window metadata, and desktop hierarchy trees.
+"""
+
+from enum import Enum
+from typing import Optional, List, Dict, Any
+from pydantic import BaseModel, Field
+
+
+class UIAControlType(str, Enum):
+    BUTTON = "BUTTON"
+    EDIT = "EDIT"
+    DOCUMENT = "DOCUMENT"
+    WINDOW = "WINDOW"
+    MENU_ITEM = "MENU_ITEM"
+    COMBO_BOX = "COMBO_BOX"
+    TAB_ITEM = "TAB_ITEM"
+    LIST_ITEM = "LIST_ITEM"
+    CHECK_BOX = "CHECK_BOX"
+    RADIO_BUTTON = "RADIO_BUTTON"
+    TEXT = "TEXT"
+    PANE = "PANE"
+    TITLE_BAR = "TITLE_BAR"
+    CUSTOM = "CUSTOM"
+    UNKNOWN = "UNKNOWN"
+
+
+class UIABoundingBox(BaseModel):
+    """Bounding box coordinates of a desktop element in screen pixels."""
+    left: int = Field(default=0, description="Left coordinate in screen pixels")
+    top: int = Field(default=0, description="Top coordinate in screen pixels")
+    right: int = Field(default=0, description="Right coordinate in screen pixels")
+    bottom: int = Field(default=0, description="Bottom coordinate in screen pixels")
+    width: int = Field(default=0, description="Element width in pixels")
+    height: int = Field(default=0, description="Element height in pixels")
+    center_x: int = Field(default=0, description="Horizontal center coordinate")
+    center_y: int = Field(default=0, description="Vertical center coordinate")
+
+
+class AccessibleControl(BaseModel):
+    """Accessible UI element resolved via Microsoft UI Automation."""
+    control_id: str = Field(description="Unique or synthesized identifier")
+    name: str = Field(default="", description="Accessible name or label")
+    automation_id: str = Field(default="", description="Windows AutomationId if declared")
+    class_name: str = Field(default="", description="Window or control class name")
+    control_type: UIAControlType = Field(default=UIAControlType.UNKNOWN, description="UIA control classification")
+    bounding_box: UIABoundingBox = Field(default_factory=UIABoundingBox, description="Screen coordinates")
+    is_enabled: bool = Field(default=True, description="Whether control is enabled and interactive")
+    is_keyboard_focusable: bool = Field(default=False, description="Whether control can receive focus")
+    has_keyboard_focus: bool = Field(default=False, description="Whether control currently has focus")
+    depth: int = Field(default=0, description="Tree depth relative to root window")
+    child_count: int = Field(default=0, description="Direct children count")
+
+
+class WindowInfo(BaseModel):
+    """Metadata representing an open or active desktop application window."""
+    hwnd: int = Field(description="Window handle (HWND)")
+    title: str = Field(default="", description="Window title bar text")
+    class_name: str = Field(default="", description="Window class name")
+    process_id: int = Field(default=0, description="Process ID (PID)")
+    process_name: str = Field(default="", description="Binary or executable name")
+    is_visible: bool = Field(default=True, description="Whether window is visible")
+    is_active: bool = Field(default=False, description="Whether window is foreground/active")
+    bounding_box: UIABoundingBox = Field(default_factory=UIABoundingBox, description="Window frame bounds")
+
+
+class DesktopHierarchy(BaseModel):
+    """Aggregated desktop layout containing active window and accessible controls."""
+    active_window: Optional[WindowInfo] = Field(default=None, description="Current foreground window")
+    open_windows: List[WindowInfo] = Field(default_factory=list, description="List of top-level application windows")
+    total_controls: int = Field(default=0, description="Count of parsed controls in active tree")
+    controls: List[AccessibleControl] = Field(default_factory=list, description="Flattened or hierarchical controls")
+    scan_duration_ms: float = Field(default=0.0, description="Tree traversal latency in milliseconds")
+
+
+class ControlSearchQuery(BaseModel):
+    """Query parameters to locate a native control in the active window."""
+    name: Optional[str] = Field(default=None, description="Exact or fuzzy name to match")
+    automation_id: Optional[str] = Field(default=None, description="AutomationId string to match")
+    control_type: Optional[UIAControlType] = Field(default=None, description="Control type filter")
+    class_name: Optional[str] = Field(default=None, description="Class name filter")
+    fuzzy: bool = Field(default=True, description="Whether to perform case-insensitive substring matching")
+    max_results: int = Field(default=10, ge=1, le=100, description="Maximum number of matches to return")

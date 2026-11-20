@@ -497,6 +497,7 @@ import services.backend.tools.browser_extraction_tools
 import services.backend.tools.browser_safety_barrier_tools
 import services.backend.tools.browser_research_tools
 import services.backend.tools.browser_telemetry_tools
+import services.backend.tools.windows_uia_tools
 
 
 

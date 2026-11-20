@@ -4932,3 +4932,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 
 
+
+## 113. Native Windows UI Automation Tree Walker & Accessible Control Resolver (Phase 56-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Read-Only Accessibility Inspection (`VISION-01.1`, `VISION-01.2`)**:
+   - `WindowsUIAResolver` performs strictly read-only enumeration of top-level application windows and native Windows UI Automation (UIA) tree hierarchies.
+   - All bounding boxes are normalized to integer desktop pixel coordinates `(left, top, right, bottom, width, height, center_x, center_y)`.
+   - Control inspection never mutates or triggers window events; traversal depth and element counts are strictly bounded (`max_depth=15`, `max_controls=1000`) to prevent stack overflow or memory exhaustion.
+2. **Sub-100ms Query SLA & Zero Cloud Leakage (`VISION-01.3`, Rule 4)**:
+   - Control search queries execute purely in local RAM against the in-process UIA cache or native Win32 handles.
+   - Zero window handles, control names, or metadata are ever transmitted to cloud endpoints or external servers.
+
+### 2. Tool Tier Classifications
+- `get_active_desktop_window`: **Tier 0** (Retrieves metadata for the current foreground active window: title, process name, PID, HWND, and bounding box). Read-only, no desktop mutation.
+- `list_desktop_windows`: **Tier 0** (Enumerates open top-level application windows with titles, processes, and bounding boxes). Read-only, no desktop mutation.
+- `inspect_window_uia_controls`: **Tier 0** (Traverses native Windows UI Automation control hierarchy for a window, extracting controls, roles, and bounds). Read-only, bounded traversal.
+- `find_desktop_control`: **Tier 0** (Searches accessible controls matching criteria across a window or active desktop). Read-only, bounded result set.
