@@ -4890,6 +4890,21 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `conduct_web_research_and_distill`: **Tier 1** (Performs multi-page web crawl, local distillation, and writes note to `vault/research/`). Reversible file creation.
 - `inspect_vault_research_notes`: **Tier 0** (Lists and reads metadata of generated research notes in Obsidian vault). Read-only inspection, runs automatically and logged.
 
+---
+
+## 112. CyberHUD Browser Radar Canvas & Guardian Emergency Kill Switch Benchmark (Phase 55-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time Visual Defense & Operator Takeover (`BROWSE-05.1`, `BROWSE-05.2`)**:
+   - `BrowserRadarHUD.tsx` provides continuous visibility into active web co-pilot sessions, blocked ad counts, DOM element tallies, and an anti-checkout status badge dynamically reflecting Rule 8 safety states (`SECURE_ACTIVE`, `CART_DETECTED`, `CHECKOUT_BLOCKED`).
+   - 1-click controls provide operator takeover, headful inspection, and immediate emergency halt.
+2. **Sub-25ms Guardian Emergency Halt SLA (`BROWSE-05.3`, Rule 3)**:
+   - 100-cycle benchmark guarantees that the Guardian Kill Switch terminates all active browser processes, cancels async navigation tasks, and shreds ephemeral user data directories within $< 25.0\text{ ms}$ hard SLA.
+
+### 2. Tool Tier Classifications
+- `broadcast_browser_telemetry`: **Tier 0** (Aggregates active browser sessions, blocked ads, anti-checkout status, and recent research notes for CyberHUD). Read-only telemetry broadcast, runs automatically and logged.
+
+
 
 
 

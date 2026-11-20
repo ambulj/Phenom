@@ -104,6 +104,7 @@ import { ReflexRadarOverlay } from './components/CyberHUD/ReflexRadarOverlay';
 import { SpatialAudioHUD } from './components/CyberHUD/SpatialAudioHUD';
 import { SwarmRefactorHUD } from './components/CyberHUD/SwarmRefactorHUD';
 import { SpotlightSearchModal } from './components/CyberHUD/SpotlightSearchModal';
+import { BrowserRadarHUD } from './components/CyberHUD/BrowserRadarHUD';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
 
@@ -283,6 +284,8 @@ export const App: React.FC = () => {
   const [swarmRefactorExternalEvent, setSwarmRefactorExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showSpotlightSearch, setShowSpotlightSearch] = useState<boolean>(false);
   const [spotlightExternalEvent, setSpotlightExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showBrowserRadarHUD, setShowBrowserRadarHUD] = useState<boolean>(true);
+  const [browserRadarExternalEvent, setBrowserRadarExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showAgentSwarmMesh, setShowAgentSwarmMesh] = useState<boolean>(false);
   const [agentSwarmMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTaskAuctionProtocol, setShowTaskAuctionProtocol] = useState<boolean>(false);
@@ -586,6 +589,9 @@ export const App: React.FC = () => {
           } else if (mtype === 'DESKTOP_SEARCH_TELEMETRY' || mtype.startsWith('spotlight.') || mtype.startsWith('desktop_search.')) {
             setSpotlightExternalEvent({ type: mtype, payload });
             setShowSpotlightSearch(true);
+          } else if (mtype === 'BROWSER_RADAR_TELEMETRY' || mtype.startsWith('browser_radar.') || mtype.startsWith('browser_copilot.')) {
+            setBrowserRadarExternalEvent({ type: mtype, payload });
+            setShowBrowserRadarHUD(true);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
             setWorkflowBatchApprovalExternalEvent({ type: mtype, payload });
             setShowWorkflowBatchApproval(true);
@@ -1933,6 +1939,31 @@ export const App: React.FC = () => {
           }
         }}
       />
+
+      {/* CyberHUD Browser Radar Card (Phase 55-05) */}
+      {showBrowserRadarHUD && (
+        <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 125 }}>
+          <BrowserRadarHUD
+            externalEvent={browserRadarExternalEvent}
+            onClose={() => setShowBrowserRadarHUD(false)}
+            onLaunchHeadful={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'launch_browser_session', args: { mode: 'HEADFUL' } }));
+              }
+            }}
+            onExtractVault={(sessionId) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'extract_page_content_markdown', args: { session_id: sessionId } }));
+              }
+            }}
+            onEmergencyStop={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'browser_radar_emergency_stop' }));
+              }
+            }}
+          />
+        </div>
+      )}
 
       {/* Dynamic Micro-Sandbox & AST Jail HUD (SEC-04, ENV-02) */}
       {showSandboxExecutionJail && (
