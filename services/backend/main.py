@@ -511,6 +511,7 @@ import services.backend.tools.acoustic_scene_tools
 import services.backend.tools.audio_control_tools
 import services.backend.tools.audio_environment_telemetry_tools
 import services.backend.tools.hardware_telemetry_tools
+import services.backend.tools.process_inspector_tools
 
 
 

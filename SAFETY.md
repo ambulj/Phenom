@@ -5172,3 +5172,18 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 ### 2. Tool Tier Classifications
 - `get_hardware_telemetry`: **Tier 0** (Query real-time CPU, RAM, Disk, and GPU metrics). Read-only; zero mutation.
 - `get_gpu_vram_status`: **Tier 0** (Inspect NVIDIA GPU VRAM allocation and local model limit). Read-only; zero mutation.
+
+
+## 129. Process Tree Inspector & Hung Window Detector (Phase 59-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Protected System Process Boundary (`SENTINEL-02.3`, Rule 10)**:
+   - Untouchable operating system services (`csrss.exe`, `smss.exe`, `wininit.exe`, `services.exe`, `lsass.exe`, `svchost.exe`, `explorer.exe`, and `python.exe` running the Phenom backend) are automatically tagged as `is_protected = True`.
+   - Never exposed as killable targets.
+2. **Non-Invasive Diagnostic Probing (`SENTINEL-02.1`, `SENTINEL-02.2`, Rule 4)**:
+   - Window responsiveness is evaluated via non-blocking Win32 `IsHungAppWindow(hwnd)` without sending window messages that could block threads.
+   - Sub-100ms execution SLA ensures instant feedback without disturbing active applications.
+
+### 2. Tool Tier Classifications
+- `inspect_process_tree`: **Tier 0** (Inspect host process hierarchy and resource rankings). Read-only; zero mutation.
+- `detect_hung_desktop_windows`: **Tier 0** (Scan desktop windows for unresponsive applications). Read-only; zero mutation.
