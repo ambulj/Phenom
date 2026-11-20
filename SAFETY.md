@@ -4841,6 +4841,23 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `close_browser_session`: **Tier 1** (Closes browser session, terminates subprocesses, and shreds ephemeral user data directory). Reversible process cleanup.
 - `inspect_browser_session_state`: **Tier 0** (Inspects active session telemetry, URLs, and ad-blocking metrics). Read-only inspection, runs automatically and logged.
 
+---
+
+## 109. Semantic DOM Decomposer & Visual Layout Extractor (Phase 55-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Read-Only In-Memory DOM Analysis (`BROWSE-02.1`, `BROWSE-02.2`)**:
+   - Extraction decomposes HTML and DOM structures strictly in-memory using BeautifulSoup4 and client-side page inspection without altering page state, mutating web forms, or transmitting page contents to cloud services (Rule 4).
+2. **Deterministic Clutter & Privacy Redaction (`BROWSE-02.1`)**:
+   - Boilerplate headers, footers, cookie banners, tracking iframes, and scripts are stripped automatically, preserving only core semantic content (articles, tables, lists, code blocks).
+3. **Safe Coordinate Mapping (`BROWSE-02.3`)**:
+   - Actionable DOM elements are mapped with client-relative bounding box coordinates and unique selectors purely for preview and navigation planning, with zero automatic clicks executed during extraction.
+
+### 2. Tool Tier Classifications
+- `extract_page_content_markdown`: **Tier 0** (Extracts sanitized main content and converts it into structured Markdown). Read-only extraction, runs automatically and logged.
+- `extract_interactive_dom_elements`: **Tier 0** (Maps clickable buttons, inputs, links, and coordinates). Read-only layout inspection, runs automatically and logged.
+
+
 
 
 

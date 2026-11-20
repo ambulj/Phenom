@@ -66,3 +66,41 @@ class BrowserSessionSummary(BaseModel):
     started_at: str = Field(description="ISO timestamp of session launch")
     blocked_request_count: int = Field(default=0, description="Total ads/trackers blocked in this session")
     ephemeral_data_dir: Optional[str] = Field(default=None, description="Path to temporary session user data directory")
+
+
+class BoundingBox(BaseModel):
+    """Bounding box coordinates for an interactive element on screen."""
+    x: float = Field(default=0.0, description="X coordinate in pixels")
+    y: float = Field(default=0.0, description="Y coordinate in pixels")
+    width: float = Field(default=0.0, description="Width in pixels")
+    height: float = Field(default=0.0, description="Height in pixels")
+
+
+class InteractiveElement(BaseModel):
+    """Actionable DOM element with coordinate and selector mapping."""
+    index: int = Field(description="Sequential index of element")
+    tag_name: str = Field(description="HTML tag name (e.g., 'button', 'a', 'input')")
+    element_type: str = Field(description="Classification: 'button', 'link', 'input', 'select', etc.")
+    selector: str = Field(description="Unique or CSS selector for targeting the element")
+    text_label: str = Field(default="", description="Visible text or aria-label")
+    placeholder: Optional[str] = Field(default=None, description="Placeholder text for inputs")
+    is_visible: bool = Field(default=True, description="Whether element is visible in viewport")
+    is_clickable: bool = Field(default=True, description="Whether element can be clicked")
+    bounding_box: BoundingBox = Field(default_factory=BoundingBox, description="Coordinate bounding box")
+
+
+class ExtractedContent(BaseModel):
+    """Clean markdown content extracted from a web page."""
+    url: str = Field(description="Source URL")
+    title: str = Field(default="", description="Page title")
+    markdown: str = Field(description="Sanitized and converted markdown representation")
+    headings: List[str] = Field(default_factory=list, description="Extracted heading outlines")
+    extracted_length_chars: int = Field(default=0, description="Length of extracted markdown text")
+    clutter_removed_nodes: int = Field(default=0, description="Number of boilerplate or clutter elements stripped")
+
+
+class ExtractedInteractiveElements(BaseModel):
+    """Collection of interactive DOM elements mapped on a page."""
+    url: str = Field(description="Source URL")
+    total_elements: int = Field(default=0, description="Total number of interactive elements discovered")
+    elements: List[InteractiveElement] = Field(default_factory=list, description="List of mapped elements")

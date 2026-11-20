@@ -493,6 +493,7 @@ import services.backend.tools.photo_search_tools
 import services.backend.tools.search_query_tools
 import services.backend.tools.search_telemetry_tools
 import services.backend.tools.browser_session_tools
+import services.backend.tools.browser_extraction_tools
 
 
 
