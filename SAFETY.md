@@ -5096,3 +5096,18 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 ### 2. Tool Tier Classifications
 - `get_audio_endpoint_status`: **Tier 0** (Enumerate system audio input/output endpoints). Read-only; zero mutation.
 - `get_active_audio_sessions`: **Tier 0** (Enumerate active Windows application audio sessions). Read-only; zero mutation.
+
+
+## 124. Teleconference & Active Call Detector (Phase 58-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Zero Eavesdropping & Non-Invasive Inspection (`ACOUSTIC-02.1`, `ACOUSTIC-02.3`, Rule 4)**:
+   - Call detection evaluates top-level window titles and application process names only.
+   - Zero speech, video, or microphone audio frames are recorded or transmitted (Rule 4).
+   - Sub-100ms execution SLA ensures instant detection before triggering speech responses.
+2. **Interruption Protection Invariant (`ACOUSTIC-02.2`)**:
+   - When `call_state != IDLE` (`IN_CALL` or `MUTED_IN_CALL`), `interruption_safe` evaluates strictly to `False`.
+   - Prevents Phenom from interrupting active business meetings or personal calls with unsolicited voice announcements.
+
+### 2. Tool Tier Classifications
+- `detect_teleconference_activity`: **Tier 0** (Checks whether operator is currently in an active teleconference). Pure read-only query; zero state mutation.
