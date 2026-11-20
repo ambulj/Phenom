@@ -4763,6 +4763,23 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `inspect_search_index_metrics`: **Tier 0** (Returns memory metrics, vocabulary size, and average query latency for the search index). Read-only diagnostic tool.
 - `add_documents_to_search_index`: **Tier 1** (Adds or updates documents in the local in-memory search index). Reversible index mutation, requires confirmation preview.
 
+---
+
+## 104. Incremental File Crawler & Privacy-Preserving Tokenizer (Phase 54-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Zero Secret Leakage into Search Index (Rules 4, 8, 11)**:
+   - `SearchPrivacyRedactor` sanitizes all file text prior to tokenization or storage. OpenAI/Anthropic/GitHub/AWS/Google API keys, JWT tokens, Bearer authorization headers, private SSH/RSA keys, database connection passwords, and credit card numbers/CVVs are 100% replaced with safe redaction markers.
+2. **Low-Overhead Incremental Crawling (`SEARCH-02.1`)**:
+   - Compares filesystem modification times (`mtime`) using `os.scandir` to prevent re-reading unchanged files. Excludes build directories (`node_modules`, `.git`, `.venv`, `dist`, `.phenom_worktrees`) and caps file sizes at 2MB to preserve CPU and RAM.
+3. **Atomic Deletion Synchronization (`SEARCH-02.3`)**:
+   - Files deleted from monitored roots are automatically purged from the in-memory `HybridSearchCore` index.
+
+### 2. Tool Tier Classifications
+- `inspect_crawler_status`: **Tier 0** (Inspects tracked files count, roots, and last crawl execution metrics). Read-only diagnostic tool.
+- `trigger_incremental_reindex`: **Tier 1** (Triggers filesystem crawl and index updates across monitored roots). Workspace indexing operation, requires confirmation preview.
+- `configure_search_crawler_roots`: **Tier 1** (Configures which root directories the search crawler is allowed to monitor). Filesystem scope modification, requires confirmation preview.
+
 
 
 

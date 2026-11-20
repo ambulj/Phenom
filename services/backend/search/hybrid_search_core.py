@@ -49,8 +49,8 @@ def tokenize_text(text: str) -> List[str]:
     return [t for t in raw_tokens if t not in STOP_WORDS]
 
 
-def compute_dense_embedding(text: str, dim: int = 64) -> List[float]:
-    """Generate a lightweight deterministic semantic unit vector from text."""
+def compute_dense_embedding(text: str, dim: int = 128) -> List[float]:
+    """Generate a lightweight deterministic semantic unit vector from text using subwords and words."""
     if not text:
         return [0.0] * dim
     
@@ -60,12 +60,21 @@ def compute_dense_embedding(text: str, dim: int = 64) -> List[float]:
 
     vector = [0.0] * dim
     for tok in tokens:
-        # Hash token into vector bins using MD5 for deterministic distribution
-        h = int(hashlib.md5(tok.encode("utf-8")).hexdigest(), 16)
+        # 1. Whole word hash
+        h = int(hashlib.md5(f"w_{tok}".encode("utf-8")).hexdigest(), 16)
         bin_idx = h % dim
         sign = 1.0 if ((h >> 8) & 1) else -1.0
         weight = 1.0 + (len(tok) / 10.0)
         vector[bin_idx] += sign * weight
+
+        # 2. Character trigrams for morphological and subword affinity
+        if len(tok) >= 3:
+            for i in range(len(tok) - 2):
+                tri = tok[i:i + 3]
+                ht = int(hashlib.md5(f"t_{tri}".encode("utf-8")).hexdigest(), 16)
+                bin_tri = ht % dim
+                sign_tri = 1.0 if ((ht >> 8) & 1) else -1.0
+                vector[bin_tri] += sign_tri * 0.5
 
     # L2 normalize
     norm = math.sqrt(sum(v * v for v in vector))
@@ -166,7 +175,7 @@ class BM25Index:
 class DenseVectorIndex:
     """In-memory cosine similarity dense vector index."""
 
-    def __init__(self, dim: int = 64):
+    def __init__(self, dim: int = 128):
         self.dim = dim
         self.vectors: Dict[str, List[float]] = {}
 
@@ -176,7 +185,7 @@ class DenseVectorIndex:
     def remove_document(self, doc_id: str) -> None:
         self.vectors.pop(doc_id, None)
 
-    def search(self, query_vector: List[float], candidate_doc_ids: Optional[Set[str]] = None) -> List[Tuple[str, float]]:
+    def search(self, query_vector: List[float], candidate_doc_ids: Optional[Set[str]] = None, min_sim: float = 0.20) -> List[Tuple[str, float]]:
         """Compute cosine similarity scores for candidates."""
         if not self.vectors:
             return []
@@ -186,7 +195,7 @@ class DenseVectorIndex:
             if candidate_doc_ids is not None and doc_id not in candidate_doc_ids:
                 continue
             sim = cosine_similarity(query_vector, v)
-            if sim > 0.01:
+            if sim >= min_sim:
                 scores.append((doc_id, sim))
 
         scores.sort(key=lambda x: x[1], reverse=True)
@@ -199,7 +208,7 @@ class HybridSearchCore:
     embeddings using Reciprocal Rank Fusion (RRF) with sub-50ms query latency.
     """
 
-    def __init__(self, vector_dim: int = 64, rrf_k: int = 60):
+    def __init__(self, vector_dim: int = 128, rrf_k: int = 60):
         self.vector_dim = vector_dim
         self.rrf_k = rrf_k
         self.bm25 = BM25Index()
