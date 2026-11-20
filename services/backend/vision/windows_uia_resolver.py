@@ -12,6 +12,7 @@ import psutil
 from typing import Optional, List, Dict, Any, Tuple
 import win32gui
 import win32process
+import win32con
 import uiautomation as uia
 
 from services.backend.schemas.desktop_vision import (

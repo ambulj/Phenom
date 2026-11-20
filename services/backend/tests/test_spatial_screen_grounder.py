@@ -21,24 +21,33 @@ from services.backend.safety.guardian import guardian
 import services.backend.tools.desktop_screen_tools  # Ensure tools are registered
 
 
+import win32gui
+import win32con
+
 @pytest.fixture
-def mock_desktop_window() -> Generator[tk.Tk, None, None]:
-    """Create a temporary real Windows UI window for deterministic grounder testing."""
-    root = tk.Tk()
-    root.title("Phenom Spatial Grounding Fixture")
-    root.geometry("400x300+200+200")
-
-    btn = ttk.Button(root, text="Launch Sovereign Terminal")
-    btn.pack(pady=20)
-
-    lbl = ttk.Label(root, text="System Grounding Active")
-    lbl.pack(pady=10)
-
-    root.update()
+def mock_desktop_window() -> Generator[int, None, None]:
+    """Native Win32 window fixture for deterministic grounder testing."""
+    wc = win32gui.WNDCLASS()
+    cls_name = f"PhenomGroundFix_{abs(hash(time.time()))}"
+    wc.lpszClassName = cls_name
+    wc.lpfnWndProc = lambda h, m, w, l: win32gui.DefWindowProc(h, m, w, l)
+    class_atom = win32gui.RegisterClass(wc)
+    hwnd = win32gui.CreateWindow(
+        class_atom,
+        "Phenom Spatial Grounding Fixture",
+        win32con.WS_OVERLAPPEDWINDOW | win32con.WS_VISIBLE,
+        200, 200, 400, 300,
+        0, 0, 0, None,
+    )
+    win32gui.CreateWindow('Button', 'Launch Sovereign Terminal', win32con.WS_CHILD | win32con.WS_VISIBLE, 20, 20, 200, 35, hwnd, 1001, 0, None)
+    win32gui.CreateWindow('Static', 'System Grounding Active', win32con.WS_CHILD | win32con.WS_VISIBLE, 20, 70, 200, 25, hwnd, 1002, 0, None)
+    win32gui.ShowWindow(hwnd, win32con.SW_SHOW)
+    win32gui.UpdateWindow(hwnd)
     time.sleep(0.05)
-    yield root
+    yield hwnd
     try:
-        root.destroy()
+        win32gui.DestroyWindow(hwnd)
+        win32gui.UnregisterClass(class_atom, 0)
     except Exception:
         pass
 
@@ -65,7 +74,7 @@ def test_extract_tokens_from_synthetic_image():
 
 def test_ground_target_with_uia_fixture(mock_desktop_window):
     """Verify ground_target locates window control via dual UIA/OCR pipeline."""
-    hwnd = mock_desktop_window.winfo_id()
+    hwnd = mock_desktop_window
     matches = SpatialScreenGrounder.ground_target(
         query="Launch Sovereign Terminal",
         hwnd=hwnd,
@@ -107,7 +116,7 @@ async def test_tool_execution_and_guardian_halt(mock_desktop_window):
     tool_ground = registry.get("ground_desktop_target")
     assert tool_ground is not None
 
-    hwnd = mock_desktop_window.winfo_id()
+    hwnd = mock_desktop_window
     # Normal execution
     res = await tool_ground.handler_fn(query="Launch Sovereign Terminal", hwnd=hwnd)
     assert res["status"] == "success"

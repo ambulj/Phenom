@@ -23,28 +23,34 @@ from services.backend.safety.guardian import guardian
 import services.backend.tools.windows_uia_tools  # Ensure tools are registered
 
 
+import win32gui
+import win32con
+
 @pytest.fixture
-def mock_desktop_window() -> Generator[tk.Tk, None, None]:
-    """Create a temporary real Windows UI window for deterministic UIA tree testing."""
-    root = tk.Tk()
-    root.title("Phenom UI Automation Test Fixture")
-    root.geometry("450x350+150+150")
-
-    btn1 = ttk.Button(root, text="Submit Order Test")
-    btn1.pack(pady=10)
-
-    btn2 = ttk.Button(root, text="Cancel Action")
-    btn2.pack(pady=10)
-
-    entry = ttk.Entry(root)
-    entry.insert(0, "Test Input Content")
-    entry.pack(pady=10)
-
-    root.update()
-    time.sleep(0.05)  # Yield to Windows message pump
-    yield root
+def mock_desktop_window() -> Generator[int, None, None]:
+    """Native Win32 window fixture for deterministic UIA tree testing."""
+    wc = win32gui.WNDCLASS()
+    cls_name = f"PhenomUIAFix_{abs(hash(time.time()))}"
+    wc.lpszClassName = cls_name
+    wc.lpfnWndProc = lambda h, m, w, l: win32gui.DefWindowProc(h, m, w, l)
+    class_atom = win32gui.RegisterClass(wc)
+    hwnd = win32gui.CreateWindow(
+        class_atom,
+        "Phenom UI Automation Test Fixture",
+        win32con.WS_OVERLAPPEDWINDOW | win32con.WS_VISIBLE,
+        150, 150, 450, 350,
+        0, 0, 0, None,
+    )
+    win32gui.CreateWindow('Button', 'Submit Order Test', win32con.WS_CHILD | win32con.WS_VISIBLE, 20, 20, 140, 35, hwnd, 1001, 0, None)
+    win32gui.CreateWindow('Button', 'Cancel Action', win32con.WS_CHILD | win32con.WS_VISIBLE, 20, 70, 140, 35, hwnd, 1002, 0, None)
+    win32gui.CreateWindow('Edit', 'Test Input Content', win32con.WS_CHILD | win32con.WS_VISIBLE | win32con.WS_BORDER, 20, 120, 180, 25, hwnd, 1003, 0, None)
+    win32gui.ShowWindow(hwnd, win32con.SW_SHOW)
+    win32gui.UpdateWindow(hwnd)
+    time.sleep(0.05)
+    yield hwnd
     try:
-        root.destroy()
+        win32gui.DestroyWindow(hwnd)
+        win32gui.UnregisterClass(class_atom, 0)
     except Exception:
         pass
 

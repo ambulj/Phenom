@@ -3,6 +3,7 @@ Unit & Integration Tests for Safe Native Desktop Action Dispatcher & Rule 8 Barr
 Verifies hard-blocking purchase CTAs, credential entry prevention, permitted cart actions, and tool registry.
 """
 
+import time
 import pytest
 import tkinter as tk
 from typing import Generator
@@ -23,16 +24,31 @@ from services.backend.safety.guardian import guardian
 import services.backend.tools.desktop_action_tools  # Ensure tools are registered
 
 
+import win32gui
+import win32con
+
 @pytest.fixture
-def mock_desktop_window() -> Generator[tk.Tk, None, None]:
-    """Temporary real window for window focus testing."""
-    root = tk.Tk()
-    root.title("Phenom Safe Action Fixture")
-    root.geometry("300x200+100+100")
-    root.update()
-    yield root
+def mock_desktop_window() -> Generator[int, None, None]:
+    """Native Win32 window for window focus testing."""
+    wc = win32gui.WNDCLASS()
+    cls_name = f"PhenomActionFix_{abs(hash(time.time()))}"
+    wc.lpszClassName = cls_name
+    wc.lpfnWndProc = lambda h, m, w, l: win32gui.DefWindowProc(h, m, w, l)
+    class_atom = win32gui.RegisterClass(wc)
+    hwnd = win32gui.CreateWindow(
+        class_atom,
+        "Phenom Safe Action Fixture",
+        win32con.WS_OVERLAPPEDWINDOW | win32con.WS_VISIBLE,
+        100, 100, 300, 200,
+        0, 0, 0, None,
+    )
+    win32gui.ShowWindow(hwnd, win32con.SW_SHOW)
+    win32gui.UpdateWindow(hwnd)
+    time.sleep(0.05)
+    yield hwnd
     try:
-        root.destroy()
+        win32gui.DestroyWindow(hwnd)
+        win32gui.UnregisterClass(class_atom, 0)
     except Exception:
         pass
 
@@ -124,7 +140,7 @@ def test_safe_typing_and_focus(mock_desktop_window):
     SafeDesktopActor.validate_action_safety(req)
 
     # Focus window
-    hwnd = mock_desktop_window.winfo_id()
+    hwnd = mock_desktop_window
     result = SafeDesktopActor.focus_window(hwnd)
     assert result.success is True
     assert result.action_type == DesktopActionType.FOCUS_WINDOW

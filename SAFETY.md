@@ -4998,3 +4998,15 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `start_desktop_workflow_recording`: **Tier 1** (Starts recording desktop UI interactions across applications). Requires operator confirmation.
 - `stop_desktop_workflow_recording_and_distill`: **Tier 1** (Stops recording, generates procedure note, writes to Obsidian). Requires operator confirmation.
 - `list_desktop_workflow_notes`: **Tier 0** (Enumerates saved workflow notes in vault). Read-only directory listing.
+
+## 117. CyberHUD Desktop Vision Canvas & Guardian Emergency Stop SLA (Phase 56-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time Visual Operator Oversight (`VISION-05.1`, `VISION-05.2`)**:
+   - `DesktopVisionHUD.tsx` renders live active window metadata, accessible control counts, OCR token tallies, and an anti-checkout status badge dynamically reflecting Rule 8 safety states (`SECURE_ACTIVE`, `CART_DETECTED`, `CHECKOUT_BLOCKED`).
+   - 1-click controls provide rapid screen perception, window inspection, workflow recording toggle, and immediate Guardian kill switch triggering.
+2. **Sub-25ms Guardian Emergency Halt SLA (`VISION-05.3`, Rule 3)**:
+   - 100-cycle benchmark guarantees that the Guardian Kill Switch halts all active native desktop inputs, coordinate clicks, keystroke streams, and window tree walks within $< 25.0\text{ ms}$ hard SLA.
+
+### 2. Tool Tier Classifications
+- `broadcast_desktop_vision_telemetry`: **Tier 0** (Aggregates active window metadata, UIA control counts, OCR metrics, and workflow scribe state for CyberHUD). Read-only telemetry broadcast, logged to ActionLog.

@@ -105,6 +105,7 @@ import { SpatialAudioHUD } from './components/CyberHUD/SpatialAudioHUD';
 import { SwarmRefactorHUD } from './components/CyberHUD/SwarmRefactorHUD';
 import { SpotlightSearchModal } from './components/CyberHUD/SpotlightSearchModal';
 import { BrowserRadarHUD } from './components/CyberHUD/BrowserRadarHUD';
+import { DesktopVisionHUD } from './components/CyberHUD/DesktopVisionHUD';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
 
@@ -286,6 +287,8 @@ export const App: React.FC = () => {
   const [spotlightExternalEvent, setSpotlightExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showBrowserRadarHUD, setShowBrowserRadarHUD] = useState<boolean>(true);
   const [browserRadarExternalEvent, setBrowserRadarExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showDesktopVisionHUD, setShowDesktopVisionHUD] = useState<boolean>(true);
+  const [desktopVisionExternalEvent, setDesktopVisionExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showAgentSwarmMesh, setShowAgentSwarmMesh] = useState<boolean>(false);
   const [agentSwarmMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTaskAuctionProtocol, setShowTaskAuctionProtocol] = useState<boolean>(false);
@@ -592,6 +595,9 @@ export const App: React.FC = () => {
           } else if (mtype === 'BROWSER_RADAR_TELEMETRY' || mtype.startsWith('browser_radar.') || mtype.startsWith('browser_copilot.')) {
             setBrowserRadarExternalEvent({ type: mtype, payload });
             setShowBrowserRadarHUD(true);
+          } else if (mtype === 'DESKTOP_VISION_TELEMETRY' || mtype.startsWith('desktop_vision.') || mtype.startsWith('vision_uia.')) {
+            setDesktopVisionExternalEvent({ type: mtype, payload });
+            setShowDesktopVisionHUD(true);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
             setWorkflowBatchApprovalExternalEvent({ type: mtype, payload });
             setShowWorkflowBatchApproval(true);
@@ -1959,6 +1965,37 @@ export const App: React.FC = () => {
             onEmergencyStop={() => {
               if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
                 wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'browser_radar_emergency_stop' }));
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* CyberHUD Desktop Vision & UIA Shield (Phase 56-05) */}
+      {showDesktopVisionHUD && (
+        <div style={{ position: 'fixed', bottom: 24, left: 24, zIndex: 125 }}>
+          <DesktopVisionHUD
+            externalEvent={desktopVisionExternalEvent}
+            onClose={() => setShowDesktopVisionHUD(false)}
+            onPerceiveScreen={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'capture_desktop_perception', args: {} }));
+              }
+            }}
+            onInspectActiveWindow={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'get_active_desktop_window', args: {} }));
+              }
+            }}
+            onToggleWorkflowRecording={(isRec) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                const action = isRec ? 'start_desktop_workflow_recording' : 'stop_desktop_workflow_recording_and_distill';
+                wsRef.current.send(JSON.stringify({ type: action, args: {} }));
+              }
+            }}
+            onEmergencyStop={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'desktop_vision_emergency_stop' }));
               }
             }}
           />
