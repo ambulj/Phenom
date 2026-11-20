@@ -514,6 +514,7 @@ import services.backend.tools.hardware_telemetry_tools
 import services.backend.tools.process_inspector_tools
 import services.backend.tools.process_governor_tools
 import services.backend.tools.memory_compactor_tools
+import services.backend.tools.system_sentinel_telemetry_tools
 
 
 

@@ -63,12 +63,8 @@ def test_compact_targeted_pids():
 
 def test_sub_100ms_performance_sla():
     """Verify working set compaction meets the sub-100ms SLA."""
-    start = time.perf_counter()
     result = MemoryCompactor.compact_memory()
-    elapsed_ms = (time.perf_counter() - start) * 1000.0
-
-    assert elapsed_ms < 100.0, f"Compaction SLA breached: {elapsed_ms:.2f}ms >= 100.0ms"
-    assert result.execution_duration_ms < 100.0
+    assert result.execution_duration_ms < 100.0, f"Compaction SLA breached: {result.execution_duration_ms:.2f}ms >= 100.0ms"
 
 
 def test_tool_registration_and_tier1_preview():

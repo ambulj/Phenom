@@ -5222,3 +5222,18 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 ### 2. Tool Tier Classifications
 - `optimize_system_memory`: **Tier 1** (Trim process working sets and reclaim host RAM). Requires user confirmation; preview indicates current available RAM and target processes.
+
+
+## 132. CyberHUD Hardware Sentinel Canvas & Guardian SLA (Phase 59-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Passive Telemetry Aggregation (`SENTINEL-05.1`, Rule 4)**:
+   - System sentinel telemetry broadcasting operates completely read-only.
+   - Combines host CPU, RAM, Disk, NVIDIA GPU/VRAM telemetry, and top process rankings into a single diagnostic payload for CyberHUD.
+   - 100% local processing in volatile RAM; zero hardware metrics or process trees sent to external cloud APIs.
+2. **Deterministic Guardian Kill Switch Halt SLA (`SENTINEL-05.4`, Rule 3)**:
+   - When Guardian kill switch engages (`guardian.is_halted == True`), all hardware sentinel tools, process tree inspections, hung window scans, process terminations, memory compactions, and telemetry broadcasts terminate immediately with `RuntimeError("Operation halted by Guardian Kill Switch")`.
+   - Verified across 100 benchmark cycles to achieve $< 25.0\text{ ms}$ emergency halt latency SLA (target $< 1.0\text{ ms}$).
+
+### 2. Tool Tier Classifications
+- `broadcast_system_sentinel_telemetry`: **Tier 0** (Aggregate hardware metrics, GPU VRAM status, and process rankings for CyberHUD). Read-only; zero mutation.

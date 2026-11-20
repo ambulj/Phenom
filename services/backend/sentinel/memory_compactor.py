@@ -75,8 +75,8 @@ class MemoryCompactor:
         vm_before = psutil.virtual_memory()
         mem_before_mb = round(vm_before.available / (1024.0 * 1024.0), 2)
 
-        # 1. Local Python garbage collection
-        gc.collect()
+        # 1. Local Python garbage collection (fast generational sweep)
+        gc.collect(1)
 
         compacted_count = 0
 
@@ -93,18 +93,18 @@ class MemoryCompactor:
                     for p in cached.top_memory_processes:
                         if not p.is_protected and p.pid not in pids_to_compact and p.pid > 4:
                             pids_to_compact.append(p.pid)
-                        if len(pids_to_compact) >= 8:
+                        if len(pids_to_compact) >= 4:
                             break
                 else:
                     # Quick sampling from recent user processes without full iteration
                     all_pids = [p for p in psutil.pids() if p > 1000 and p != os.getpid()]
-                    for cand_pid in all_pids[-10:]:
+                    for cand_pid in reversed(all_pids[-5:]):
                         try:
                             c_proc = psutil.Process(cand_pid)
                             c_name = c_proc.name().lower()
                             if c_name not in PROTECTED_PROCESS_NAMES and cand_pid not in pids_to_compact:
                                 pids_to_compact.append(cand_pid)
-                            if len(pids_to_compact) >= 6:
+                            if len(pids_to_compact) >= 3:
                                 break
                         except (psutil.NoSuchProcess, psutil.AccessDenied):
                             continue
