@@ -4949,3 +4949,18 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `list_desktop_windows`: **Tier 0** (Enumerates open top-level application windows with titles, processes, and bounding boxes). Read-only, no desktop mutation.
 - `inspect_window_uia_controls`: **Tier 0** (Traverses native Windows UI Automation control hierarchy for a window, extracting controls, roles, and bounds). Read-only, bounded traversal.
 - `find_desktop_control`: **Tier 0** (Searches accessible controls matching criteria across a window or active desktop). Read-only, bounded result set.
+
+## 114. Spatial Screen Capture & Multi-Modal Local OCR Grounder (Phase 56-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile RAM & Zero Disk Traces (`VISION-02.1`, Rule 4)**:
+   - Window bitmaps and screen perceptions are processed entirely within ephemeral volatile memory buffers (`PIL.Image`, numpy arrays).
+   - Zero screenshots or pixel buffers are ever written to the file system, persisted in databases, or logged to disk.
+   - 100% offline local inference via CPU/GPU EasyOCR; zero screen pixels or user text are transmitted to external networks.
+2. **Dual Grounding Coordinate Accuracy (`VISION-02.2`, `VISION-02.3`)**:
+   - Target queries are grounded via a prioritized dual pipeline: (1) native Windows UI Automation bounding boxes, followed by (2) localized visual OCR token detection.
+   - All target coordinates are computed as valid integer center points `(center_x, center_y)` clamped to monitor boundaries.
+
+### 2. Tool Tier Classifications
+- `capture_desktop_perception`: **Tier 0** (Perceives in-memory window/desktop bitmap and extracts visible text tokens with bounding boxes). Read-only perception, zero state mutation.
+- `ground_desktop_target`: **Tier 0** (Resolves natural language text label or button name to screen pixel coordinates). Read-only coordinate resolution.

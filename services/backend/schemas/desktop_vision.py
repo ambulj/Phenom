@@ -83,3 +83,32 @@ class ControlSearchQuery(BaseModel):
     class_name: Optional[str] = Field(default=None, description="Class name filter")
     fuzzy: bool = Field(default=True, description="Whether to perform case-insensitive substring matching")
     max_results: int = Field(default=10, ge=1, le=100, description="Maximum number of matches to return")
+
+
+
+class OCRToken(BaseModel):
+    """Text token extracted via in-memory local OCR."""
+    text: str = Field(description="Recognized text content")
+    confidence: float = Field(ge=0.0, le=1.0, description="Confidence score from OCR model")
+    bounding_box: UIABoundingBox = Field(description="Bounding box coordinates in image/screen space")
+
+
+class ScreenPerceptionResult(BaseModel):
+    """Result of visual screen/window perception."""
+    hwnd: Optional[int] = Field(default=None, description="Window handle if scoped to a window")
+    width: int = Field(default=0, description="Image width in pixels")
+    height: int = Field(default=0, description="Image height in pixels")
+    token_count: int = Field(default=0, description="Total number of extracted tokens")
+    tokens: List[OCRToken] = Field(default_factory=list, description="Extracted OCR text tokens")
+    scan_duration_ms: float = Field(default=0.0, description="Perception latency in milliseconds")
+
+
+class GroundingMatch(BaseModel):
+    """Visual or accessible element grounded to screen pixel coordinates."""
+    query: str = Field(description="Original search text or target description")
+    matched_text: str = Field(description="Actual matched text or label")
+    confidence: float = Field(default=1.0, description="Matching confidence score")
+    bounding_box: UIABoundingBox = Field(description="Bounding box coordinates")
+    center_x: int = Field(description="Target center X coordinate for clicking")
+    center_y: int = Field(description="Target center Y coordinate for clicking")
+    source: str = Field(default="UIA", description="Perception source: 'UIA' or 'OCR'")

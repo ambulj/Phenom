@@ -94,18 +94,19 @@ class WindowsUIAResolver:
             return None
 
         try:
-            title = win32gui.GetWindowText(hwnd) or ""
-            class_name = win32gui.GetClassName(hwnd) or ""
-            is_visible = bool(win32gui.IsWindowVisible(hwnd))
-            is_active = (hwnd == win32gui.GetForegroundWindow())
-            rect = win32gui.GetWindowRect(hwnd)
+            top_hwnd = win32gui.GetAncestor(hwnd, win32con.GA_ROOT) or hwnd
+            title = win32gui.GetWindowText(top_hwnd) or win32gui.GetWindowText(hwnd) or ""
+            class_name = win32gui.GetClassName(top_hwnd) or win32gui.GetClassName(hwnd) or ""
+            is_visible = bool(win32gui.IsWindowVisible(top_hwnd))
+            is_active = (top_hwnd == win32gui.GetForegroundWindow())
+            rect = win32gui.GetWindowRect(top_hwnd)
             bbox = parse_bounding_box(rect)
 
-            _, pid = win32process.GetWindowThreadProcessId(hwnd)
+            _, pid = win32process.GetWindowThreadProcessId(top_hwnd)
             proc_name = cls.get_process_name_from_pid(pid)
 
             return WindowInfo(
-                hwnd=hwnd,
+                hwnd=top_hwnd,
                 title=title,
                 class_name=class_name,
                 process_id=pid,
