@@ -475,6 +475,11 @@ import services.backend.tools.neural_tts_tools
 from services.backend.voice.neural_tts_engine import neural_tts_engine
 import services.backend.tools.spatial_audio_tools
 from services.backend.voice.spatial_audio_soundstage import spatial_audio_soundstage
+import services.backend.tools.worktree_tools
+from services.backend.swarm.worktree_enclave_manager import worktree_enclave_manager
+import services.backend.tools.swarm_refactor_consensus_tools
+from services.backend.swarm.task_auction_governor import task_auction_governor
+from services.backend.swarm.consensus_quorum_engine import consensus_quorum_engine
 
 
 

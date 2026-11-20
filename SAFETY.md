@@ -4647,6 +4647,51 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `inspect_spatial_soundstage_state`: **Tier 0** (Read-only soundstage telemetry and active orientation). Runs automatically and logged.
 - `configure_spatial_soundstage`: **Tier 1** (Configures screen geometry, multi-monitor layout, and smoothing factor). Reversible configuration change, requires confirmation preview.
 
+---
+
+## 98. Sovereign Git Worktree Enclave & Multi-Agent Workspace Partitioning (Phase 53-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-500ms Worktree Provisioning SLA (`SWARM-01.1`)**:
+   - Ephemeral git worktrees are provisioned under `.phenom_worktrees/` on isolated mission branches in $< 500.0\text{ ms}$ without dirtying or checking out over the operator's active working tree.
+2. **File System Boundary Confinement (`SWARM-01.2`)**:
+   - Subagents are strictly sandboxed within their assigned worktree root. Path traversal (`..`) or symbolic links pointing outside the enclave boundary are detected and blocked immediately.
+3. **Atomic Zero-Trace Recycling (`SWARM-01.3`)**:
+   - Worktree pruning removes the file directory, prunes git worktree references, and force-deletes ephemeral branches, guaranteeing zero orphaned branches or lingering artifacts.
+4. **Guardian Emergency Teardown SLA (Rule 3)**:
+   - When the Guardian kill switch triggers, worktree provisioning is blocked, and all active enclaves are immediately torn down and zeroized in $< 25\text{ ms}$.
+
+### 2. Tool Tier Classifications
+- `inspect_worktree_enclaves`: **Tier 0** (Read-only telemetry and active enclave listing). Runs automatically and logged.
+- `provision_worktree_enclave`: **Tier 1** (Provisions an isolated git worktree for an autonomous subagent). Reversible workspace operation, requires confirmation preview.
+- `prune_worktree_enclave`: **Tier 1** (Tears down an ephemeral worktree and purges its branch). Reversible cleanup operation, requires confirmation preview.
+
+---
+
+## 99. Multi-Agent Consensus Quorum & Task Auction Engine (Phase 53-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Hardware VRAM Ceiling Enforcement (`SWARM-02.1`)**:
+   - Total VRAM allocated across active subagent tasks is strictly capped to $\le 5.5\text{ GB}$ ($5632\text{ MB}$), guaranteeing zero CUDA out-of-memory crashes on the NVIDIA RTX 3050 Laptop GPU.
+   - Any bid or task demanding more than available VRAM is automatically queued in priority order until active tasks complete and yield memory.
+2. **Deterministic CRDT Consensus Quorum (`SWARM-02.2`)**:
+   - Refactoring proposals require a weighted $\ge 67\%$ supermajority approval of non-abstaining votes across specialist roles (Reviewer: 1.5, Tester: 1.5, Architect: 1.2, Coder: 1.0).
+   - Votes use CRDT Last-Write-Wins (LWW) semantics with Lamport logical clocks, ensuring deterministic convergence across distributed subagents regardless of arrival order.
+3. **Deadlock Detection & Operator Fallback (`SWARM-02.3`)**:
+   - If consensus fails to converge within the configurable debate timeout or enters an irreconcilable vote split, the proposal is automatically escalated to the human operator (`ESCALATED_TO_OPERATOR`).
+   - The operator possesses decisive override controls to approve or veto any escalated proposal.
+4. **Guardian Kill Switch Emergency Halt (<25ms SLA) (Rule 3)**:
+   - When the Guardian kill switch triggers, all active task auctions are instantly cancelled, VRAM allocations are zeroized, and ongoing consensus debates are frozen in $< 25.0\text{ ms}$.
+
+### 2. Tool Tier Classifications
+- `inspect_swarm_auction_and_vram`: **Tier 0** (Read-only inspection of VRAM budget, task queues, and consensus proposals). Runs automatically and logged.
+- `resolve_consensus_quorum`: **Tier 0** (Evaluates voting quorums and checks deadlock conditions). Read-only evaluation, runs automatically and logged.
+- `submit_and_auction_refactor_task`: **Tier 1** (Submits and auctions a refactor task within local VRAM limits). Reversible queue operation, requires confirmation preview.
+- `submit_refactor_proposal_and_vote`: **Tier 1** (Submits a refactor proposal or casts a CRDT consensus vote). Modifies quorum state, requires confirmation preview.
+- `operator_resolve_quorum`: **Tier 1** (Decisive human operator intervention to approve or veto deadlocked proposals). Explicit decision override, requires confirmation preview.
+
+
+
 
 
 

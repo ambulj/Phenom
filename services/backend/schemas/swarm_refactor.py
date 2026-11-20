@@ -1,0 +1,197 @@
+"""
+Pydantic schemas for Multi-Agent Local Swarm & Codebase Refactoring Co-Pilot (Milestone 53).
+Requirements: SWARM-01.1, SWARM-01.2, SWARM-01.3, SWARM-02.1, SWARM-02.2, SWARM-02.3
+"""
+
+from __future__ import annotations
+
+import time
+import uuid
+from enum import Enum
+from typing import Any, Dict, List, Optional
+from pydantic import BaseModel, Field
+
+
+class WorktreeState(str, Enum):
+    """Lifecycle states of an isolated git worktree enclave."""
+    INITIALIZING = "INITIALIZING"
+    ACTIVE = "ACTIVE"
+    SYNCING = "SYNCING"
+    PRUNING = "PRUNING"
+    TEARDOWN = "TEARDOWN"
+    ORPHAN_DETECTED = "ORPHAN_DETECTED"
+
+
+class AgentRole(str, Enum):
+    """Specialized roles for subagents operating within the refactoring swarm."""
+    ARCHITECT = "ARCHITECT"
+    CODER = "CODER"
+    REVIEWER = "REVIEWER"
+    TESTER = "TESTER"
+
+
+class WorktreeEnclave(BaseModel):
+    """Metadata model representing an isolated ephemeral git worktree enclave."""
+    enclave_id: str = Field(default_factory=lambda: f"enc_{uuid.uuid4().hex[:8]}")
+    agent_id: str = Field(default_factory=lambda: f"agent_{uuid.uuid4().hex[:6]}")
+    role: AgentRole = Field(default=AgentRole.CODER)
+    worktree_path: str = Field(description="Absolute file system path to the worktree directory")
+    branch_name: str = Field(description="Ephemeral git branch name assigned to the enclave")
+    base_commit: str = Field(description="Base commit SHA from which the branch diverged")
+    created_at: float = Field(default_factory=time.time)
+    creation_latency_ms: float = Field(default=0.0, ge=0.0, description="Measured provisioning time (<500ms)")
+    state: WorktreeState = Field(default=WorktreeState.ACTIVE)
+    is_sandboxed: bool = Field(default=True, description="Enforces path containment within worktree boundary")
+
+
+class WorktreeStatus(BaseModel):
+    """Operational telemetry and resource tracking for git worktrees."""
+    is_active: bool = True
+    total_active_enclaves: int = 0
+    enclaves: List[WorktreeEnclave] = Field(default_factory=list)
+    average_creation_latency_ms: float = 0.0
+    total_disk_usage_mb: float = 0.0
+    orphans_detected: int = 0
+    is_guardian_halted: bool = False
+
+
+class WorktreePruneResult(BaseModel):
+    """Structured outcome for worktree recycling and teardown."""
+    enclave_id: str
+    worktree_path: str
+    branch_name: str
+    branch_deleted: bool = False
+    directory_removed: bool = False
+    git_pruned: bool = False
+    elapsed_ms: float = 0.0
+    reclaimed_bytes: int = 0
+    success: bool = True
+
+
+# =========================================================================
+# Phase 53-02: Task Auction Governor & Consensus Quorum Schemas
+# =========================================================================
+
+class TaskPriority(str, Enum):
+    """Priority level for refactoring subtasks."""
+    CRITICAL = "CRITICAL"
+    HIGH = "HIGH"
+    MEDIUM = "MEDIUM"
+    LOW = "LOW"
+
+
+class TaskStatus(str, Enum):
+    """Lifecycle statuses for auctioned refactoring tasks."""
+    PENDING = "PENDING"
+    AUCTIONING = "AUCTIONING"
+    ASSIGNED = "ASSIGNED"
+    IN_PROGRESS = "IN_PROGRESS"
+    COMPLETED = "COMPLETED"
+    FAILED = "FAILED"
+    CANCELLED = "CANCELLED"
+
+
+class TaskBid(BaseModel):
+    """Bid submitted by a subagent for an auctioned refactoring task."""
+    bid_id: str = Field(default_factory=lambda: f"bid_{uuid.uuid4().hex[:8]}")
+    task_id: str
+    agent_id: str
+    role: AgentRole
+    model_name: str = "phenom-jarvis:latest"
+    estimated_vram_mb: int = Field(default=1024, ge=256, le=5632, description="Estimated VRAM consumption in MB")
+    score: float = Field(default=1.0, ge=0.0, description="Auction suitability score (higher is better)")
+    timestamp: float = Field(default_factory=time.time)
+
+
+class RefactorTask(BaseModel):
+    """Refactoring task submitted to the auction governor."""
+    task_id: str = Field(default_factory=lambda: f"tsk_{uuid.uuid4().hex[:8]}")
+    title: str
+    description: str
+    role_required: AgentRole = AgentRole.CODER
+    priority: TaskPriority = TaskPriority.MEDIUM
+    target_files: List[str] = Field(default_factory=list)
+    estimated_vram_mb: int = Field(default=1024, ge=256, le=5632)
+    assigned_agent_id: Optional[str] = None
+    enclave_id: Optional[str] = None
+    status: TaskStatus = TaskStatus.PENDING
+    created_at: float = Field(default_factory=time.time)
+    updated_at: float = Field(default_factory=time.time)
+    bids: List[TaskBid] = Field(default_factory=list)
+
+
+class VRAMBudgetStatus(BaseModel):
+    """Real-time monitoring of VRAM allocation against RTX 3050 5.5 GB hardware ceiling."""
+    total_vram_budget_mb: int = 5632  # 5.5 GB in MB
+    allocated_vram_mb: int = 0
+    available_vram_mb: int = 5632
+    active_agents_count: int = 0
+    allocations_by_agent: Dict[str, int] = Field(default_factory=dict)
+    queued_tasks_count: int = 0
+    running_tasks_count: int = 0
+    is_guardian_halted: bool = False
+
+
+class VoteType(str, Enum):
+    """Vote options for refactoring consensus quorums."""
+    APPROVE = "APPROVE"
+    REJECT = "REJECT"
+    ABSTAIN = "ABSTAIN"
+
+
+class ConsensusStatus(str, Enum):
+    """Lifecycle statuses of a refactoring proposal debate."""
+    DRAFT = "DRAFT"
+    DEBATING = "DEBATING"
+    CONSENSUS_REACHED = "CONSENSUS_REACHED"
+    REJECTED = "REJECTED"
+    DEADLOCKED = "DEADLOCKED"
+    ESCALATED_TO_OPERATOR = "ESCALATED_TO_OPERATOR"
+
+
+class ConsensusVote(BaseModel):
+    """CRDT-based vote record with monotonic logical timestamp."""
+    vote_id: str = Field(default_factory=lambda: f"vot_{uuid.uuid4().hex[:8]}")
+    proposal_id: str
+    agent_id: str
+    role: AgentRole
+    vote: VoteType
+    weight: float = Field(default=1.0, ge=0.0)
+    rationale: str = ""
+    timestamp: float = Field(default_factory=time.time)
+    logical_clock: int = Field(default=1, ge=1, description="Lamport logical clock for CRDT LWW ordering")
+
+
+class RefactorProposal(BaseModel):
+    """Refactoring proposal evaluated across the multi-agent consensus quorum."""
+    proposal_id: str = Field(default_factory=lambda: f"prop_{uuid.uuid4().hex[:8]}")
+    task_id: str
+    enclave_id: str
+    proposer_agent_id: str
+    title: str
+    diff_summary: str
+    target_files: List[str] = Field(default_factory=list)
+    status: ConsensusStatus = ConsensusStatus.DEBATING
+    created_at: float = Field(default_factory=time.time)
+    debate_deadline: float = Field(default_factory=lambda: time.time() + 60.0)
+    votes: Dict[str, ConsensusVote] = Field(default_factory=dict, description="Keyed by agent_id for CRDT LWW map")
+    approval_weight: float = 0.0
+    rejection_weight: float = 0.0
+    total_effective_weight: float = 0.0
+    approval_ratio: float = 0.0
+    consensus_reached: bool = False
+    escalated: bool = False
+    operator_decision: Optional[str] = None
+    resolution_reason: Optional[str] = None
+
+
+class ConsensusQuorumResult(BaseModel):
+    """Structured evaluation report for proposal consensus resolution."""
+    proposal_id: str
+    status: ConsensusStatus
+    approval_ratio: float
+    consensus_reached: bool
+    escalated: bool
+    reason: str
+    votes_cast: int
+    total_effective_weight: float
