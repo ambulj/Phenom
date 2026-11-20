@@ -461,7 +461,6 @@ import services.backend.tools.reflex_sentinel_tools
 from services.backend.reflex import visual_sentinel, notification_sentinel
 import services.backend.tools.reflex_reaction_tools
 from services.backend.reflex import reflex_engine, jarvis_commentator
-import services.backend.tools.clipboard_tools
 from services.backend.reflex import clipboard_sentinel
 import services.backend.tools.contextual_anchor_tools
 from services.backend.reflex import contextual_anchor_manager, action_suggester
@@ -503,6 +502,7 @@ import services.backend.tools.desktop_action_tools
 import services.backend.tools.desktop_workflow_tools
 import services.backend.tools.desktop_vision_telemetry_tools
 import services.backend.tools.clipboard_tools
+import services.backend.tools.data_transform_tools
 
 
 

@@ -5026,3 +5026,17 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `get_clipboard_history`: **Tier 0** (Retrieves recent encrypted clipboard records with optional type filtering and search). Read-only database query.
 - `set_system_clipboard`: **Tier 1** (Sets the Windows OS clipboard and records entry). Modifies system clipboard state, previewed and logged.
 - `clear_clipboard_history`: **Tier 1** (Permanently purges stored clipboard records from database). Destructive memory wipe, previewed and logged.
+
+## 119. Universal Polyglot Data Transformer & Structural Formatter (Phase 57-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile Local Transformation (`INTEROP-02.1`, `INTEROP-02.3`, Rule 4)**:
+   - Polyglot transformations (JSON, CSV, Markdown tables, YAML, Python literals) execute 100% locally in volatile RAM with zero network transmission.
+   - Sub-50ms execution SLA ensures instant responsiveness for interactive developer workflows without blocking UI threads.
+2. **Zero Mutation Safety (`INTEROP-02.2`)**:
+   - `transform_text_structure` is pure and functional with zero side-effects.
+   - `convert_clipboard_format` updates system clipboard only when explicitly requested (`update_clipboard=True`), logging action events (Rule 2).
+
+### 2. Tool Tier Classifications
+- `convert_clipboard_format`: **Tier 0** (Converts active clipboard text to target data format, optional copy back). Read-only by default; logged.
+- `transform_text_structure`: **Tier 0** (Transforms arbitrary text between supported structural formats). Pure read-only functional transformation.
