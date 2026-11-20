@@ -5040,3 +5040,16 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 ### 2. Tool Tier Classifications
 - `convert_clipboard_format`: **Tier 0** (Converts active clipboard text to target data format, optional copy back). Read-only by default; logged.
 - `transform_text_structure`: **Tier 0** (Transforms arbitrary text between supported structural formats). Pure read-only functional transformation.
+
+## 120. Active Multi-App Context Fusion & Window State Harvester (Phase 57-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Zero Cloud Leakage & Non-Invasive Harvesting (`INTEROP-03.1`, `INTEROP-03.2`, Rule 4)**:
+   - State harvesting operates 100% locally through in-process queries to `WindowsUIAResolver`, `PlaywrightSessionManager`, and `ClipboardHistoryManager`.
+   - Read-only queries never modify window focus, trigger window messages, or disturb the user's active typing flow.
+   - Non-blocking execution executes well within $< 100\text{ ms}$ SLA.
+2. **Secrets & Credential Isolation (`INTEROP-03.3`, Rule 11)**:
+   - All harvested strings (window titles, editor filenames, clipboard snippets) pass through automated credential redaction prior to snapshot assembly.
+
+### 2. Tool Tier Classifications
+- `capture_active_context_fusion`: **Tier 0** (Captures unified multi-app snapshot of active desktop state). Read-only inspection, zero state mutation.

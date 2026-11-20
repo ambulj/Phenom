@@ -503,6 +503,7 @@ import services.backend.tools.desktop_workflow_tools
 import services.backend.tools.desktop_vision_telemetry_tools
 import services.backend.tools.clipboard_tools
 import services.backend.tools.data_transform_tools
+import services.backend.tools.context_fusion_tools
 
 
 

@@ -55,6 +55,7 @@ class ClipboardHistoryManager:
     def __init__(self, db_manager: Optional[EncryptedDatabaseManager] = None):
         self.db = db_manager or EncryptedDatabaseManager()
         self._last_content_hash: Optional[str] = None
+        self._latest_item: Optional[ClipboardItem] = None
         self._init_table()
 
     @classmethod
@@ -203,7 +204,12 @@ class ClipboardHistoryManager:
         finally:
             conn.close()
 
+        self._latest_item = item
         return item
+
+    def get_latest_item(self) -> Optional[ClipboardItem]:
+        """Return in-memory cached latest clipboard item in sub-millisecond latency."""
+        return self._latest_item
 
     def get_history(
         self,
@@ -287,6 +293,7 @@ class ClipboardHistoryManager:
                 cursor = conn.execute("DELETE FROM clipboard_history;")
                 deleted = cursor.rowcount
             self._last_content_hash = None
+            self._latest_item = None
 
             action_log.log_action(
                 tool="clear_clipboard_history",
