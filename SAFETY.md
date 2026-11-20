@@ -4982,3 +4982,19 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `execute_safe_desktop_click`: **Tier 1** (Clicks desktop UI element or coordinate after pre-action Rule 8 check). Requires operator preview / confirmation.
 - `execute_safe_desktop_type`: **Tier 1** (Types text into focused desktop control after credential barrier check). Requires operator preview / confirmation.
 - `focus_desktop_window`: **Tier 0** (Brings application window to foreground). Read-only window focus, no input mutation.
+
+## 116. Cross-Application Visual Flow Synthesizer & Obsidian Scribe (Phase 56-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Local Distillation & Zero Cloud Leakage (`VISION-04.1`, `VISION-04.2`, Rule 4)**:
+   - All workflow recording, timeline synthesis, and markdown formatting execute 100% locally.
+   - Zero application titles, control identifiers, or user keystrokes are transmitted to cloud models or external endpoints.
+2. **Safe Atomic Vault Persistence (`VISION-04.3`, Rule 7)**:
+   - Notes are written atomically to `vault/workflows/<slug>.md` using atomic temporary file swaps to prevent corruption.
+   - Frontmatter strictly complies with Obsidian YAML requirements.
+   - Existing notes are preserved; delete operations never occur (Rule 7).
+
+### 2. Tool Tier Classifications
+- `start_desktop_workflow_recording`: **Tier 1** (Starts recording desktop UI interactions across applications). Requires operator confirmation.
+- `stop_desktop_workflow_recording_and_distill`: **Tier 1** (Stops recording, generates procedure note, writes to Obsidian). Requires operator confirmation.
+- `list_desktop_workflow_notes`: **Tier 0** (Enumerates saved workflow notes in vault). Read-only directory listing.

@@ -142,3 +142,36 @@ class DesktopActionResult(BaseModel):
     target_description: str = Field(description="Description of target control or coordinates")
     execution_duration_ms: float = Field(default=0.0, description="Dispatch latency in milliseconds")
     error_message: Optional[str] = Field(default=None, description="Error details if action failed or blocked")
+
+
+
+class WorkflowStep(BaseModel):
+    """Single step in an automated or recorded cross-application desktop workflow."""
+    step_number: int = Field(ge=1, description="Sequential step index")
+    timestamp_iso: str = Field(description="ISO 8601 timestamp of step execution")
+    window_title: str = Field(description="Target application window title")
+    process_name: str = Field(description="Target process executable name")
+    action_type: str = Field(description="Action dispatched, e.g. CLICK, TYPE, FOCUS")
+    target_name: str = Field(description="Label or description of targeted element")
+    details: Dict[str, Any] = Field(default_factory=dict, description="Metadata or coordinates")
+
+
+class RecordedWorkflow(BaseModel):
+    """Complete sequence of cross-application desktop interactions."""
+    session_id: str = Field(description="Unique workflow recording session ID")
+    title: str = Field(description="Descriptive title of workflow procedure")
+    created_at: str = Field(description="Session start timestamp")
+    duration_seconds: float = Field(default=0.0, description="Total recording duration")
+    total_steps: int = Field(default=0, description="Step count")
+    involved_apps: List[str] = Field(default_factory=list, description="Unique process names involved")
+    steps: List[WorkflowStep] = Field(default_factory=list, description="Recorded interaction steps")
+
+
+class WorkflowSummary(BaseModel):
+    """Distilled workflow summary persisted to Obsidian vault."""
+    slug: str = Field(description="Filesystem-safe identifier")
+    title: str = Field(description="Title of procedure")
+    vault_path: str = Field(description="Relative path inside Obsidian vault")
+    step_count: int = Field(description="Number of steps documented")
+    apps: List[str] = Field(default_factory=list, description="Applications used")
+    markdown_content: str = Field(description="Complete Obsidian Markdown note with YAML frontmatter")
