@@ -5080,3 +5080,19 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 ### 2. Tool Tier Classifications
 - `broadcast_context_interop_telemetry`: **Tier 0** (Aggregates active multi-app context snapshot and latest encrypted clipboard item for CyberHUD). Read-only; zero mutation.
+
+
+## 123. Windows Audio Session & Active Endpoint Resolver (Phase 58-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile Local Inspection (`ACOUSTIC-01.1`, `ACOUSTIC-01.2`, Rule 4)**:
+   - Endpoint discovery and session enumeration execute 100% locally through in-process queries to `sounddevice` and Windows process tables.
+   - Zero raw audio or ambient sound data is persisted to disk or transmitted over network.
+   - Sub-50ms execution SLA ensures instant responsiveness for interactive acoustic perception.
+2. **Read-Only Invariant (`ACOUSTIC-01.3`)**:
+   - `get_audio_endpoint_status` and `get_active_audio_sessions` are pure read-only queries with zero side-effects.
+   - All queries logged to `ActionLogManager` (Rule 2).
+
+### 2. Tool Tier Classifications
+- `get_audio_endpoint_status`: **Tier 0** (Enumerate system audio input/output endpoints). Read-only; zero mutation.
+- `get_active_audio_sessions`: **Tier 0** (Enumerate active Windows application audio sessions). Read-only; zero mutation.
