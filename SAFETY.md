@@ -5187,3 +5187,21 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 ### 2. Tool Tier Classifications
 - `inspect_process_tree`: **Tier 0** (Inspect host process hierarchy and resource rankings). Read-only; zero mutation.
 - `detect_hung_desktop_windows`: **Tier 0** (Scan desktop windows for unresponsive applications). Read-only; zero mutation.
+
+
+## 130. Sovereign Process Governor & Safe Termination Dispatcher (Phase 59-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Strict System Process Protection Barrier (`SENTINEL-03.2`, Rule 10)**:
+   - Operating system critical processes (`csrss.exe`, `smss.exe`, `wininit.exe`, `services.exe`, `lsass.exe`, `explorer.exe`, `python.exe` running Phenom, `electron.exe`, and PIDs <= 4) are permanently protected against termination.
+   - Any attempt to target a protected process immediately raises `SafetyViolationError` and logs a security violation event to `ActionLog`.
+2. **Two-Stage Safe Termination Protocol (`SENTINEL-03.3`)**:
+   - Unless `force_kill=True` is explicitly specified by user confirmation, termination attempts graceful window closure first (`WM_CLOSE` + `proc.terminate()`) with a 1.5s timeout.
+   - Escalates to `proc.kill()` only if graceful termination does not exit within the timeout.
+3. **Comprehensive ActionLog Auditing (`SENTINEL-03.4`, Rule 2)**:
+   - Every termination attempt (whether successful, failed, or blocked) is recorded in `ActionLog` with timestamp, PID, process name, termination method, and character metadata.
+4. **Guardian Kill Switch Interlock (Rule 3)**:
+   - Immediately blocks process termination if `guardian.is_halted == True`.
+
+### 2. Tool Tier Classifications
+- `terminate_desktop_process`: **Tier 1** (Terminate an unresponsive or runaway desktop application process). Requires explicit user confirmation; preview indicates target application, PID, and whether force-kill is requested.
