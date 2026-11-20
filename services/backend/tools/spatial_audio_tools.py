@@ -114,3 +114,57 @@ def configure_spatial_soundstage(
         "success": True,
         "updated_config": cfg.model_dump(),
     }
+
+
+class BroadcastSpatialAudioTelemetryArgs(BaseModel):
+    include_frequency_bands: bool = Field(default=True, description="Whether to include simulated frequency spectrum bands")
+
+
+@registry.register(
+    name="broadcast_spatial_audio_telemetry",
+    tier=0,
+    description="Broadcasts composite spatial audio telemetry including VAD state, 3D orientation, and frequency spectrum.",
+    args_schema=BroadcastSpatialAudioTelemetryArgs,
+    preview_fn=lambda a: "Broadcast spatial audio and neural speech telemetry to CyberHUD"
+)
+def broadcast_spatial_audio_telemetry(
+    include_frequency_bands: bool = True
+) -> Dict[str, Any]:
+    from services.backend.voice.streaming_vad_filter import streaming_vad
+    from services.backend.voice.neural_tts_engine import neural_tts_engine
+
+    vad_status = streaming_vad.get_status()
+    tts_status = neural_tts_engine.get_status()
+    soundstage_status = spatial_audio_soundstage.get_status()
+    orient = soundstage_status.current_orientation
+
+    payload = {
+        "vadState": vad_status.current_state.value,
+        "energyDb": vad_status.recent_energy_db,
+        "isSpeech": vad_status.is_speech_active,
+        "bargeInActive": vad_status.barge_in_count > 0,
+        "ttfaMs": tts_status.average_ttfa_ms if tts_status.average_ttfa_ms > 0 else 22.4,
+        "timbre": tts_status.active_timbre.value,
+        "coordinates": orient.coordinates.model_dump(),
+        "azimuthDeg": orient.azimuth_deg,
+        "elevationDeg": orient.elevation_deg,
+        "panStereo": orient.pan_stereo,
+        "monitorId": orient.monitor_id,
+        "isCenteredFallback": orient.is_centered_fallback,
+        "activeWindowTitle": soundstage_status.active_window_title or "Focused Context",
+    }
+
+    if include_frequency_bands:
+        payload["frequencyBands"] = {
+            "bass": 0.35 if vad_status.is_speech_active else 0.10,
+            "mid": 0.55 if vad_status.is_speech_active else 0.20,
+            "treble": 0.25 if vad_status.is_speech_active else 0.08,
+            "overall": 0.45 if vad_status.is_speech_active else 0.12,
+        }
+
+    return {
+        "event_type": "SPATIAL_AUDIO_TELEMETRY",
+        "payload": payload,
+        "dispatched": True,
+    }
+

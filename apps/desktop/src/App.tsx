@@ -101,6 +101,7 @@ import { WorkflowBatchApprovalCard } from './components/CyberHUD/WorkflowBatchAp
 import { DataPipeDiffPreviewCard } from './components/CyberHUD/DataPipeDiffPreviewCard';
 import { WorkflowHandoffCard } from './components/CyberHUD/WorkflowHandoffCard';
 import { ReflexRadarOverlay } from './components/CyberHUD/ReflexRadarOverlay';
+import { SpatialAudioHUD } from './components/CyberHUD/SpatialAudioHUD';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
 
@@ -274,6 +275,8 @@ export const App: React.FC = () => {
   const [workflowHandoffExternalEvent, setWorkflowHandoffExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showReflexRadar, setShowReflexRadar] = useState<boolean>(true);
   const [reflexRadarExternalEvent, setReflexRadarExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showSpatialAudioHUD, setShowSpatialAudioHUD] = useState<boolean>(true);
+  const [spatialAudioExternalEvent, setSpatialAudioExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showAgentSwarmMesh, setShowAgentSwarmMesh] = useState<boolean>(false);
   const [agentSwarmMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTaskAuctionProtocol, setShowTaskAuctionProtocol] = useState<boolean>(false);
@@ -568,6 +571,9 @@ export const App: React.FC = () => {
           } else if (mtype.startsWith('REFLEX_') || mtype.startsWith('reflex.')) {
             setReflexRadarExternalEvent({ type: mtype, payload });
             setShowReflexRadar(true);
+          } else if (mtype.startsWith('SPATIAL_AUDIO_') || mtype === 'SPATIAL_AUDIO_TELEMETRY' || mtype.startsWith('audio.')) {
+            setSpatialAudioExternalEvent({ type: mtype, payload });
+            setShowSpatialAudioHUD(true);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
             setWorkflowBatchApprovalExternalEvent({ type: mtype, payload });
             setShowWorkflowBatchApproval(true);
@@ -1863,6 +1869,19 @@ export const App: React.FC = () => {
         <ReflexRadarOverlay
           externalEvent={reflexRadarExternalEvent}
           onClose={() => setShowReflexRadar(false)}
+          sendMessage={(msg) => {
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+              wsRef.current.send(JSON.stringify(msg));
+            }
+          }}
+        />
+      )}
+
+      {/* Sovereign Embedded Local Speech & Spatial Audio Soundstage HUD (Phase 52-05) */}
+      {showSpatialAudioHUD && (
+        <SpatialAudioHUD
+          externalEvent={spatialAudioExternalEvent}
+          onClose={() => setShowSpatialAudioHUD(false)}
           sendMessage={(msg) => {
             if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
               wsRef.current.send(JSON.stringify(msg));
