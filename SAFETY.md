@@ -4874,6 +4874,23 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `execute_shielded_browser_click`: **Tier 1** (Clicks a DOM element with strict Rule 8 anti-checkout enforcement). Reversible browser action, hard-blocks checkout.
 - `execute_shielded_browser_type`: **Tier 1** (Types text into an input with strict Rule 8 anti-credential enforcement). Reversible browser action, hard-blocks credentials.
 
+---
+
+## 111. Autonomous Deep Web Research & Obsidian Vault Distiller (Phase 55-04)
+
+### 1. Invariants & Safety Guarantees
+1. **100% Offline Local Distillation (Rule 4)**:
+   - Web crawl summaries, takeaways, technical metrics, and structured Obsidian notes are generated entirely on the local machine using local model templates without transmitting any user research topics or crawled contents to external cloud LLMs.
+2. **Deterministic Obsidian Vault Isolation**:
+   - Researched notes are written directly and safely into `vault/research/<sanitized-topic>.md` with clean YAML frontmatter and strict path sanitization preventing directory traversal.
+3. **Ephemeral Context Cleanliness**:
+   - Multi-page crawls utilize disposable Playwright sessions whose browser storage and memory are shredded immediately upon completion of research distillation.
+
+### 2. Tool Tier Classifications
+- `conduct_web_research_and_distill`: **Tier 1** (Performs multi-page web crawl, local distillation, and writes note to `vault/research/`). Reversible file creation.
+- `inspect_vault_research_notes`: **Tier 0** (Lists and reads metadata of generated research notes in Obsidian vault). Read-only inspection, runs automatically and logged.
+
+
 
 
 

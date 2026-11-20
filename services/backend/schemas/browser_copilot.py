@@ -139,3 +139,27 @@ class ActionShieldResult(BaseModel):
     message: str = Field(description="Detailed outcome or block explanation")
     selector: str = Field(description="Target DOM selector")
 
+
+class ResearchRequest(BaseModel):
+    """Request for autonomous multi-source web research distillation."""
+    topic: str = Field(description="Topic or question to research")
+    urls: List[str] = Field(description="List of target website URLs to inspect")
+    max_sources: int = Field(default=5, ge=1, le=20, description="Maximum number of sources to crawl")
+    tags: List[str] = Field(default_factory=lambda: ["research"], description="Tags for Obsidian frontmatter")
+    save_to_vault: bool = Field(default=True, description="Whether to write distilled note to vault/research/")
+
+
+class DistilledResearchNote(BaseModel):
+    """Synthesized research note formatted for Obsidian vault."""
+    topic: str = Field(description="Research topic")
+    title: str = Field(description="Clean note title")
+    file_path: Optional[str] = Field(default=None, description="Absolute file path in Obsidian vault")
+    frontmatter: Dict[str, Any] = Field(default_factory=dict, description="YAML frontmatter metadata")
+    executive_summary: str = Field(description="High-level synthesized summary")
+    key_findings: List[str] = Field(default_factory=list, description="Bullet points of key takeaways")
+    data_points: List[str] = Field(default_factory=list, description="Metrics, figures, and technical specs")
+    citations: List[Dict[str, str]] = Field(default_factory=list, description="List of source URLs and titles")
+    full_markdown: str = Field(description="Complete generated Obsidian markdown note")
+    saved_to_vault: bool = Field(default=False, description="Whether the note was saved to disk")
+
+
