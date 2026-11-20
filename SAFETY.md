@@ -5010,3 +5010,19 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 ### 2. Tool Tier Classifications
 - `broadcast_desktop_vision_telemetry`: **Tier 0** (Aggregates active window metadata, UIA control counts, OCR metrics, and workflow scribe state for CyberHUD). Read-only telemetry broadcast, logged to ActionLog.
+
+## 118. Encrypted Clipboard History & Sensitive Credential Redactor (Phase 57-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Secrets Isolation & Automated Credential Redaction (`INTEROP-01.1`, `INTEROP-01.2`, Rules 8, 11)**:
+   - "Secrets live in environment variables or Credential Manager. Never in code, logs, memory or chat."
+   - Any text copied to the clipboard is automatically scanned for API keys (`sk-...`, `ghp_...`, `nvapi-...`), Bearer authorization headers, JWT tokens, plaintext passwords, credit card numbers, and private keys prior to database insertion.
+   - All matching credential substrings are masked to `[REDACTED_API_KEY]`, `[REDACTED_PASSWORD]`, `[REDACTED_CREDIT_CARD]`, etc.
+2. **Encrypted At-Rest Persistence (`INTEROP-01.1`, Rule 4)**:
+   - Clipboard history records are persisted inside the SQLCipher encrypted database (`clipboard_history` table) using keys secured in Windows Credential Manager.
+   - Zero clipboard text is ever transmitted over network connections or external cloud APIs.
+
+### 2. Tool Tier Classifications
+- `get_clipboard_history`: **Tier 0** (Retrieves recent encrypted clipboard records with optional type filtering and search). Read-only database query.
+- `set_system_clipboard`: **Tier 1** (Sets the Windows OS clipboard and records entry). Modifies system clipboard state, previewed and logged.
+- `clear_clipboard_history`: **Tier 1** (Permanently purges stored clipboard records from database). Destructive memory wipe, previewed and logged.

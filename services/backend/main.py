@@ -502,6 +502,7 @@ import services.backend.tools.desktop_screen_tools
 import services.backend.tools.desktop_action_tools
 import services.backend.tools.desktop_workflow_tools
 import services.backend.tools.desktop_vision_telemetry_tools
+import services.backend.tools.clipboard_tools
 
 
 
