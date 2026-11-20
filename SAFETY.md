@@ -4857,6 +4857,24 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `extract_page_content_markdown`: **Tier 0** (Extracts sanitized main content and converts it into structured Markdown). Read-only extraction, runs automatically and logged.
 - `extract_interactive_dom_elements`: **Tier 0** (Maps clickable buttons, inputs, links, and coordinates). Read-only layout inspection, runs automatically and logged.
 
+---
+
+## 110. Active Visual Anti-Checkout Shield & Financial Barrier (Phase 55-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Rule 8 Hard Checkout Block (`BROWSE-03.1`, `BROWSE-03.2`)**:
+   - Payments and monetary transactions are impossible by construction. Any action attempting to click buttons or submit forms matching "Place Order", "Pay Now", "Complete Purchase", "Proceed to Checkout", or "Buy with 1-Click" is hard-blocked at the barrier level before any browser event is dispatched, immediately raising a `SafetyViolationError`.
+2. **Rule 8 Anti-Credential & Anti-Password Protection (`BROWSE-03.1`)**:
+   - Passwords, PINs, OTPs, credit/debit card numbers, CVVs, and banking routing details are permanently forbidden from being entered into any browser input by construction.
+3. **Allowed Cart-Filling Exception (`BROWSE-03.3`)**:
+   - In accordance with AGENTS.md Rule 8 ("Fill carts and stop"), actions matching cart-filling buttons ("Add to Cart", "Add to Bag", "Put in Basket") are evaluated and permitted, stopping strictly prior to the checkout phase.
+
+### 2. Tool Tier Classifications
+- `scan_page_financial_shield`: **Tier 0** (Scans active DOM for payment fields, checkout CTAs, and cart buttons). Read-only inspection, runs automatically and logged.
+- `execute_shielded_browser_click`: **Tier 1** (Clicks a DOM element with strict Rule 8 anti-checkout enforcement). Reversible browser action, hard-blocks checkout.
+- `execute_shielded_browser_type`: **Tier 1** (Types text into an input with strict Rule 8 anti-credential enforcement). Reversible browser action, hard-blocks credentials.
+
+
 
 
 

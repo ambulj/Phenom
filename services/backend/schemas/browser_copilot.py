@@ -104,3 +104,38 @@ class ExtractedInteractiveElements(BaseModel):
     url: str = Field(description="Source URL")
     total_elements: int = Field(default=0, description="Total number of interactive elements discovered")
     elements: List[InteractiveElement] = Field(default_factory=list, description="List of mapped elements")
+
+
+class CheckoutRiskCategory(str, Enum):
+    SAFE = "SAFE"
+    CART_ADDITION = "CART_ADDITION"
+    CHECKOUT_PAYMENT = "CHECKOUT_PAYMENT"
+    FINANCIAL_CREDENTIAL = "FINANCIAL_CREDENTIAL"
+    PASSWORD_ENTRY = "PASSWORD_ENTRY"
+
+
+class BarrierAssessment(BaseModel):
+    """Assessment produced by the anti-checkout safety shield."""
+    allowed: bool = Field(description="Whether the requested browser action is permissible")
+    category: CheckoutRiskCategory = Field(description="Risk classification")
+    matched_pattern: Optional[str] = Field(default=None, description="Regex or pattern that triggered classification")
+    risk_explanation: str = Field(description="Human-readable safety explanation")
+
+
+class PageFinancialRiskReport(BaseModel):
+    """Report detailing detected payment, checkout, or credential risks on a web page."""
+    url: str = Field(description="Scanned page URL")
+    is_checkout_detected: bool = Field(description="Whether checkout flow or purchase forms were detected")
+    is_payment_modal_present: bool = Field(description="Whether credit card or payment gateway modals are present")
+    detected_fields: List[str] = Field(default_factory=list, description="List of detected financial/password input labels")
+    detected_checkout_buttons: List[str] = Field(default_factory=list, description="Detected purchase or checkout buttons")
+    detected_cart_buttons: List[str] = Field(default_factory=list, description="Detected allowable cart-filling buttons")
+
+
+class ActionShieldResult(BaseModel):
+    """Result of an action executed through the safety shield."""
+    action_executed: bool = Field(description="Whether the browser action was safely executed")
+    category: CheckoutRiskCategory = Field(description="Risk category evaluated")
+    message: str = Field(description="Detailed outcome or block explanation")
+    selector: str = Field(description="Target DOM selector")
+
