@@ -125,8 +125,8 @@ class ConsensusQuorumEngine:
             proposal = self._proposals.get(proposal_id)
             if not proposal:
                 raise KeyError(f"Proposal '{proposal_id}' not found.")
-            if proposal.status != ConsensusStatus.DEBATING:
-                raise ValueError(f"Proposal '{proposal_id}' is closed for voting (current status: {proposal.status}).")
+            if proposal.status in (ConsensusStatus.DEADLOCKED, ConsensusStatus.ESCALATED_TO_OPERATOR):
+                raise ValueError(f"Proposal '{proposal_id}' is frozen and cannot accept votes (current status: {proposal.status}).")
 
             existing_vote = proposal.votes.get(agent_id)
             new_clock = logical_clock if logical_clock is not None else (existing_vote.logical_clock + 1 if existing_vote else 1)
@@ -217,8 +217,8 @@ class ConsensusQuorumEngine:
                     total_effective_weight=proposal.total_effective_weight,
                 )
 
-            # Check if already resolved
-            if proposal.status in (ConsensusStatus.CONSENSUS_REACHED, ConsensusStatus.REJECTED, ConsensusStatus.ESCALATED_TO_OPERATOR):
+            # Check if permanently resolved by operator override
+            if proposal.operator_decision is not None or proposal.status == ConsensusStatus.ESCALATED_TO_OPERATOR:
                 return ConsensusQuorumResult(
                     proposal_id=proposal_id,
                     status=proposal.status,

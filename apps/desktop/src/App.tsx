@@ -102,6 +102,7 @@ import { DataPipeDiffPreviewCard } from './components/CyberHUD/DataPipeDiffPrevi
 import { WorkflowHandoffCard } from './components/CyberHUD/WorkflowHandoffCard';
 import { ReflexRadarOverlay } from './components/CyberHUD/ReflexRadarOverlay';
 import { SpatialAudioHUD } from './components/CyberHUD/SpatialAudioHUD';
+import { SwarmRefactorHUD } from './components/CyberHUD/SwarmRefactorHUD';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
 
@@ -277,6 +278,8 @@ export const App: React.FC = () => {
   const [reflexRadarExternalEvent, setReflexRadarExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showSpatialAudioHUD, setShowSpatialAudioHUD] = useState<boolean>(true);
   const [spatialAudioExternalEvent, setSpatialAudioExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showSwarmRefactorHUD, setShowSwarmRefactorHUD] = useState<boolean>(true);
+  const [swarmRefactorExternalEvent, setSwarmRefactorExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showAgentSwarmMesh, setShowAgentSwarmMesh] = useState<boolean>(false);
   const [agentSwarmMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTaskAuctionProtocol, setShowTaskAuctionProtocol] = useState<boolean>(false);
@@ -574,6 +577,9 @@ export const App: React.FC = () => {
           } else if (mtype.startsWith('SPATIAL_AUDIO_') || mtype === 'SPATIAL_AUDIO_TELEMETRY' || mtype.startsWith('audio.')) {
             setSpatialAudioExternalEvent({ type: mtype, payload });
             setShowSpatialAudioHUD(true);
+          } else if (mtype === 'SWARM_REFACTOR_TELEMETRY' || mtype.startsWith('swarm_refactor.')) {
+            setSwarmRefactorExternalEvent({ type: mtype, payload });
+            setShowSwarmRefactorHUD(true);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
             setWorkflowBatchApprovalExternalEvent({ type: mtype, payload });
             setShowWorkflowBatchApproval(true);
@@ -1882,6 +1888,19 @@ export const App: React.FC = () => {
         <SpatialAudioHUD
           externalEvent={spatialAudioExternalEvent}
           onClose={() => setShowSpatialAudioHUD(false)}
+          sendMessage={(msg) => {
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+              wsRef.current.send(JSON.stringify(msg));
+            }
+          }}
+        />
+      )}
+
+      {/* CyberHUD Swarm Mesh Canvas & Refactor HUD (Phase 53-05) */}
+      {showSwarmRefactorHUD && (
+        <SwarmRefactorHUD
+          externalEvent={swarmRefactorExternalEvent}
+          onClose={() => setShowSwarmRefactorHUD(false)}
           sendMessage={(msg) => {
             if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
               wsRef.current.send(JSON.stringify(msg));
