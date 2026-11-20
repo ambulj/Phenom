@@ -74,3 +74,43 @@ class StreamingVADStatus(BaseModel):
     total_frames_processed: int = 0
     barge_in_count: int = 0
     average_process_latency_ms: float = 0.0
+
+
+class TranscriptionChunk(BaseModel):
+    """Streaming transcript segment emitted during sliding-window speech recognition."""
+    chunk_id: str = Field(default_factory=lambda: f"chunk_{uuid.uuid4().hex[:8]}")
+    sequence_number: int = Field(default=0, ge=0)
+    text: str = Field(default="", description="Transcribed speech text")
+    is_final: bool = Field(default=False, description="True if end of utterance reached")
+    confidence: float = Field(default=1.0, ge=0.0, le=1.0, description="Confidence score")
+    start_offset_ms: float = Field(default=0.0, ge=0.0)
+    end_offset_ms: float = Field(default=0.0, ge=0.0)
+    latency_ms: float = Field(default=0.0, ge=0.0, description="Processing latency in ms (<100ms)")
+    is_hallucination: bool = Field(default=False, description="True if repetitive loop suppressed")
+    language: str = Field(default="en")
+    tokens: List[str] = Field(default_factory=list)
+    timestamp: float = Field(default_factory=time.time)
+
+
+class WhisperSlidingWindowConfig(BaseModel):
+    """Configuration for chunked sliding-window offline speech recognition."""
+    window_size_ms: float = Field(default=1000.0, ge=200.0, le=5000.0, description="Sliding window duration")
+    hop_size_ms: float = Field(default=250.0, ge=50.0, le=1000.0, description="Window hop stride")
+    sample_rate: int = Field(default=16000, description="Required sample rate in Hz")
+    min_confidence: float = Field(default=0.40, ge=0.0, le=1.0)
+    hallucination_ngram_repeat_threshold: int = Field(default=3, ge=2, le=10, description="Max allowed n-gram repetitions")
+    compression_ratio_threshold: float = Field(default=2.4, ge=1.0, le=5.0, description="Gzip compression ratio threshold")
+    no_speech_prob_threshold: float = Field(default=0.6, ge=0.0, le=1.0)
+    offline_only: bool = Field(default=True, description="Strict Rule 4 privacy enforcement (zero network calls)")
+
+
+class StreamingWhisperStatus(BaseModel):
+    """Operational status and telemetry for the streaming Whisper engine."""
+    is_running: bool = True
+    total_chunks_processed: int = 0
+    average_chunk_latency_ms: float = 0.0
+    hallucinations_suppressed: int = 0
+    active_window_samples: int = 0
+    last_transcript: str = ""
+    is_offline_guaranteed: bool = True
+

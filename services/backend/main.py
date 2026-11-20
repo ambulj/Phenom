@@ -469,6 +469,8 @@ import services.backend.tools.reflex_telemetry_tools
 from services.backend.reflex import telegram_alert_stream
 import services.backend.tools.streaming_vad_tools
 from services.backend.voice.streaming_vad_filter import streaming_vad
+import services.backend.tools.streaming_whisper_tools
+from services.backend.voice.streaming_whisper_engine import streaming_whisper_engine
 
 
 

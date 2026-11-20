@@ -4585,6 +4585,27 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `process_audio_stream_frame`: **Tier 0** (In-memory frame processing, energy calculation, and barge-in check). Runs automatically and logged.
 - `configure_streaming_vad`: **Tier 1** (Updates noise gate threshold, attack, release, and hold settings). Requires confirmation preview.
 
+---
+
+## 95. Local Streaming Whisper Transcription Safety & Privacy (Phase 52-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Sliding-Window Latency SLA (<100ms) (`AUDIO-02.1`)**:
+   - In-memory circular audio buffers stream partial transcripts via WebSocket with chunk processing latency strictly $< 100.0\text{ ms}$.
+2. **100% Offline Local Privacy Compliance (Rule 4 & Rule 11) (`AUDIO-02.2`)**:
+   - Speech recognition is executed entirely on local CPU/CUDA hardware.
+   - Raw audio samples, speech tokens, and intermediate transcripts are never transmitted over external sockets, cloud endpoints, or third-party APIs.
+3. **Hallucination & Repetition Suppression (`AUDIO-02.3`)**:
+   - Automated detectors filter out degenerate repetitive loops (1-gram/2-gram repetitions >= 3), subtitle hallucinations (e.g., `[Music]`, `[Applause]`), and high compression-ratio anomalies before emitting tokens to downstream agents.
+4. **Guardian Emergency Kill Switch (<25ms SLA) (Rule 3)**:
+   - When the Guardian kill switch is activated, active streaming transcription immediately terminates and audio sample buffers are zeroized in RAM.
+
+### 2. Tool Tier Classifications
+- `transcribe_audio_stream_chunk`: **Tier 0** (Streaming offline audio decoding and partial transcript generation). Read-only perception, runs automatically and logged.
+- `inspect_streaming_whisper_status`: **Tier 0** (Read-only Whisper engine status, latency metrics, and hallucination counter). Runs automatically and logged.
+- `configure_whisper_sliding_window`: **Tier 1** (Configures window size, hop duration, and hallucination thresholds). Reversible configuration change, requires confirmation preview.
+
+
 
 
 
