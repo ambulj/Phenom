@@ -5156,3 +5156,19 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 ### 2. Tool Tier Classifications
 - `broadcast_audio_environment_telemetry`: **Tier 0** (Aggregates audio environment telemetry, teleconference status, and ducking state for CyberHUD). Read-only; zero mutation.
+
+
+## 128. Hardware Telemetry & NVIDIA GPU/VRAM NVML Monitor (Phase 59-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Local Non-Invasive Hardware Queries (`SENTINEL-01.1`, `SENTINEL-01.2`, Rule 4)**:
+   - Queries hardware metrics locally via `psutil` and NVIDIA Management Library (`pynvml`).
+   - Zero telemetry or system specs are sent to external cloud APIs (Rule 4).
+   - Instantaneous query SLA: $< 50\text{ ms}$.
+2. **Local Model VRAM Guard Invariant (`SENTINEL-01.3`)**:
+   - The NVIDIA RTX 3050 Laptop GPU has 6144 MB of VRAM.
+   - Monitors VRAM allocation continuously and evaluates `is_within_vram_limit` strictly against $\le 5.5\text{ GB}$ ($5632\text{ MB}$) to prevent GPU out-of-memory crashes during local Llama 8B model inference.
+
+### 2. Tool Tier Classifications
+- `get_hardware_telemetry`: **Tier 0** (Query real-time CPU, RAM, Disk, and GPU metrics). Read-only; zero mutation.
+- `get_gpu_vram_status`: **Tier 0** (Inspect NVIDIA GPU VRAM allocation and local model limit). Read-only; zero mutation.
