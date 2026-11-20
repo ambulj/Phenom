@@ -483,6 +483,9 @@ from services.backend.swarm.consensus_quorum_engine import consensus_quorum_engi
 import services.backend.tools.ast_refactor_tools
 from services.backend.swarm.ast_transformer import ast_transformer
 from services.backend.swarm.ast_safety_verifier import ast_safety_verifier
+import services.backend.tools.swarm_test_tools
+from services.backend.swarm.test_synthesizer import test_synthesizer
+from services.backend.swarm.worktree_test_runner import worktree_test_runner
 
 
 

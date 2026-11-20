@@ -4710,6 +4710,27 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `inspect_ast_diff_and_safety`: **Tier 0** (Simulates AST transformations, produces diffs, and validates safety invariants without modifying disk). Read-only, runs automatically and logged.
 - `transform_code_ast`: **Tier 1** (Executes AST transformations and optionally persists safe code within worktree enclaves). Reversible workspace operation, requires confirmation preview.
 
+---
+
+## 101. Automated Regression Suite & Test Runner Synthesizer (Phase 53-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Targeted Branch Coverage Assurance (`SWARM-04.1`)**:
+   - Synthesizes pytest unit tests directly from AST function signatures, generating nominal happy-path and boundary edge-case inputs to achieve $\ge 80\%$ branch coverage across modified nodes.
+2. **Strict Worktree Sandbox Isolation (`SWARM-04.2`)**:
+   - Test execution occurs exclusively within the designated ephemeral git worktree (`.phenom_worktrees/enc_*`) with child process PIDs tracked by the Guardian kill switch (`guardian.track_pid`). The main working directory and git index are completely untouched.
+3. **Automated Atomic Rollback on Regressions (`SWARM-04.3`)**:
+   - Any test suite failure or regression automatically triggers an atomic git rollback (`git checkout HEAD -- .` and `git clean -fd`), restoring the worktree to its clean base commit and purging untracked test artifacts.
+4. **Guardian Emergency Kill Switch SLA (<25ms SLA) (Rule 3)**:
+   - When the Guardian kill switch triggers, test runner execution is halted immediately and child processes are terminated within the sub-25ms SLA.
+
+### 2. Tool Tier Classifications
+- `inspect_worktree_test_status`: **Tier 0** (Inspects worktree sandbox status, enclave health, and git status). Read-only, runs automatically and logged.
+- `synthesize_targeted_regression_tests`: **Tier 1** (Synthesizes targeted pytest unit tests for modified functions in an enclave). Reversible test generation, requires confirmation preview.
+- `execute_worktree_regression_suite`: **Tier 1** (Executes test suites in worktree sandbox with automatic rollback on failure). Workspace testing operation, requires confirmation preview.
+- `rollback_worktree_enclave`: **Tier 1** (Explicit operator or agent atomic rollback of a worktree enclave to its base commit). Reversible state restoration, requires confirmation preview.
+
+
 
 
 

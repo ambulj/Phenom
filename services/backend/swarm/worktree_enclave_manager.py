@@ -129,6 +129,11 @@ class WorktreeEnclaveManager:
         logger.info("Provisioned worktree enclave %s at %s in %.2fms", enclave_id, worktree_path, elapsed_ms)
         return enclave
 
+    def get_enclave(self, enclave_id: str) -> Optional[WorktreeEnclave]:
+        """Retrieve active worktree enclave metadata by ID."""
+        with self._lock:
+            return self._enclaves.get(enclave_id)
+
     def is_path_confined(self, enclave_id: str, target_path: str) -> bool:
         """
         Verifies that target_path resides strictly within the assigned worktree boundary (SWARM-01.2).
