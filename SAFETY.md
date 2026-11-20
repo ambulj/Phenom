@@ -5111,3 +5111,18 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 ### 2. Tool Tier Classifications
 - `detect_teleconference_activity`: **Tier 0** (Checks whether operator is currently in an active teleconference). Pure read-only query; zero state mutation.
+
+
+## 125. Acoustic Scene & Ambient Sound Classifier (Phase 58-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile In-Memory Signal Processing (`ACOUSTIC-03.1`, Rule 4)**:
+   - All audio feature extraction (RMS, ZCR, Spectral Centroid) takes place 100% in volatile RAM.
+   - Zero raw audio samples or spectrogram representations are ever persisted to disk or sent to cloud models (Rule 4).
+   - Instantaneous execution SLA: $< 50\text{ ms}$.
+2. **Context-Aware Conversational Safety (`ACOUSTIC-03.2`, `ACOUSTIC-03.3`)**:
+   - Computes normalized `interruption_risk_score` ($0.0 - 1.0$) fusing local acoustic metrics with active teleconference status.
+   - Hard escalation: If user is in an active teleconference, interruption risk evaluates to $\ge 0.95$, preventing assistant barge-in.
+
+### 2. Tool Tier Classifications
+- `classify_acoustic_environment`: **Tier 0** (Inspect ambient acoustic environment and interruption risk score). Read-only; zero mutation.
