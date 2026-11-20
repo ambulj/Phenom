@@ -487,6 +487,7 @@ import services.backend.tools.swarm_test_tools
 from services.backend.swarm.test_synthesizer import test_synthesizer
 from services.backend.swarm.worktree_test_runner import worktree_test_runner
 import services.backend.tools.swarm_refactor_telemetry_tools
+import services.backend.tools.deep_search_core_tools
 
 
 

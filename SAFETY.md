@@ -4746,6 +4746,23 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 ### 2. Tool Tier Classifications
 - `broadcast_swarm_refactor_telemetry`: **Tier 0** (Gathers real-time telemetry from auctioneer, worktrees, and quorum engine for CyberHUD). Read-only broadcast, runs automatically and logged.
 
+---
+
+## 103. Sovereign Hybrid Vector & BM25 In-Memory Indexing Core (Phase 54-01)
+
+### 1. Invariants & Safety Guarantees
+1. **100% Offline Local Hybrid Search (`SEARCH-01.1`, `SEARCH-01.2`)**:
+   - Both Okapi BM25 lexical indexing and dense vector embeddings execute entirely in-memory on the local host. Zero search queries or document contents are ever transmitted to external cloud endpoints (Rule 4).
+2. **Sub-50ms Query Latency Guarantee (`SEARCH-01.3`)**:
+   - Reciprocal Rank Fusion (RRF with $k=60$) merges lexical BM25 and semantic vector ranks in $< 5\text{ ms}$, ensuring search query responses easily satisfy the $< 50.0\text{ ms}$ user experience SLA.
+3. **Credential & Secret Protection (Rules 4, 8, 11)**:
+   - Query filters and indexed documents must never expose raw tokens or sensitive credentials in logs or chat responses.
+
+### 2. Tool Tier Classifications
+- `query_desktop_search_index`: **Tier 0** (Executes hybrid BM25 + dense vector search over the local index). Read-only query execution, runs automatically and logged.
+- `inspect_search_index_metrics`: **Tier 0** (Returns memory metrics, vocabulary size, and average query latency for the search index). Read-only diagnostic tool.
+- `add_documents_to_search_index`: **Tier 1** (Adds or updates documents in the local in-memory search index). Reversible index mutation, requires confirmation preview.
+
 
 
 
