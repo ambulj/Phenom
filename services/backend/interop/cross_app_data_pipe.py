@@ -68,6 +68,10 @@ class CrossAppDataPipe:
 
         t0 = time.perf_counter()
 
+        # Upfront safety validation of any specified target descriptors (Rule 8)
+        if request.target_process:
+            cls.validate_pipe_safety(request.target_process)
+
         # 1. Resolve Target Window
         target_hwnd = request.target_hwnd
         target_title = ""

@@ -106,6 +106,7 @@ import { SwarmRefactorHUD } from './components/CyberHUD/SwarmRefactorHUD';
 import { SpotlightSearchModal } from './components/CyberHUD/SpotlightSearchModal';
 import { BrowserRadarHUD } from './components/CyberHUD/BrowserRadarHUD';
 import { DesktopVisionHUD } from './components/CyberHUD/DesktopVisionHUD';
+import { ContextFusionHUD } from './components/CyberHUD/ContextFusionHUD';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
 
@@ -289,6 +290,8 @@ export const App: React.FC = () => {
   const [browserRadarExternalEvent, setBrowserRadarExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showDesktopVisionHUD, setShowDesktopVisionHUD] = useState<boolean>(true);
   const [desktopVisionExternalEvent, setDesktopVisionExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showContextFusionHUD, setShowContextFusionHUD] = useState<boolean>(true);
+  const [contextFusionExternalEvent, setContextFusionExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showAgentSwarmMesh, setShowAgentSwarmMesh] = useState<boolean>(false);
   const [agentSwarmMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTaskAuctionProtocol, setShowTaskAuctionProtocol] = useState<boolean>(false);
@@ -598,6 +601,9 @@ export const App: React.FC = () => {
           } else if (mtype === 'DESKTOP_VISION_TELEMETRY' || mtype.startsWith('desktop_vision.') || mtype.startsWith('vision_uia.')) {
             setDesktopVisionExternalEvent({ type: mtype, payload });
             setShowDesktopVisionHUD(true);
+          } else if (mtype === 'CONTEXT_FUSION_TELEMETRY' || mtype.startsWith('context_interop.') || mtype.startsWith('context_fusion.')) {
+            setContextFusionExternalEvent({ type: mtype, payload });
+            setShowContextFusionHUD(true);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
             setWorkflowBatchApprovalExternalEvent({ type: mtype, payload });
             setShowWorkflowBatchApproval(true);
@@ -1996,6 +2002,36 @@ export const App: React.FC = () => {
             onEmergencyStop={() => {
               if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
                 wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'desktop_vision_emergency_stop' }));
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* CyberHUD Context Fusion & Clipboard Pipeline (Phase 57-05) */}
+      {showContextFusionHUD && (
+        <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 125 }}>
+          <ContextFusionHUD
+            externalEvent={contextFusionExternalEvent}
+            onClose={() => setShowContextFusionHUD(false)}
+            onHarvestContext={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'capture_active_context_fusion', args: {} }));
+              }
+            }}
+            onTransformFormat={(format) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'convert_clipboard_format', args: { target_format: format } }));
+              }
+            }}
+            onPipeToActiveApp={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'pipe_data_to_application', args: {} }));
+              }
+            }}
+            onEmergencyStop={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'context_fusion_emergency_stop' }));
               }
             }}
           />
