@@ -5547,5 +5547,21 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - All transformations, execution latencies, character metrics, and result statuses are audited to `ActionLog` under tool `synthesize_clipboard_transform`.
 
 
+## 152. Cross-App Context-Aware Paste Recommendation & ReAct Invariants (Phase 63-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Context-Aware Affinity Scoring Invariant (`CLIP-04.1`)**:
+   - Active foreground application names and window titles are evaluated against workflow affinity tables (`coding`, `browser`, `terminal`, `tabular`, `document`) to calculate paste recommendation confidence $[0.0, 1.0]$.
+2. **Non-Intrusive Advisory Invariant (Rule 1, `CLIP-04.2`)**:
+   - Paste recommendations are purely suggestive and advisory; clipboard content is never autonomously typed or injected into active applications without explicit user intent.
+3. **Tier 0 Informational Tool Registration (`CLIP-04.3`)**:
+   - `search_clipboard_history`, `get_recent_clips`, and `recommend_clipboard_paste` are registered as Tier 0 read-only tools with mandatory `preview_fn` generators, accessible by ReAct goal planners and voice queries.
+4. **Universal Guardian Kill Switch SLA (Rule 3)**:
+   - If `guardian.is_halted`, all clipboard tool invocations terminate execution within $< 25.0\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All search queries, match counts, recommendation requests, and tool executions are audited to `ActionLog`.
+
+
+
 
 
