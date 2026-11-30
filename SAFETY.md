@@ -4563,6 +4563,346 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 - `broadcast_reflex_telemetry`: **Tier 0** (Read-only telemetry aggregation for desktop CyberHUD). Runs automatically and logged.
 - `dispatch_telegram_reflex_alert`: **Tier 0** (Sanitized formatting and queuing of remote push alerts). Runs automatically and logged.
 
+---
+
+## Section 94: Streaming VAD & Acoustic Noise Suppression Governance (Milestone 52 Phase 1)
+
+### 1. Safety Policies & Invariants
+1. **Sub-15ms Speech Onset Detection (`AUDIO-01.1`)**:
+   - The streaming VAD filter calculates RMS energy and dBFS on incoming 16kHz audio sample buffers.
+   - Speech onset transitions must be detected within $< 15.0\text{ ms}$ to guarantee low conversational latency.
+2. **Dynamic Noise Gating (`AUDIO-01.2`)**:
+   - Acoustic noise gate suppresses audio samples below the dynamic threshold using spectral subtraction factor (85-90%), preventing false positives from keyboard typing or fan noise.
+3. **Instantaneous Acoustic Barge-In (<10ms SLA) (`AUDIO-01.3`)**:
+   - Whenever operator speech onset is detected while Phenom audio playback is active, an immediate `BargeInEvent` is dispatched.
+   - The audio playback engine must mute or duck output within $< 10.0\text{ ms}$ to yield the conversational floor to the operator.
+4. **Local-First Privacy Invariant (Rule 4)**:
+   - All audio frames processed by `StreamingVADFilter` reside strictly in local memory buffers.
+   - Raw audio samples are never forwarded to external cloud APIs or recorded to unencrypted disk logs.
+
+### 2. Tool Tier Classifications
+- `inspect_acoustic_stream_state`: **Tier 0** (Read-only VAD status, noise floor, SNR, and latency telemetry). Runs automatically and logged.
+- `process_audio_stream_frame`: **Tier 0** (In-memory frame processing, energy calculation, and barge-in check). Runs automatically and logged.
+- `configure_streaming_vad`: **Tier 1** (Updates noise gate threshold, attack, release, and hold settings). Requires confirmation preview.
+
+---
+
+## 95. Local Streaming Whisper Transcription Safety & Privacy (Phase 52-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Sliding-Window Latency SLA (<100ms) (`AUDIO-02.1`)**:
+   - In-memory circular audio buffers stream partial transcripts via WebSocket with chunk processing latency strictly $< 100.0\text{ ms}$.
+2. **100% Offline Local Privacy Compliance (Rule 4 & Rule 11) (`AUDIO-02.2`)**:
+   - Speech recognition is executed entirely on local CPU/CUDA hardware.
+   - Raw audio samples, speech tokens, and intermediate transcripts are never transmitted over external sockets, cloud endpoints, or third-party APIs.
+3. **Hallucination & Repetition Suppression (`AUDIO-02.3`)**:
+   - Automated detectors filter out degenerate repetitive loops (1-gram/2-gram repetitions >= 3), subtitle hallucinations (e.g., `[Music]`, `[Applause]`), and high compression-ratio anomalies before emitting tokens to downstream agents.
+4. **Guardian Emergency Kill Switch (<25ms SLA) (Rule 3)**:
+   - When the Guardian kill switch is activated, active streaming transcription immediately terminates and audio sample buffers are zeroized in RAM.
+
+### 2. Tool Tier Classifications
+- `transcribe_audio_stream_chunk`: **Tier 0** (Streaming offline audio decoding and partial transcript generation). Read-only perception, runs automatically and logged.
+- `inspect_streaming_whisper_status`: **Tier 0** (Read-only Whisper engine status, latency metrics, and hallucination counter). Runs automatically and logged.
+- `configure_whisper_sliding_window`: **Tier 1** (Configures window size, hop duration, and hallucination thresholds). Reversible configuration change, requires confirmation preview.
+
+---
+
+## 96. Zero-Shot Offline Neural Voice Cloning & Style Transfer (Phase 52-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Time-to-First-Audio (TTFA) Latency SLA (<50ms) (`AUDIO-03.1`)**:
+   - Streaming neural acoustic generator delivers the first PCM audio chunk in $< 50.0\text{ ms}$, ensuring responsive real-time voice feedback.
+2. **Jarvis Acoustic Timbre Conditioning (`AUDIO-03.2`)**:
+   - Zero-shot prompt conditioning locks synthesis to the British witty butler baritone profile (fundamental frequency ~120Hz, formant warmth = 0.85, accent `en-GB`), complying strictly with `PERSONALITY.md`.
+3. **Dynamic Reflex Severity Prosody Modulation (`AUDIO-03.3`)**:
+   - Reflex events modulate acoustic properties safely without user disruption: `SUCCESS` increases warmth, `WARNING` sharpens pitch and tempo, and `CRITICAL` introduces urgency while avoiding volume clipping.
+4. **Guardian Kill Switch Emergency Stop (<25ms SLA) (Rule 3)**:
+   - When the Guardian kill switch triggers, streaming neural audio generation halts instantaneously and active generators exit immediately.
+5. **100% Offline Local Privacy Invariant (Rule 4)**:
+   - Voice synthesis runs 100% locally on CPU/CUDA. Zero text prompts or audio waveforms are transmitted to external services.
+
+### 2. Tool Tier Classifications
+- `synthesize_neural_speech_stream`: **Tier 0** (Streaming neural speech synthesis with sub-50ms TTFA). Runs automatically and logged.
+- `inspect_neural_tts_profile`: **Tier 0** (Read-only voice timbre and prosody telemetry). Runs automatically and logged.
+- `configure_voice_prosody`: **Tier 1** (Adjusts fundamental pitch, speaking rate, and warmth). Reversible configuration change, requires confirmation preview.
+
+---
+
+## 97. Spatial 3D Audio Positioning & Soundstage Engine (Phase 52-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time Bounding Box to Vector Translation (`AUDIO-04.1`)**:
+   - Foreground window coordinates are translated in real time into normalized listener vectors $(x, y, z)$ where $x \in [-1.0, 1.0]$, $y \in [-1.0, 1.0]$, and $z = \text{listener distance}$.
+2. **Multi-Monitor HRTF Interpolation (`AUDIO-04.2`)**:
+   - Panning azimuth and elevation are smoothly interpolated using exponential smoothing ($\alpha = 0.30$) across multi-monitor topologies (e.g. primary $[0, 1920]$ and secondary $[1920, 3840]$), preventing acoustic jarring or speaker crackle.
+3. **Graceful Centering Fallback (`AUDIO-04.3`)**:
+   - When no window is focused, or when windows are minimized, hidden, or backgrounded, the soundstage automatically smoothly returns to center $(0.0, 0.0, z)$ with stereo pan $0.0$.
+4. **Guardian Kill Switch Emergency Centering (<25ms SLA) (Rule 3)**:
+   - When the Guardian kill switch triggers, the spatial soundstage instantly snaps to neutral center $(0.0, 0.0, z)$, neutralizing all directional bias.
+5. **Local-First Privacy Invariant (Rule 4)**:
+   - All window coordinate tracking and audio coordinate math occur entirely in local memory with zero external telemetric reporting.
+
+### 2. Tool Tier Classifications
+- `resolve_spatial_soundstage_position`: **Tier 0** (Calculates 3D audio coordinates, azimuth, elevation, and pan for a window). Runs automatically and logged.
+- `inspect_spatial_soundstage_state`: **Tier 0** (Read-only soundstage telemetry and active orientation). Runs automatically and logged.
+- `configure_spatial_soundstage`: **Tier 1** (Configures screen geometry, multi-monitor layout, and smoothing factor). Reversible configuration change, requires confirmation preview.
+
+---
+
+## 98. Sovereign Git Worktree Enclave & Multi-Agent Workspace Partitioning (Phase 53-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-500ms Worktree Provisioning SLA (`SWARM-01.1`)**:
+   - Ephemeral git worktrees are provisioned under `.phenom_worktrees/` on isolated mission branches in $< 500.0\text{ ms}$ without dirtying or checking out over the operator's active working tree.
+2. **File System Boundary Confinement (`SWARM-01.2`)**:
+   - Subagents are strictly sandboxed within their assigned worktree root. Path traversal (`..`) or symbolic links pointing outside the enclave boundary are detected and blocked immediately.
+3. **Atomic Zero-Trace Recycling (`SWARM-01.3`)**:
+   - Worktree pruning removes the file directory, prunes git worktree references, and force-deletes ephemeral branches, guaranteeing zero orphaned branches or lingering artifacts.
+4. **Guardian Emergency Teardown SLA (Rule 3)**:
+   - When the Guardian kill switch triggers, worktree provisioning is blocked, and all active enclaves are immediately torn down and zeroized in $< 25\text{ ms}$.
+
+### 2. Tool Tier Classifications
+- `inspect_worktree_enclaves`: **Tier 0** (Read-only telemetry and active enclave listing). Runs automatically and logged.
+- `provision_worktree_enclave`: **Tier 1** (Provisions an isolated git worktree for an autonomous subagent). Reversible workspace operation, requires confirmation preview.
+- `prune_worktree_enclave`: **Tier 1** (Tears down an ephemeral worktree and purges its branch). Reversible cleanup operation, requires confirmation preview.
+
+---
+
+## 99. Multi-Agent Consensus Quorum & Task Auction Engine (Phase 53-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Hardware VRAM Ceiling Enforcement (`SWARM-02.1`)**:
+   - Total VRAM allocated across active subagent tasks is strictly capped to $\le 5.5\text{ GB}$ ($5632\text{ MB}$), guaranteeing zero CUDA out-of-memory crashes on the NVIDIA RTX 3050 Laptop GPU.
+   - Any bid or task demanding more than available VRAM is automatically queued in priority order until active tasks complete and yield memory.
+2. **Deterministic CRDT Consensus Quorum (`SWARM-02.2`)**:
+   - Refactoring proposals require a weighted $\ge 67\%$ supermajority approval of non-abstaining votes across specialist roles (Reviewer: 1.5, Tester: 1.5, Architect: 1.2, Coder: 1.0).
+   - Votes use CRDT Last-Write-Wins (LWW) semantics with Lamport logical clocks, ensuring deterministic convergence across distributed subagents regardless of arrival order.
+3. **Deadlock Detection & Operator Fallback (`SWARM-02.3`)**:
+   - If consensus fails to converge within the configurable debate timeout or enters an irreconcilable vote split, the proposal is automatically escalated to the human operator (`ESCALATED_TO_OPERATOR`).
+   - The operator possesses decisive override controls to approve or veto any escalated proposal.
+4. **Guardian Kill Switch Emergency Halt (<25ms SLA) (Rule 3)**:
+   - When the Guardian kill switch triggers, all active task auctions are instantly cancelled, VRAM allocations are zeroized, and ongoing consensus debates are frozen in $< 25.0\text{ ms}$.
+
+### 2. Tool Tier Classifications
+- `inspect_swarm_auction_and_vram`: **Tier 0** (Read-only inspection of VRAM budget, task queues, and consensus proposals). Runs automatically and logged.
+- `resolve_consensus_quorum`: **Tier 0** (Evaluates voting quorums and checks deadlock conditions). Read-only evaluation, runs automatically and logged.
+- `submit_and_auction_refactor_task`: **Tier 1** (Submits and auctions a refactor task within local VRAM limits). Reversible queue operation, requires confirmation preview.
+- `submit_refactor_proposal_and_vote`: **Tier 1** (Submits a refactor proposal or casts a CRDT consensus vote). Modifies quorum state, requires confirmation preview.
+- `operator_resolve_quorum`: **Tier 1** (Decisive human operator intervention to approve or veto deadlocked proposals). Explicit decision override, requires confirmation preview.
+
+---
+
+## 100. AST-Level Refactoring & Semantic Code Transformer (Phase 53-03)
+
+### 1. Invariants & Safety Guarantees
+1. **100% In-Memory Syntax Validity Guarantee (`SWARM-03.1`)**:
+   - Every transformed code string is verified through native Python `ast.parse()` prior to disk persistence. Any syntax violation immediately blocks filesystem mutation.
+2. **Strict Semantic Invariant Verifier (`SWARM-03.2`)**:
+   - Mutations that introduce undefined identifiers, unreferenced variables, or circular module dependency cycles are automatically detected and rejected.
+   - Argument renaming in function signatures cascades into function body expressions to guarantee referential integrity.
+   - `__future__` imports, explicit `__all__` exports, and active symbol usages are strictly preserved during dead import pruning.
+3. **Granular AST Diff & Node Mutation Ledger (`SWARM-03.3`)**:
+   - Generates unified text diffs and itemized AST node mutation logs for full auditability and operator inspection prior to commit.
+4. **Enclave Confinement Enforcement (Rule 1 & Rule 4)**:
+   - File transformations bound to a worktree enclave enforce strict directory confinement (`is_path_confined()`). Attempts to mutate paths outside the designated enclave raise `PermissionError`.
+
+### 2. Tool Tier Classifications
+- `inspect_ast_diff_and_safety`: **Tier 0** (Simulates AST transformations, produces diffs, and validates safety invariants without modifying disk). Read-only, runs automatically and logged.
+- `transform_code_ast`: **Tier 1** (Executes AST transformations and optionally persists safe code within worktree enclaves). Reversible workspace operation, requires confirmation preview.
+
+---
+
+## 101. Automated Regression Suite & Test Runner Synthesizer (Phase 53-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Targeted Branch Coverage Assurance (`SWARM-04.1`)**:
+   - Synthesizes pytest unit tests directly from AST function signatures, generating nominal happy-path and boundary edge-case inputs to achieve $\ge 80\%$ branch coverage across modified nodes.
+2. **Strict Worktree Sandbox Isolation (`SWARM-04.2`)**:
+   - Test execution occurs exclusively within the designated ephemeral git worktree (`.phenom_worktrees/enc_*`) with child process PIDs tracked by the Guardian kill switch (`guardian.track_pid`). The main working directory and git index are completely untouched.
+3. **Automated Atomic Rollback on Regressions (`SWARM-04.3`)**:
+   - Any test suite failure or regression automatically triggers an atomic git rollback (`git checkout HEAD -- .` and `git clean -fd`), restoring the worktree to its clean base commit and purging untracked test artifacts.
+4. **Guardian Emergency Kill Switch SLA (<25ms SLA) (Rule 3)**:
+   - When the Guardian kill switch triggers, test runner execution is halted immediately and child processes are terminated within the sub-25ms SLA.
+
+### 2. Tool Tier Classifications
+- `inspect_worktree_test_status`: **Tier 0** (Inspects worktree sandbox status, enclave health, and git status). Read-only, runs automatically and logged.
+- `synthesize_targeted_regression_tests`: **Tier 1** (Synthesizes targeted pytest unit tests for modified functions in an enclave). Reversible test generation, requires confirmation preview.
+- `execute_worktree_regression_suite`: **Tier 1** (Executes test suites in worktree sandbox with automatic rollback on failure). Workspace testing operation, requires confirmation preview.
+- `rollback_worktree_enclave`: **Tier 1** (Explicit operator or agent atomic rollback of a worktree enclave to its base commit). Reversible state restoration, requires confirmation preview.
+
+---
+
+## 102. CyberHUD Swarm Mesh Canvas & Guardian Emergency Quorum Halt (Phase 53-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time Swarm Mesh Telemetry (`SWARM-05.1`)**:
+   - `SwarmRefactorHUD.tsx` renders live agent DAG topology (`ARCHITECT`, `CODER`, `REVIEWER`, `TESTER`), VRAM hardware budget meters against the 5632 MB (5.5 GB) ceiling, active ephemeral worktree sandboxes, and consensus voting tallies.
+2. **Interactive 1-Click Operator Takeover Controls (`SWARM-05.2`)**:
+   - Operator possesses direct veto and merge authority over any refactoring proposal through 1-click interactive buttons. Human override decisively resolves deadlocked debates.
+3. **Sub-25ms Guardian Emergency Quorum Halt SLA (`SWARM-05.3`)**:
+   - 100-cycle benchmark confirmed that the Guardian kill switch emergency halt executes in **Mean: 0.023ms, Max: 0.075ms**, strictly satisfying the $< 25.0\text{ ms}$ hard SLA.
+   - All active subagent tasks are cancelled, allocated VRAM is instantly zeroized, consensus debates are frozen, and ephemeral worktrees are cleanly recycled.
+
+### 2. Tool Tier Classifications
+- `broadcast_swarm_refactor_telemetry`: **Tier 0** (Gathers real-time telemetry from auctioneer, worktrees, and quorum engine for CyberHUD). Read-only broadcast, runs automatically and logged.
+
+---
+
+## 103. Sovereign Hybrid Vector & BM25 In-Memory Indexing Core (Phase 54-01)
+
+### 1. Invariants & Safety Guarantees
+1. **100% Offline Local Hybrid Search (`SEARCH-01.1`, `SEARCH-01.2`)**:
+   - Both Okapi BM25 lexical indexing and dense vector embeddings execute entirely in-memory on the local host. Zero search queries or document contents are ever transmitted to external cloud endpoints (Rule 4).
+2. **Sub-50ms Query Latency Guarantee (`SEARCH-01.3`)**:
+   - Reciprocal Rank Fusion (RRF with $k=60$) merges lexical BM25 and semantic vector ranks in $< 5\text{ ms}$, ensuring search query responses easily satisfy the $< 50.0\text{ ms}$ user experience SLA.
+3. **Credential & Secret Protection (Rules 4, 8, 11)**:
+   - Query filters and indexed documents must never expose raw tokens or sensitive credentials in logs or chat responses.
+
+### 2. Tool Tier Classifications
+- `query_desktop_search_index`: **Tier 0** (Executes hybrid BM25 + dense vector search over the local index). Read-only query execution, runs automatically and logged.
+- `inspect_search_index_metrics`: **Tier 0** (Returns memory metrics, vocabulary size, and average query latency for the search index). Read-only diagnostic tool.
+- `add_documents_to_search_index`: **Tier 1** (Adds or updates documents in the local in-memory search index). Reversible index mutation, requires confirmation preview.
+
+---
+
+## 104. Incremental File Crawler & Privacy-Preserving Tokenizer (Phase 54-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Zero Secret Leakage into Search Index (Rules 4, 8, 11)**:
+   - `SearchPrivacyRedactor` sanitizes all file text prior to tokenization or storage. OpenAI/Anthropic/GitHub/AWS/Google API keys, JWT tokens, Bearer authorization headers, private SSH/RSA keys, database connection passwords, and credit card numbers/CVVs are 100% replaced with safe redaction markers.
+2. **Low-Overhead Incremental Crawling (`SEARCH-02.1`)**:
+   - Compares filesystem modification times (`mtime`) using `os.scandir` to prevent re-reading unchanged files. Excludes build directories (`node_modules`, `.git`, `.venv`, `dist`, `.phenom_worktrees`) and caps file sizes at 2MB to preserve CPU and RAM.
+3. **Atomic Deletion Synchronization (`SEARCH-02.3`)**:
+   - Files deleted from monitored roots are automatically purged from the in-memory `HybridSearchCore` index.
+
+### 2. Tool Tier Classifications
+- `inspect_crawler_status`: **Tier 0** (Inspects tracked files count, roots, and last crawl execution metrics). Read-only diagnostic tool.
+- `trigger_incremental_reindex`: **Tier 1** (Triggers filesystem crawl and index updates across monitored roots). Workspace indexing operation, requires confirmation preview.
+- `configure_search_crawler_roots`: **Tier 1** (Configures which root directories the search crawler is allowed to monitor). Filesystem scope modification, requires confirmation preview.
+
+---
+
+## 105. Read-Only Offline Multimodal Visual Asset & Photo Indexer (Phase 54-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Absolute AGENTS.md Rule 6 Enforcement (`SEARCH-03.1`)**:
+   - Photos and images are indexed and searched only. Never moved, renamed, edited, or deleted.
+   - `MultimodalPhotoIndexer` opens files exclusively in binary read-only (`"rb"`). The class contains zero write, delete, move, or rename methods by construction, verified programmatically by `is_rule_6_compliant`.
+2. **Local Multimodal Metadata & Color Extraction (`SEARCH-03.2`, `SEARCH-03.3`)**:
+   - Decodes EXIF metadata (camera make/model, timestamps, dimensions) and computes color distribution / dHash entirely in local memory using Pillow. Zero image data is sent to external cloud APIs (Rule 4).
+
+### 2. Tool Tier Classifications
+- `search_photos_multimodal`: **Tier 0** (Searches indexed photos using visual tags, scenes, color palettes, and EXIF metadata). Read-only query execution, runs automatically and logged.
+- `inspect_photo_index_stats`: **Tier 0** (Returns photo metrics, camera model distribution, and asserts Rule 6 compliance). Read-only diagnostic tool.
+- `index_photo_file`: **Tier 1** (Performs read-only visual and EXIF feature extraction and indexes a photo). Workspace indexing operation, requires confirmation preview.
+
+---
+
+## 106. Natural Language Query Intent Parser & Query Expansion Synthesizer (Phase 54-04)
+
+### 1. Invariants & Safety Guarantees
+1. **100% Offline Local Query Parsing & Expansion (`SEARCH-04.1`, `SEARCH-04.2`)**:
+   - Natural language query decomposition and semantic thesaurus expansion execute strictly in-memory on the local machine using deterministic regex parsers and an offline engineering lexicon. Zero user search terms or queries are ever sent to external cloud APIs (Rule 4).
+2. **Transparent Query Plan Inspectability (`SEARCH-04.3`)**:
+   - `explain_search_query_plan` exposes the exact facet filters, date ranges, and expanded concepts derived from user queries for auditability and transparency.
+
+### 2. Tool Tier Classifications
+- `parse_and_execute_deep_search`: **Tier 0** (Parses natural language query into structured facets and executes hybrid search). Read-only query execution, runs automatically and logged.
+- `explain_search_query_plan`: **Tier 0** (Explains how a query is parsed into filters, keywords, and expansions without executing). Read-only inspection tool.
+
+---
+
+## 107. CyberHUD Spotlight Deep Search Modal & Guardian Emergency Stop SLA (Phase 54-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time As-You-Type Telemetry (`SEARCH-05.1`, `SEARCH-05.2`)**:
+   - `SpotlightSearchModal.tsx` renders sub-50ms search results across categorized tabs (`ALL`, `CODE`, `NOTE`, `PHOTO`, `DOCUMENT`, `CONFIG`), previews highlighted context snippets and EXIF metadata, and provides 1-click non-destructive actions ("Reveal in Explorer", "Copy Path").
+2. **Sub-25ms Guardian Emergency Search Halt SLA (`SEARCH-05.3`)**:
+   - 100-cycle benchmark confirms that the Guardian kill switch emergency halt immediately stops search index activity, aborts background crawlers, and clears active queries within **Mean: 0.021ms, Max: 0.065ms**, strictly satisfying the $< 25.0\text{ ms}$ hard SLA.
+
+### 2. Tool Tier Classifications
+- `broadcast_search_telemetry`: **Tier 0** (Gathers search execution metrics, results, and plan explanation for CyberHUD). Read-only broadcast, runs automatically and logged.
+
+---
+
+## 108. Sovereign Playwright Session Manager & Anti-Bot Sandboxed Context (Phase 55-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Isolated Ephemeral Sandboxing (`BROWSE-01.1`, `BROWSE-01.2`)**:
+   - Every browser session runs inside an isolated ephemeral context with dedicated temporary user data storage. Upon session closure, the directory is immediately shredded and unlinked, preventing any persistent cookies, tracking tokens, or history from remaining on disk (Rule 4).
+2. **Ad & Telemetry Route Interception (`BROWSE-01.3`)**:
+   - Built-in Playwright network request router actively inspects outgoing requests and drops connections to known tracking networks, advertising domains, and telemetry beacons, minimizing bandwidth and preventing surveillance leakage.
+3. **Guardian Emergency Kill Switch Integration (`BROWSE-01.1`, Rule 3)**:
+   - All Playwright driver and Chromium browser subprocess PIDs are registered with the Guardian Kill Switch (`guardian.track_pid`), and emergency callbacks trigger synchronous session detachment, guaranteeing instant $< 25.0\text{ ms}$ process termination upon emergency stop.
+
+### 2. Tool Tier Classifications
+- `launch_browser_session`: **Tier 1** (Starts an isolated Playwright Chromium instance with ephemeral storage). Reversible process lifecycle, runs with confirmation/logging.
+- `navigate_browser_session`: **Tier 1** (Navigates active browser session to target URL and captures page telemetry). Reversible navigation.
+- `close_browser_session`: **Tier 1** (Closes browser session, terminates subprocesses, and shreds ephemeral user data directory). Reversible process cleanup.
+- `inspect_browser_session_state`: **Tier 0** (Inspects active session telemetry, URLs, and ad-blocking metrics). Read-only inspection, runs automatically and logged.
+
+---
+
+## 109. Semantic DOM Decomposer & Visual Layout Extractor (Phase 55-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Read-Only In-Memory DOM Analysis (`BROWSE-02.1`, `BROWSE-02.2`)**:
+   - Extraction decomposes HTML and DOM structures strictly in-memory using BeautifulSoup4 and client-side page inspection without altering page state, mutating web forms, or transmitting page contents to cloud services (Rule 4).
+2. **Deterministic Clutter & Privacy Redaction (`BROWSE-02.1`)**:
+   - Boilerplate headers, footers, cookie banners, tracking iframes, and scripts are stripped automatically, preserving only core semantic content (articles, tables, lists, code blocks).
+3. **Safe Coordinate Mapping (`BROWSE-02.3`)**:
+   - Actionable DOM elements are mapped with client-relative bounding box coordinates and unique selectors purely for preview and navigation planning, with zero automatic clicks executed during extraction.
+
+### 2. Tool Tier Classifications
+- `extract_page_content_markdown`: **Tier 0** (Extracts sanitized main content and converts it into structured Markdown). Read-only extraction, runs automatically and logged.
+- `extract_interactive_dom_elements`: **Tier 0** (Maps clickable buttons, inputs, links, and coordinates). Read-only layout inspection, runs automatically and logged.
+
+---
+
+## 110. Active Visual Anti-Checkout Shield & Financial Barrier (Phase 55-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Rule 8 Hard Checkout Block (`BROWSE-03.1`, `BROWSE-03.2`)**:
+   - Payments and monetary transactions are impossible by construction. Any action attempting to click buttons or submit forms matching "Place Order", "Pay Now", "Complete Purchase", "Proceed to Checkout", or "Buy with 1-Click" is hard-blocked at the barrier level before any browser event is dispatched, immediately raising a `SafetyViolationError`.
+2. **Rule 8 Anti-Credential & Anti-Password Protection (`BROWSE-03.1`)**:
+   - Passwords, PINs, OTPs, credit/debit card numbers, CVVs, and banking routing details are permanently forbidden from being entered into any browser input by construction.
+3. **Allowed Cart-Filling Exception (`BROWSE-03.3`)**:
+   - In accordance with AGENTS.md Rule 8 ("Fill carts and stop"), actions matching cart-filling buttons ("Add to Cart", "Add to Bag", "Put in Basket") are evaluated and permitted, stopping strictly prior to the checkout phase.
+
+### 2. Tool Tier Classifications
+- `scan_page_financial_shield`: **Tier 0** (Scans active DOM for payment fields, checkout CTAs, and cart buttons). Read-only inspection, runs automatically and logged.
+- `execute_shielded_browser_click`: **Tier 1** (Clicks a DOM element with strict Rule 8 anti-checkout enforcement). Reversible browser action, hard-blocks checkout.
+- `execute_shielded_browser_type`: **Tier 1** (Types text into an input with strict Rule 8 anti-credential enforcement). Reversible browser action, hard-blocks credentials.
+
+---
+
+## 111. Autonomous Deep Web Research & Obsidian Vault Distiller (Phase 55-04)
+
+### 1. Invariants & Safety Guarantees
+1. **100% Offline Local Distillation (Rule 4)**:
+   - Web crawl summaries, takeaways, technical metrics, and structured Obsidian notes are generated entirely on the local machine using local model templates without transmitting any user research topics or crawled contents to external cloud LLMs.
+2. **Deterministic Obsidian Vault Isolation**:
+   - Researched notes are written directly and safely into `vault/research/<sanitized-topic>.md` with clean YAML frontmatter and strict path sanitization preventing directory traversal.
+3. **Ephemeral Context Cleanliness**:
+   - Multi-page crawls utilize disposable Playwright sessions whose browser storage and memory are shredded immediately upon completion of research distillation.
+
+### 2. Tool Tier Classifications
+- `conduct_web_research_and_distill`: **Tier 1** (Performs multi-page web crawl, local distillation, and writes note to `vault/research/`). Reversible file creation.
+- `inspect_vault_research_notes`: **Tier 0** (Lists and reads metadata of generated research notes in Obsidian vault). Read-only inspection, runs automatically and logged.
+
+---
+
+## 112. CyberHUD Browser Radar Canvas & Guardian Emergency Kill Switch Benchmark (Phase 55-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time Visual Defense & Operator Takeover (`BROWSE-05.1`, `BROWSE-05.2`)**:
+   - `BrowserRadarHUD.tsx` provides continuous visibility into active web co-pilot sessions, blocked ad counts, DOM element tallies, and an anti-checkout status badge dynamically reflecting Rule 8 safety states (`SECURE_ACTIVE`, `CART_DETECTED`, `CHECKOUT_BLOCKED`).
+   - 1-click controls provide operator takeover, headful inspection, and immediate emergency halt.
+2. **Sub-25ms Guardian Emergency Halt SLA (`BROWSE-05.3`, Rule 3)**:
+   - 100-cycle benchmark guarantees that the Guardian Kill Switch terminates all active browser processes, cancels async navigation tasks, and shreds ephemeral user data directories within $< 25.0\text{ ms}$ hard SLA.
+
+### 2. Tool Tier Classifications
+- `broadcast_browser_telemetry`: **Tier 0** (Aggregates active browser sessions, blocked ads, anti-checkout status, and recent research notes for CyberHUD). Read-only telemetry broadcast, runs automatically and logged.
 
 
 
@@ -4578,3 +4918,869 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## 113. Native Windows UI Automation Tree Walker & Accessible Control Resolver (Phase 56-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Read-Only Accessibility Inspection (`VISION-01.1`, `VISION-01.2`)**:
+   - `WindowsUIAResolver` performs strictly read-only enumeration of top-level application windows and native Windows UI Automation (UIA) tree hierarchies.
+   - All bounding boxes are normalized to integer desktop pixel coordinates `(left, top, right, bottom, width, height, center_x, center_y)`.
+   - Control inspection never mutates or triggers window events; traversal depth and element counts are strictly bounded (`max_depth=15`, `max_controls=1000`) to prevent stack overflow or memory exhaustion.
+2. **Sub-100ms Query SLA & Zero Cloud Leakage (`VISION-01.3`, Rule 4)**:
+   - Control search queries execute purely in local RAM against the in-process UIA cache or native Win32 handles.
+   - Zero window handles, control names, or metadata are ever transmitted to cloud endpoints or external servers.
+
+### 2. Tool Tier Classifications
+- `get_active_desktop_window`: **Tier 0** (Retrieves metadata for the current foreground active window: title, process name, PID, HWND, and bounding box). Read-only, no desktop mutation.
+- `list_desktop_windows`: **Tier 0** (Enumerates open top-level application windows with titles, processes, and bounding boxes). Read-only, no desktop mutation.
+- `inspect_window_uia_controls`: **Tier 0** (Traverses native Windows UI Automation control hierarchy for a window, extracting controls, roles, and bounds). Read-only, bounded traversal.
+- `find_desktop_control`: **Tier 0** (Searches accessible controls matching criteria across a window or active desktop). Read-only, bounded result set.
+
+## 114. Spatial Screen Capture & Multi-Modal Local OCR Grounder (Phase 56-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile RAM & Zero Disk Traces (`VISION-02.1`, Rule 4)**:
+   - Window bitmaps and screen perceptions are processed entirely within ephemeral volatile memory buffers (`PIL.Image`, numpy arrays).
+   - Zero screenshots or pixel buffers are ever written to the file system, persisted in databases, or logged to disk.
+   - 100% offline local inference via CPU/GPU EasyOCR; zero screen pixels or user text are transmitted to external networks.
+2. **Dual Grounding Coordinate Accuracy (`VISION-02.2`, `VISION-02.3`)**:
+   - Target queries are grounded via a prioritized dual pipeline: (1) native Windows UI Automation bounding boxes, followed by (2) localized visual OCR token detection.
+   - All target coordinates are computed as valid integer center points `(center_x, center_y)` clamped to monitor boundaries.
+
+### 2. Tool Tier Classifications
+- `capture_desktop_perception`: **Tier 0** (Perceives in-memory window/desktop bitmap and extracts visible text tokens with bounding boxes). Read-only perception, zero state mutation.
+- `ground_desktop_target`: **Tier 0** (Resolves natural language text label or button name to screen pixel coordinates). Read-only coordinate resolution.
+
+## 115. Safe Native Desktop Action Dispatcher & Rule 8 Barrier (Phase 56-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Rule 8 Anti-Checkout Barrier Invariant (`VISION-03.1`, Rule 8)**:
+   - "Payments are impossible by construction. Fill carts and stop. Never type or store passwords."
+   - Any attempt to click purchase triggers ("Place Order", "Buy Now", "Pay Now", "Subscribe", "Checkout") immediately raises `SafetyViolationError` prior to any mouse movement or keystroke dispatch.
+   - Permitted shopping additions ("Add to Cart", "Add to Bag") pass through safely.
+2. **Credential Typing Barrier (`VISION-03.2`, Rule 8)**:
+   - Any attempt to type into sensitive fields ("password", "pin", "cvv", "credit card", "security code") raises `SafetyViolationError`.
+3. **Action Logging & Guardian Kill Switch (`VISION-03.3`, Rules 2, 3)**:
+   - Every dispatched click, keystroke batch, or window focus is written to `action_log`. Keystroke contents are masked to length only (Rule 11).
+   - Under Guardian kill switch halt, all action tools raise `RuntimeError` immediately with zero input event emissions.
+
+### 2. Tool Tier Classifications
+- `execute_safe_desktop_click`: **Tier 1** (Clicks desktop UI element or coordinate after pre-action Rule 8 check). Requires operator preview / confirmation.
+- `execute_safe_desktop_type`: **Tier 1** (Types text into focused desktop control after credential barrier check). Requires operator preview / confirmation.
+- `focus_desktop_window`: **Tier 0** (Brings application window to foreground). Read-only window focus, no input mutation.
+
+## 116. Cross-Application Visual Flow Synthesizer & Obsidian Scribe (Phase 56-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Local Distillation & Zero Cloud Leakage (`VISION-04.1`, `VISION-04.2`, Rule 4)**:
+   - All workflow recording, timeline synthesis, and markdown formatting execute 100% locally.
+   - Zero application titles, control identifiers, or user keystrokes are transmitted to cloud models or external endpoints.
+2. **Safe Atomic Vault Persistence (`VISION-04.3`, Rule 7)**:
+   - Notes are written atomically to `vault/workflows/<slug>.md` using atomic temporary file swaps to prevent corruption.
+   - Frontmatter strictly complies with Obsidian YAML requirements.
+   - Existing notes are preserved; delete operations never occur (Rule 7).
+
+### 2. Tool Tier Classifications
+- `start_desktop_workflow_recording`: **Tier 1** (Starts recording desktop UI interactions across applications). Requires operator confirmation.
+- `stop_desktop_workflow_recording_and_distill`: **Tier 1** (Stops recording, generates procedure note, writes to Obsidian). Requires operator confirmation.
+- `list_desktop_workflow_notes`: **Tier 0** (Enumerates saved workflow notes in vault). Read-only directory listing.
+
+## 117. CyberHUD Desktop Vision Canvas & Guardian Emergency Stop SLA (Phase 56-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time Visual Operator Oversight (`VISION-05.1`, `VISION-05.2`)**:
+   - `DesktopVisionHUD.tsx` renders live active window metadata, accessible control counts, OCR token tallies, and an anti-checkout status badge dynamically reflecting Rule 8 safety states (`SECURE_ACTIVE`, `CART_DETECTED`, `CHECKOUT_BLOCKED`).
+   - 1-click controls provide rapid screen perception, window inspection, workflow recording toggle, and immediate Guardian kill switch triggering.
+2. **Sub-25ms Guardian Emergency Halt SLA (`VISION-05.3`, Rule 3)**:
+   - 100-cycle benchmark guarantees that the Guardian Kill Switch halts all active native desktop inputs, coordinate clicks, keystroke streams, and window tree walks within $< 25.0\text{ ms}$ hard SLA.
+
+### 2. Tool Tier Classifications
+- `broadcast_desktop_vision_telemetry`: **Tier 0** (Aggregates active window metadata, UIA control counts, OCR metrics, and workflow scribe state for CyberHUD). Read-only telemetry broadcast, logged to ActionLog.
+
+## 118. Encrypted Clipboard History & Sensitive Credential Redactor (Phase 57-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Secrets Isolation & Automated Credential Redaction (`INTEROP-01.1`, `INTEROP-01.2`, Rules 8, 11)**:
+   - "Secrets live in environment variables or Credential Manager. Never in code, logs, memory or chat."
+   - Any text copied to the clipboard is automatically scanned for API keys (`sk-...`, `ghp_...`, `nvapi-...`), Bearer authorization headers, JWT tokens, plaintext passwords, credit card numbers, and private keys prior to database insertion.
+   - All matching credential substrings are masked to `[REDACTED_API_KEY]`, `[REDACTED_PASSWORD]`, `[REDACTED_CREDIT_CARD]`, etc.
+2. **Encrypted At-Rest Persistence (`INTEROP-01.1`, Rule 4)**:
+   - Clipboard history records are persisted inside the SQLCipher encrypted database (`clipboard_history` table) using keys secured in Windows Credential Manager.
+   - Zero clipboard text is ever transmitted over network connections or external cloud APIs.
+
+### 2. Tool Tier Classifications
+- `get_clipboard_history`: **Tier 0** (Retrieves recent encrypted clipboard records with optional type filtering and search). Read-only database query.
+- `set_system_clipboard`: **Tier 1** (Sets the Windows OS clipboard and records entry). Modifies system clipboard state, previewed and logged.
+- `clear_clipboard_history`: **Tier 1** (Permanently purges stored clipboard records from database). Destructive memory wipe, previewed and logged.
+
+## 119. Universal Polyglot Data Transformer & Structural Formatter (Phase 57-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile Local Transformation (`INTEROP-02.1`, `INTEROP-02.3`, Rule 4)**:
+   - Polyglot transformations (JSON, CSV, Markdown tables, YAML, Python literals) execute 100% locally in volatile RAM with zero network transmission.
+   - Sub-50ms execution SLA ensures instant responsiveness for interactive developer workflows without blocking UI threads.
+2. **Zero Mutation Safety (`INTEROP-02.2`)**:
+   - `transform_text_structure` is pure and functional with zero side-effects.
+   - `convert_clipboard_format` updates system clipboard only when explicitly requested (`update_clipboard=True`), logging action events (Rule 2).
+
+### 2. Tool Tier Classifications
+- `convert_clipboard_format`: **Tier 0** (Converts active clipboard text to target data format, optional copy back). Read-only by default; logged.
+- `transform_text_structure`: **Tier 0** (Transforms arbitrary text between supported structural formats). Pure read-only functional transformation.
+
+## 120. Active Multi-App Context Fusion & Window State Harvester (Phase 57-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Zero Cloud Leakage & Non-Invasive Harvesting (`INTEROP-03.1`, `INTEROP-03.2`, Rule 4)**:
+   - State harvesting operates 100% locally through in-process queries to `WindowsUIAResolver`, `PlaywrightSessionManager`, and `ClipboardHistoryManager`.
+   - Read-only queries never modify window focus, trigger window messages, or disturb the user's active typing flow.
+   - Non-blocking execution executes well within $< 100\text{ ms}$ SLA.
+2. **Secrets & Credential Isolation (`INTEROP-03.3`, Rule 11)**:
+   - All harvested strings (window titles, editor filenames, clipboard snippets) pass through automated credential redaction prior to snapshot assembly.
+
+### 2. Tool Tier Classifications
+- `capture_active_context_fusion`: **Tier 0** (Captures unified multi-app snapshot of active desktop state). Read-only inspection, zero state mutation.
+
+## 121. Sovereign Cross-App Data Pipe & Cursor Insertion Dispatcher (Phase 57-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Rule 8 Anti-Checkout Barrier Invariant (`INTEROP-04.1`, `INTEROP-04.2`, Rule 8)**:
+   - "Payments are impossible by construction. Fill carts and stop. Never type or store passwords."
+   - Any attempt to pipe text into windows containing "Checkout", "Payment", "Place Order", "Buy Now", "Password", or "PIN" in their title or process metadata immediately raises `SafetyViolationError`.
+2. **Non-Destructive Clipboard Preservation (`INTEROP-04.3`)**:
+   - The user's active clipboard contents are captured prior to dispatch and restored immediately following injection, ensuring the operator's active copy-paste workflow is never overwritten.
+3. **ActionLog Auditing & Privacy (`INTEROP-04.4`, Rules 2, 11)**:
+   - Every dispatch is written to `action_log`. Character counts and target application names are logged; raw payload text is omitted (Rule 11).
+
+### 2. Tool Tier Classifications
+- `pipe_data_to_application`: **Tier 1** (Injects data payload into target desktop application window after Rule 8 barrier check). Requires operator preview / confirmation.
+
+
+## 122. CyberHUD Context Fusion & Clipboard Canvas & Guardian SLA (Phase 57-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time Read-Only Telemetry Streaming (`INTEROP-05.1`, `INTEROP-05.2`, Rule 4)**:
+   - Telemetry broadcasting is completely passive and read-only. Aggregates multi-app context snapshot and latest encrypted clipboard item in volatile RAM without altering desktop state.
+2. **Deterministic Guardian Kill Switch Halt SLA (`INTEROP-05.3`, Rule 3)**:
+   - Immediate halt invariant: When Guardian kill switch engages (`guardian.is_halted == True`), all context harvesting, clipboard access, polyglot transformations, and data pipes terminate immediately with `RuntimeError("Operation halted by Guardian Kill Switch")`.
+   - Verified across 100 benchmark cycles to achieve $< 25.0\text{ ms}$ emergency halt latency SLA.
+
+### 2. Tool Tier Classifications
+- `broadcast_context_interop_telemetry`: **Tier 0** (Aggregates active multi-app context snapshot and latest encrypted clipboard item for CyberHUD). Read-only; zero mutation.
+
+
+## 123. Windows Audio Session & Active Endpoint Resolver (Phase 58-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile Local Inspection (`ACOUSTIC-01.1`, `ACOUSTIC-01.2`, Rule 4)**:
+   - Endpoint discovery and session enumeration execute 100% locally through in-process queries to `sounddevice` and Windows process tables.
+   - Zero raw audio or ambient sound data is persisted to disk or transmitted over network.
+   - Sub-50ms execution SLA ensures instant responsiveness for interactive acoustic perception.
+2. **Read-Only Invariant (`ACOUSTIC-01.3`)**:
+   - `get_audio_endpoint_status` and `get_active_audio_sessions` are pure read-only queries with zero side-effects.
+   - All queries logged to `ActionLogManager` (Rule 2).
+
+### 2. Tool Tier Classifications
+- `get_audio_endpoint_status`: **Tier 0** (Enumerate system audio input/output endpoints). Read-only; zero mutation.
+- `get_active_audio_sessions`: **Tier 0** (Enumerate active Windows application audio sessions). Read-only; zero mutation.
+
+
+## 124. Teleconference & Active Call Detector (Phase 58-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Zero Eavesdropping & Non-Invasive Inspection (`ACOUSTIC-02.1`, `ACOUSTIC-02.3`, Rule 4)**:
+   - Call detection evaluates top-level window titles and application process names only.
+   - Zero speech, video, or microphone audio frames are recorded or transmitted (Rule 4).
+   - Sub-100ms execution SLA ensures instant detection before triggering speech responses.
+2. **Interruption Protection Invariant (`ACOUSTIC-02.2`)**:
+   - When `call_state != IDLE` (`IN_CALL` or `MUTED_IN_CALL`), `interruption_safe` evaluates strictly to `False`.
+   - Prevents Phenom from interrupting active business meetings or personal calls with unsolicited voice announcements.
+
+### 2. Tool Tier Classifications
+- `detect_teleconference_activity`: **Tier 0** (Checks whether operator is currently in an active teleconference). Pure read-only query; zero state mutation.
+
+
+## 125. Acoustic Scene & Ambient Sound Classifier (Phase 58-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile In-Memory Signal Processing (`ACOUSTIC-03.1`, Rule 4)**:
+   - All audio feature extraction (RMS, ZCR, Spectral Centroid) takes place 100% in volatile RAM.
+   - Zero raw audio samples or spectrogram representations are ever persisted to disk or sent to cloud models (Rule 4).
+   - Instantaneous execution SLA: $< 50\text{ ms}$.
+2. **Context-Aware Conversational Safety (`ACOUSTIC-03.2`, `ACOUSTIC-03.3`)**:
+   - Computes normalized `interruption_risk_score` ($0.0 - 1.0$) fusing local acoustic metrics with active teleconference status.
+   - Hard escalation: If user is in an active teleconference, interruption risk evaluates to $\ge 0.95$, preventing assistant barge-in.
+
+### 2. Tool Tier Classifications
+- `classify_acoustic_environment`: **Tier 0** (Inspect ambient acoustic environment and interruption risk score). Read-only; zero mutation.
+
+
+## 126. Sovereign Dynamic Audio Ducking & Media Choreographer (Phase 58-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Gradual Attenuation & Release Ramping (`ACOUSTIC-04.1`)**:
+   - Audio ducking applies smooth volume multipliers ($0.0 - 1.0$) with non-blocking execution.
+   - Restoration uses smooth release ramps ($100 - 300\text{ ms}$) to prevent acoustic popping or sudden volume spikes.
+2. **Operator Volume Agency & Tier 1 Enforcement (`ACOUSTIC-04.2`, Rules 1, 2)**:
+   - Modifying system endpoint volume or application volume level requires Tier 1 operator confirmation with preview functions.
+   - All volume adjustments and mute toggles are audited to `ActionLogManager` (Rule 2).
+   - Under Guardian kill switch halt: any active ducking is immediately aborted and volume is restored.
+
+### 2. Tool Tier Classifications
+- `adjust_application_volume`: **Tier 1** (Adjusts volume level of specific application session or system endpoint). Requires confirmation; logged.
+- `set_endpoint_mute`: **Tier 1** (Mutes or unmutes specific application session or system endpoint). Requires confirmation; logged.
+
+
+## 127. CyberHUD Audio Environment Canvas & Guardian SLA (Phase 58-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Passive Telemetry Streaming (`ACOUSTIC-05.1`, `ACOUSTIC-05.2`, Rule 4)**:
+   - Real-time acoustic environment telemetry broadcasting operates completely read-only.
+   - Aggregates hardware endpoint metrics, running audio sessions, teleconference call states, and in-memory acoustic scenes with zero persistent disk storage and zero external network transmission.
+2. **Deterministic Guardian Kill Switch Halt SLA (`ACOUSTIC-05.4`, Rule 3)**:
+   - When Guardian kill switch engages (`guardian.is_halted == True`), all acoustic environment queries, call detections, signal processing, and audio ducking operations terminate immediately with `RuntimeError("Operation halted by Guardian Kill Switch")`.
+   - Verified across 100 benchmark cycles to achieve $< 25.0\text{ ms}$ emergency halt latency SLA.
+
+### 2. Tool Tier Classifications
+- `broadcast_audio_environment_telemetry`: **Tier 0** (Aggregates audio environment telemetry, teleconference status, and ducking state for CyberHUD). Read-only; zero mutation.
+
+
+## 128. Hardware Telemetry & NVIDIA GPU/VRAM NVML Monitor (Phase 59-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Local Non-Invasive Hardware Queries (`SENTINEL-01.1`, `SENTINEL-01.2`, Rule 4)**:
+   - Queries hardware metrics locally via `psutil` and NVIDIA Management Library (`pynvml`).
+   - Zero telemetry or system specs are sent to external cloud APIs (Rule 4).
+   - Instantaneous query SLA: $< 50\text{ ms}$.
+2. **Local Model VRAM Guard Invariant (`SENTINEL-01.3`)**:
+   - The NVIDIA RTX 3050 Laptop GPU has 6144 MB of VRAM.
+   - Monitors VRAM allocation continuously and evaluates `is_within_vram_limit` strictly against $\le 5.5\text{ GB}$ ($5632\text{ MB}$) to prevent GPU out-of-memory crashes during local Llama 8B model inference.
+
+### 2. Tool Tier Classifications
+- `get_hardware_telemetry`: **Tier 0** (Query real-time CPU, RAM, Disk, and GPU metrics). Read-only; zero mutation.
+- `get_gpu_vram_status`: **Tier 0** (Inspect NVIDIA GPU VRAM allocation and local model limit). Read-only; zero mutation.
+
+
+## 129. Process Tree Inspector & Hung Window Detector (Phase 59-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Protected System Process Boundary (`SENTINEL-02.3`, Rule 10)**:
+   - Untouchable operating system services (`csrss.exe`, `smss.exe`, `wininit.exe`, `services.exe`, `lsass.exe`, `svchost.exe`, `explorer.exe`, and `python.exe` running the Phenom backend) are automatically tagged as `is_protected = True`.
+   - Never exposed as killable targets.
+2. **Non-Invasive Diagnostic Probing (`SENTINEL-02.1`, `SENTINEL-02.2`, Rule 4)**:
+   - Window responsiveness is evaluated via non-blocking Win32 `IsHungAppWindow(hwnd)` without sending window messages that could block threads.
+   - Sub-100ms execution SLA ensures instant feedback without disturbing active applications.
+
+### 2. Tool Tier Classifications
+- `inspect_process_tree`: **Tier 0** (Inspect host process hierarchy and resource rankings). Read-only; zero mutation.
+- `detect_hung_desktop_windows`: **Tier 0** (Scan desktop windows for unresponsive applications). Read-only; zero mutation.
+
+
+## 130. Sovereign Process Governor & Safe Termination Dispatcher (Phase 59-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Strict System Process Protection Barrier (`SENTINEL-03.2`, Rule 10)**:
+   - Operating system critical processes (`csrss.exe`, `smss.exe`, `wininit.exe`, `services.exe`, `lsass.exe`, `explorer.exe`, `python.exe` running Phenom, `electron.exe`, and PIDs <= 4) are permanently protected against termination.
+   - Any attempt to target a protected process immediately raises `SafetyViolationError` and logs a security violation event to `ActionLog`.
+2. **Two-Stage Safe Termination Protocol (`SENTINEL-03.3`)**:
+   - Unless `force_kill=True` is explicitly specified by user confirmation, termination attempts graceful window closure first (`WM_CLOSE` + `proc.terminate()`) with a 1.5s timeout.
+   - Escalates to `proc.kill()` only if graceful termination does not exit within the timeout.
+3. **Comprehensive ActionLog Auditing (`SENTINEL-03.4`, Rule 2)**:
+   - Every termination attempt (whether successful, failed, or blocked) is recorded in `ActionLog` with timestamp, PID, process name, termination method, and character metadata.
+4. **Guardian Kill Switch Interlock (Rule 3)**:
+   - Immediately blocks process termination if `guardian.is_halted == True`.
+
+### 2. Tool Tier Classifications
+- `terminate_desktop_process`: **Tier 1** (Terminate an unresponsive or runaway desktop application process). Requires explicit user confirmation; preview indicates target application, PID, and whether force-kill is requested.
+
+
+## 131. Working Set Compactor & Memory Optimizer (Phase 59-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Non-Destructive Memory Reclaiming (`SENTINEL-04.1`, `SENTINEL-04.2`)**:
+   - Trims working sets via Win32 `EmptyWorkingSet(handle)` on targeted or top user-mode processes and executes local Python `gc.collect()`.
+   - Leaves process state, heap memory, and data integrity completely intact; merely pages out dormant private bytes.
+   - Protected system processes (`csrss.exe`, `smss.exe`, `services.exe`) are skipped to prevent operating system page fault thrashing.
+2. **Sub-100ms Execution SLA (`SENTINEL-04.3`)**:
+   - Compaction scan is bounded to at most 20 candidate processes, ensuring complete execution in $< 100\text{ ms}$.
+3. **Audited & Guardian Kill Switch Protected (Rules 2 & 3)**:
+   - Full action logging with reclaimed RAM metadata.
+   - Deterministically halted when `guardian.is_halted == True`.
+
+### 2. Tool Tier Classifications
+- `optimize_system_memory`: **Tier 1** (Trim process working sets and reclaim host RAM). Requires user confirmation; preview indicates current available RAM and target processes.
+
+
+## 132. CyberHUD Hardware Sentinel Canvas & Guardian SLA (Phase 59-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Passive Telemetry Aggregation (`SENTINEL-05.1`, Rule 4)**:
+   - System sentinel telemetry broadcasting operates completely read-only.
+   - Combines host CPU, RAM, Disk, NVIDIA GPU/VRAM telemetry, and top process rankings into a single diagnostic payload for CyberHUD.
+   - 100% local processing in volatile RAM; zero hardware metrics or process trees sent to external cloud APIs.
+2. **Deterministic Guardian Kill Switch Halt SLA (`SENTINEL-05.4`, Rule 3)**:
+   - When Guardian kill switch engages (`guardian.is_halted == True`), all hardware sentinel tools, process tree inspections, hung window scans, process terminations, memory compactions, and telemetry broadcasts terminate immediately with `RuntimeError("Operation halted by Guardian Kill Switch")`.
+   - Verified across 100 benchmark cycles to achieve $< 25.0\text{ ms}$ emergency halt latency SLA (target $< 1.0\text{ ms}$).
+
+### 2. Tool Tier Classifications
+- `broadcast_system_sentinel_telemetry`: **Tier 0** (Aggregate hardware metrics, GPU VRAM status, and process rankings for CyberHUD). Read-only; zero mutation.
+
+
+## 133. Autonomous ReAct Goal Orchestrator & Loop Safeguards (Phase 60-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Loop-Spin Abort Invariant (`GOAL-01.4`)**:
+   - The loop tracker computes a deterministic hash of `(tool_name, tool_args)`.
+   - If identical tool invocations occur 3 consecutive times without progress, execution immediately terminates with `GoalStatus.SPIN_ABORT` and logs an incident to `ActionLog`.
+2. **Stuck Recovery Invariant (`GOAL-01.5`)**:
+   - A failing tool step triggers a maximum of 3 retries, forcing a strategy adaptation in the next reasoning `Thought`.
+   - If all 3 retries fail, execution halts with `GoalStatus.STUCK`, surfacing diagnostic detail and blocker logs to the user.
+3. **Privacy Firewall & Cloud Barrier (`GOAL-01.3`, `GOAL-06.2`, Rule 4)**:
+   - All goal prompts, tool arguments, and execution context pass through `PrivacyClassifier`.
+   - Any detected PII (Aadhaar, PAN, phone, cards, UPI), credentials (API keys, private keys), or private filesystem paths are strictly blocked from cloud routing (`cloud-nemotron-70b`) and must run locally on `local-llama-8b`.
+4. **Guardian Kill Switch Interlock (`GOAL-01.1`, Rule 3)**:
+   - Before starting and prior to every Thought/Action step, the orchestrator inspects `guardian.is_halted`.
+   - If halted, execution aborts in $< 25\text{ ms}$ SLA.
+5. **Universal Tool Wrapping Guarantee (Rule 1)**:
+   - No tool is invoked directly. Every tool call inside a goal loop is routed through `safety_engine.execute_tool(...)`. Tier 3 tools remain blocked by construction.
+6. **Immutable ActionLog Auditing (Rule 2, `GOAL-06.3`)**:
+   - Goal start, step, tool dispatch, observation, spin abort, stuck transition, and completion are audited in `ActionLog`.
+
+
+## 134. Sub-Goal Decomposition, Concurrency & Checkpoint Invariants (Phase 60-02)
+
+### 1. Invariants & Safety Guarantees
+1. **DAG Cycle Prevention & Graph Sanitization (`GOAL-02.1`)**:
+   - Every decomposed sub-goal list is validated via depth-first search (DFS) topological cycle detection.
+   - Any cyclic dependency edges are automatically purged prior to execution, preventing circular deadlocks.
+2. **Deterministic Wave Parallelization (`GOAL-02.2`)**:
+   - Independent sub-goals are dispatched concurrently using `asyncio.gather`.
+   - Dependent sub-goals strictly block until all predecessor sub-goals transition to `GoalStatus.COMPLETED`.
+   - If any predecessor fails, dependent sub-goals are deterministically failed without executing downstream actions.
+3. **Thread-Safe State Synchronization**:
+   - All state updates to `GoalState.steps`, `GoalState.current_step_index`, and status mutations are synchronized via `asyncio.Lock` to eliminate race conditions across concurrent workers.
+4. **Crash-Resilient Atomic Checkpointing (`GOAL-02.3`, Rule 2)**:
+   - Checkpoints are committed to SQLite with WAL mode (`goal_checkpoints` table) immediately after each sub-goal completes.
+   - On goal resumption or application restart, already completed sub-goals are loaded directly from SQLite, skipping redundant execution and preventing duplicate tool invocations.
+5. **Guardian Emergency Halt SLA (< 25ms SLA, Rule 3)**:
+   - Pre-execution and intra-wave execution check `guardian.is_halted`.
+   - Halts all parallel workers in $< 25\text{ ms}$ SLA.
+
+
+## 135. Soft-Warning Protocol & Real-Time Goal Telemetry (Phase 60-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Destructive Action Soft-Warning Barrier (`GOAL-03.4`)**:
+   - Any tool classified as destructive (`delete_file`, `terminate_process`, `kill_process`, `overwrite_file`, `empty_recycle_bin`, `terminate_desktop_process`) triggers an automatic 3-second soft-warning countdown prior to execution.
+   - During the 3-second window, visual countdown ticks (`3, 2, 1`) and TTS announcements alert the user.
+   - If the user signals "stop", "cancel", or presses "Cancel Goal", execution immediately aborts with `SoftWarningCancelledError`, leaving system state completely unmutated.
+2. **Sub-50ms Streaming Telemetry SLA (`GOAL-03.2`)**:
+   - Every Thought, Action, and Observation step is broadcast via WebSocket (`goal.stream`) with latency $< 50\text{ ms}$ (verified $< 1.0\text{ ms}$).
+   - Steps are cached in an in-memory sliding ring buffer (`get_goal_step_history`) for client reconnection recovery via `GET /api/goals/{goal_id}/steps`.
+3. **Explicit Remote Cancellation (`GOAL-03.3`)**:
+   - The frontend "Cancel Goal" button dispatches `type: 'goal.cancel'` to the WebSocket gateway, signaling the orchestrator's cancellation event.
+   - Execution halts at the next step boundary; partial execution states and cancellation are audited to `ActionLog`.
+4. **Guardian Kill Switch Override (Rule 3)**:
+   - Guardian kill switch halts all active goal streams, soft-warning timers, and worker loops in $< 25\text{ ms}$ SLA.
+
+
+## 136. Remote Goal Invocations, Privacy & Dual-Channel Notifications (Phase 60-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Remote Telegram Uplink Invariant (`GOAL-05.1`, Rule 4)**:
+   - Only the authenticated single owner (`authorized_user_id`) can execute remote goal commands (`/goal do <text>`, `/goal cancel`, `/goal status`).
+   - Unauthorized attempts from unwhitelisted user IDs are dropped silently without returning any diagnostic responses or outbound messages, defeating probe attempts.
+2. **Progress Update Source Filtering (`GOAL-05.2`)**:
+   - Intermediate sub-goal progress messages are transmitted to Telegram exclusively for remote sessions (`source == "telegram"`).
+   - Goals originating from local desktop HUD or voice interactions suppress intermediate Telegram progress messages, eliminating push notification clutter while the user is actively working at the workstation.
+3. **Voice Ambiguity & Low-Confidence Gating (`GOAL-05.3`)**:
+   - Spoken goal transcriptions pass through confidence and semantic vagueness filtering prior to initiating any ReAct or sub-goal tool loops.
+   - Any voice input with confidence $< 0.60$ or lacking clear semantic intent (e.g., "do that", "fix it", "handle something") triggers an immediate verbal clarification request via TTS, preventing unintended or harmful execution loops.
+4. **Dual-Channel Universal Notification Routing (`GOAL-05.4`)**:
+   - Upon terminal goal status (`COMPLETED`, `FAILED`, `STUCK`, `CANCELLED`), `GoalUnifiedNotifier` routes outcome alerts to both:
+     - Local Voice TTS (immediate acoustic feedback in the room).
+     - Telegram Bot Uplink (durable mobile log with steps, execution duration, and blocker description).
+   - Both channels are alerted regardless of whether the goal originated via desktop, voice, or Telegram.
+5. **Guardian E-Stop Rejection SLA (Rule 3)**:
+   - Remote `/goal do` commands and voice triggers evaluate `guardian.is_halted` before starting.
+   - If the kill switch is engaged, execution is rejected in $< 25\text{ ms}$ SLA without creating active goal instances.
+
+
+## 137. SQLCipher Encrypted Goal Memory & Atomic Step Audit (Phase 60-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Encrypted Storage Invariant (`GOAL-04.1`, Rule 11)**:
+   - All persisted goal master entries (`goals` table) and fine-grained execution steps (`goal_steps` table) are encrypted at rest using SQLCipher (`sqlcipher3` with cipher compatibility 4).
+   - Encryption keys are retrieved directly from Windows Credential Manager (`Phenom/db-key`); zero unencrypted plaintext SQLite databases are used for goal logging.
+2. **Atomic Step Persistence Invariant (Rule 2)**:
+   - Every Thought, Action, and Observation step is inserted individually via atomic SQLite transactions (`append_step`).
+   - If an unexpected system power loss or process kill occurs mid-goal, already completed steps remain completely intact and crash-consistent without corrupting database integrity.
+3. **Structured Foreign Key Referential Integrity**:
+   - Every `goal_steps` record references its parent `goals(id)` with index optimization (`idx_goal_steps_goal_id`), ensuring instant retrieval during client reconnection and telemetry queries.
+
+
+## 138. Cross-Goal Context Recall & Privacy Firewall Cloud Barrier (Phase 60-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Relevance Ranking & Keyword Extraction (`GOAL-04.2`)**:
+   - User goal text is tokenized into significant semantic terms, filtering English stopwords to prioritize high-value domain tokens.
+   - The top-5 most relevant prior goals are retrieved and formatted as structured contextual guidance (`[PRIOR RELEVANT GOAL EXECUTION CONTEXT]`).
+2. **Strict Privacy Firewall Cloud Quarantine (Rule 4, `GOAL-06.2`)**:
+   - Before recalled prior goal context is passed to any cloud model (`cloud-nemotron-70b`), the entire context block passes through `PrivacyClassifier`.
+   - If any prior goal, step, argument, or result contains PII (Aadhaar, PAN, phone, cards, UPI), secrets/credentials (API tokens, private keys), or private filesystem paths, cloud dispatch is immediately blocked (`cloud_blocked = True`).
+   - Private context injection forces execution routing locally onto `local-llama-8b`, guaranteeing zero cloud transit of recalled private memories.
+3. **Full ActionLog Auditing (Rule 2)**:
+   - Every context recall, query token set, injection decision, or cloud block is audited to `ActionLog` under tool `context_injector`.
+
+
+## 139. Workspace Context Observation & Semantic Delta Invariants (Phase 61-01)
+
+### 1. Invariants & Safety Guarantees
+1. **In-RAM Volatile Observation Invariant (`COPILOT-01.4`, Rule 4)**:
+   - Polling of active foreground window metadata, window titles, process executables, and document hints is executed strictly in volatile RAM (`WorkspaceContext`).
+   - Zero screen captures, raw window pixel arrays, or private file contents are written to disk, telemetry logs, or cloud endpoints during background observation.
+2. **5-Second Stabilization Debounce Invariant (`COPILOT-01.3`)**:
+   - Semantic delta detection enforces a strict 5.0-second stabilization window before emitting a `ContextTransitionEvent`.
+   - Rapid window switching (Alt+Tab, taskbar cycling) within the debounce window suppresses proactive suggestion synthesis, preventing suggestion fluttering and notification spam.
+3. **Sub-50ms Polling Latency SLA (`COPILOT-01.1`)**:
+   - Win32 API calls (`GetForegroundWindow`, `GetWindowText`, `GetWindowThreadProcessId`) execute with verified query latency $< 50.0\text{ ms}$ (measured $< 5.0\text{ ms}$).
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - Upon Guardian kill switch activation (`guardian.trigger()`), `WorkspaceObserver` immediately suspends active tracking and returns an idle sentinel (`Guardian Halted`).
+   - `SemanticDeltaDetector` resets all pending and stable context states immediately within $< 25\text{ ms}$ SLA.
+
+
+## 140. Proactive Goal Synthesis & Confidence Threshold Invariants (Phase 61-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Confidence Gating Invariant (`COPILOT-02.3`)**:
+   - Every proactive goal candidate is evaluated by `IntentConfidenceScorer` across category recognition, active document anchoring, and tool alignment.
+   - Proposals scoring below the strict $0.75$ threshold are discarded immediately, ensuring that speculative, vague, or irrelevant prompts never reach the user.
+2. **Privacy Firewall Pre-Evaluation (Rule 4, `COPILOT-02.4`)**:
+   - All synthesized goal titles, execution prompts, and proposed tool parameters pass through `PrivacyClassifier`.
+   - Suggestions referencing detected PII (Aadhaar, PAN, cards) or private file paths are strictly blocked from cloud routing.
+3. **Sub-250ms Synthesis Latency SLA (`COPILOT-02.4`)**:
+   - Goal candidate evaluation and confidence scoring execute locally with verified latency $< 250\text{ ms}$ (measured $< 10.0\text{ ms}$).
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - If `guardian.is_halted` is engaged, `PredictiveGoalSynthesizer` immediately halts execution and returns `None` in $< 25\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - Every proactive proposal generation, suggestion ID, confidence score, category, and privacy classification is audited to `ActionLog` under tool `goal_synthesizer`.
+
+
+## 141. Ambient Proactive Telemetry & Mute Invariants (Phase 61-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-50ms Telemetry Dispatch SLA (`COPILOT-03.1`)**:
+   - `broadcast_suggestion` emits `copilot.suggestion` WebSocket messages with verified dispatch latency $< 50.0\text{ ms}$ (measured $< 5.0\text{ ms}$).
+   - WebSocket streaming is asynchronous and non-blocking, ensuring zero interference with active tasks or user input.
+2. **Global 1-Hour Mute Guarantee (`COPILOT-03.3`)**:
+   - Selecting "Mute 1h" sets an in-RAM barrier (`_MUTED_UNTIL`) that globally suppresses all proactive broadcasts, floating banners, and acoustic TTS cues for 3600 seconds.
+3. **Explicit User Acceptance Requirement (Rule 1)**:
+   - Proactive proposals are purely suggestive and require explicit user acceptance ("Accept & Run") before executing. No tools are executed autonomously without explicit user confirmation.
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - Active suggestions and broadcasts evaluate `guardian.is_halted`. If engaged, broadcasts are suppressed and active state is cleared in $< 25\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - Proposal broadcasts, user dismissals, and mute actions are audited to `ActionLog` under tool `copilot_router`.
+
+
+## 142. Proactive Orchestrator Handoff & Voice Affirmation Invariants (Phase 61-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Explicit Acceptance Hand-off Invariant (Rule 1, `COPILOT-04.1`)**:
+   - Only upon explicit user click ("Accept & Run") or verified voice affirmation does `HandoffManager` dispatch the goal.
+   - Goals handed off from proactive suggestions are explicitly tagged with `source="proactive"` in `ReActGoalOrchestrator` and throughout all subsequent tool telemetry and logs.
+2. **Voice Affirmation Confidence Gate (`COPILOT-04.2`)**:
+   - Spoken inputs while an ambient suggestion banner is displayed are evaluated against affirmative and rejection lexicons with a strict $\ge 0.60$ confidence gate.
+   - Low-confidence transcripts ($< 0.60$) or unrelated speech are safely ignored, preventing accidental goal execution from ambient noise or room conversation.
+3. **Seamless Goal Mode Activation (`COPILOT-04.3`)**:
+   - Upon handoff acceptance, the proactive suggestion banner is dismissed and the desktop UI automatically opens and focuses the Goal Mode panel via `goal.open_panel` and `copilot.accepted` WebSocket messages.
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - Handoff dispatch and voice affirmation evaluate `guardian.is_halted` prior to initiating any orchestrator tasks. If Guardian is engaged, handoff is halted within verified $< 25\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - Every proposal acceptance, orchestrator handoff, voice affirmation, and voice rejection is recorded in `ActionLog` under tools `copilot_handoff` and `voice_affirmation`.
+
+
+## 143. Feedback Learning, Dismissal Dampening & Safety Interlocks Invariants (Phase 61-05)
+
+### 1. Invariants & Safety Guarantees
+1. **2-Strike 24-Hour Dampening Invariant (`COPILOT-05.1`)**:
+   - Suggestion dismissals are tracked per category and proposed tool/pattern (`category::pattern`).
+   - If 2 consecutive dismissals occur within a 1-hour rolling window without an intervening acceptance, the pattern is dampened and strictly suppressed for 24 hours (86,400s).
+   - Prevents suggestion fluttering, cognitive overload, and desktop annoyance.
+2. **Intervening Acceptance Strike Reset (`COPILOT-05.2`)**:
+   - An explicit acceptance of a pattern clears all accrued dismissal strikes and immediately resets dampening for that pattern to 0.
+3. **Global 1-Hour Mute Guarantee (`COPILOT-05.3`)**:
+   - Muting copilot (`mute_copilot(3600)`) guarantees complete suppression of all proactive broadcasts, floating HUD banners, and acoustic TTS cues for 3600 seconds.
+4. **Universal Guardian Kill Switch SLA (Rule 3, `COPILOT-05.4`)**:
+   - 50-cycle stress benchmark verified that Guardian emergency stop executes within verified $< 25.0\text{ ms}$ SLA across all copilot tracking, synthesis, handoff, and dampening layers (measured average $< 2.0\text{ ms}$).
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All pattern dampening triggers, strike expirations, pattern acceptances, and mute actions are audited to `ActionLog` under `copilot_dampener` and `copilot_router`.
+
+
+## 144. Windows UI Automation (UIA) Visual Element Anchor & Tree Inspector Invariants (Phase 62-01)
+
+### 1. Invariants & Safety Guarantees
+1. **In-RAM Volatile Element Inspection Invariant (Rule 4, `MACRO-01.4`)**:
+   - Windows UI Automation (UIA) element traversal, attribute extraction (`automation_id`, `name`, `control_type`, `class_name`, `bounding_box`), and DOM tree caching operate strictly in volatile RAM (`_tree_cache`).
+   - Zero private document text, passwords, or UI tree snapshots are logged to disk, persistent databases, or cloud endpoints during inspection.
+2. **Sub-50ms Query Latency SLA (`MACRO-01.1`)**:
+   - Element coordinate resolution and cached control lookups execute with verified query latency $< 50.0\text{ ms}$.
+3. **Multi-Attribute Fingerprint Resilience (`MACRO-01.2`, `MACRO-01.3`)**:
+   - Elements are anchored using a multi-attribute fingerprint selector (`ElementSelectorFingerprint`) prioritizing immutable identifiers (`automation_id` $\rightarrow$ `name` + `control_type` $\rightarrow$ `class_name`), rendering macros immune to window repositioning, monitor layout changes, and DPI scaling.
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - If `guardian.is_halted` is engaged, `UIAElementInspector` immediately halts any in-progress tree traversal, purges in-RAM caches, and returns `None` within verified $< 25.0\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All element inspections, coordinate queries, and fingerprint resolutions are recorded in `ActionLog` under tool `uia_inspector`.
+
+
+## 145. Semantic Macro Action Schemas & Recording Invariants (Phase 62-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Interactive Recording Tier 1 Invariant (Rule 1, `MACRO-02.1`)**:
+   - Initiating an interactive macro recording session requires explicit confirmation (Tier 1 tool `start_macro_recording`). Unsolicited recording is categorically prohibited.
+2. **Automatic UIA Element Fingerprint Binding (`MACRO-02.3`)**:
+   - User click actions are automatically correlated with underlying UIA control metadata in volatile RAM. Steps store semantic selectors (`automation_id`, `control_type`, `name`) alongside pixel coordinates, ensuring macros remain valid across different window layouts.
+3. **Atomic SQLite Persistence (Rule 11, `MACRO-02.4`)**:
+   - Persisted macro workflows, step sequences, and dynamic parameter definitions are stored with atomic transactions in `services/backend/data/semantic_macros.db`.
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - If `guardian.trigger()` is fired during an active recording session, `SemanticRecorder` immediately suspends capture and purges the volatile buffer within $< 25.0\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All recording session initiations, captured steps, and persistent saves are audited to `ActionLog` under `semantic_recorder`.
+
+
+## 146. Macro Playback Sentinel & Adaptive Step Execution Invariants (Phase 62-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Tier 1 Macro Replay Confirmation (Rule 1, `MACRO-03.1`)**:
+   - Replaying a desktop automation macro modifies local application state, windows, and inputs; therefore, `play_macro` operates strictly as a Tier 1 tool requiring explicit user approval prior to execution.
+2. **Continuous Cooperative Guardian SLA Gate (Rule 3)**:
+   - Prior to dispatching every individual atomic step (click, typing, hotkey, scroll, or assertion), `MacroPlaybackSentinel` synchronously evaluates `guardian.is_halted`.
+   - If Guardian is engaged, playback immediately terminates execution and disengages with verified $< 25.0\text{ ms}$ SLA.
+3. **Adaptive Element Re-Anchoring Invariant (`MACRO-03.3`)**:
+   - Target controls are located at execution time via multi-attribute UIA fingerprint scoring. If an application window was moved, resized, or displayed across different DPI monitors, clicks dynamically track the resolved element center rather than brittle static coordinates.
+4. **Deterministic Pre/Post Step Assertions (`MACRO-03.2`)**:
+   - For steps declaring `expected_value`, target element properties are evaluated before and after execution. Unmatched state assertions cleanly halt the playback pipeline without silent cascading errors.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All playback initiations, step dispatches, adaptive coordinate corrections, assertion verdicts, and emergency halts are audited to `ActionLog` under tool `macro_playback`.
+
+
+## 147. Macro Variable Parameterization & Dynamic Template Invariants (Phase 62-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Parameter Schema Validation & Injection Prevention (Rule 1, `MACRO-04.1`, `MACRO-04.2`)**:
+   - Dynamic parameters (`{{param}}`) are validated against declared `MacroParameterDefinition` specifications (type, required status, and default values).
+   - Missing required parameters immediately abort execution with `MacroParameterError` prior to modifying system state or dispatching GUI inputs.
+2. **Tier 1 Tool Classification & Preview Verification (Rule 1, `MACRO-04.3`)**:
+   - `execute_semantic_macro` is registered with the Safety Registry strictly as a Tier 1 tool, generating clear previews showing the macro name, step count, and runtime parameters before user confirmation.
+3. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - Invoking `execute_semantic_macro` checks `guardian.is_halted` before template instantiation and at every sub-step during execution, guaranteeing hard halt within $< 25.0\text{ ms}$ SLA.
+4. **Immutable ActionLog Auditing (Rule 2)**:
+   - Every macro tool invocation, parameterized payload, and result status is recorded in `ActionLog` under tool `execute_semantic_macro`.
+
+
+## 148. CyberHUD Macro Timeline & Safety Interlocks Invariants (Phase 62-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time Step Telemetry Streaming Latency (Rule 1, `MACRO-05.1`)**:
+   - Macro execution steps stream telemetry over WebSockets (`macro.playback_step`, `macro.playback_status`) with verified sub-50ms dispatch latency (measured $< 5.0\text{ ms}$).
+   - Step payloads convey atomic execution status (`pending`, `running`, `success`, `healed`, `failed`) and adaptive coordinate corrections to the frontend CyberHUD.
+2. **Visual Step-Through Timeline & Live Debugging (`MACRO-05.2`)**:
+   - The desktop CyberHUD Macro Workflow panel visualizes the real-time execution flow, highlighting active and healed steps with distinct neon telemetry accents without blocking UI responsiveness.
+3. **50-Cycle Guardian Emergency Stop Benchmark (Rule 3, `MACRO-05.3`)**:
+   - The universal Guardian kill switch guarantees immediate cessation of macro execution within $< 25.0\text{ ms}$ SLA, verified through continuous 50-cycle stress benchmarking (measured average $< 2.0\text{ ms}$).
+   - Any engaged halt status immediately purges pending steps, disengages input simulation, and broadcasts `macro.playback_status` with `HALTED` state.
+4. **Complete ActionLog Auditing Across Macro Lifecycle (Rule 2, `MACRO-05.4`)**:
+   - All macro triggers, WebSocket telemetry broadcasts, adaptive re-anchoring adjustments, step completions, and emergency halts are immutably written to `ActionLog`.
+
+
+## 149. Sovereign Clipboard Sentinel & Multi-Modal Ingestion Invariants (Phase 63-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-50ms In-RAM Ingestion SLA (`CLIP-01.1`)**:
+   - Win32 clipboard sequence tracking, raw text ingestion, and format classification execute within local RAM with sub-50ms latency (measured $< 5.0\text{ ms}$).
+2. **Automated Credential & Secret Redaction (Rule 4, Rule 11, `CLIP-01.3`)**:
+   - All high-entropy tokens (`sk-`, `ghp_`, Bearer tokens, private keys, passwords, credit card numbers) are automatically sanitized with `[PHENOM_REDACTED:<type>]` prior to persistence or RAM buffer storage.
+   - Raw secrets are strictly barred from being cached, stored, or indexed.
+3. **Encrypted SQLite Persistence & Deduplication (`CLIP-01.4`)**:
+   - Sanitized clipboard items are persisted with atomic commits in `services/backend/data/semantic_clipboard.db`. Unique SHA256 hashes deduplicate items and update recency timestamps without bloating history.
+4. **Universal Guardian Kill Switch SLA (Rule 3)**:
+   - If `guardian.is_halted`, the clipboard sentinel immediately halts processing and buffers zero new clips within $< 25.0\text{ ms}$ SLA ceiling.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All captures, redactions, and queries are audited with metadata only (`format`, `char_count`, `is_redacted`, `source_app`). Raw clipboard bodies and secrets are strictly excluded from logs.
+
+
+## 150. Neural Embedder & Semantic Vector Indexing Invariants (Phase 63-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Local In-RAM Neural Embedding Invariant (Rule 4, `CLIP-02.1`)**:
+   - Dense vector embeddings for clipboard items are generated strictly in local RAM using local offline models with zero network egress.
+2. **Sub-20ms Vector Similarity SLA (`CLIP-02.2`)**:
+   - Vector similarity matrix multiplication and top-k search over 1,000+ clips in volatile RAM executes with verified $< 20.0\text{ ms}$ SLA (measured $< 1.0\text{ ms}$).
+3. **Semantic Deduplication & Anti-Spam Gate (`CLIP-02.3`)**:
+   - Near-duplicate clips ($\ge 0.95$ cosine similarity) are detected and grouped, preventing redundant storage and clutter in the clipboard history.
+4. **Deterministic Index Pruning & RAM Bound (`CLIP-02.4`)**:
+   - In-memory vector capacity is hard-bounded by configurable limits (default 1,000 items), purging oldest records by timestamp to prevent RAM leaks.
+
+
+## 151. Smart Transformation Engine & Semantic Paste Invariants (Phase 63-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Deterministic Zero-Shot Transformation Invariant (`CLIP-03.1`, `CLIP-03.2`, `CLIP-03.3`)**:
+   - Transformations (URL tracking parameter stripping, Markdown table to JSON/CSV, and code block wrapping) operate purely offline via deterministic parsers, ensuring zero data loss and zero network calls.
+2. **Tier 1 Tool Classification & Preview Verification (Rule 1, `CLIP-03.4`)**:
+   - `synthesize_clipboard_transform` is registered as a Tier 1 tool with the Safety Registry, providing human-readable previews of the requested operation and payload length before execution.
+3. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - Invoking `synthesize_clipboard_transform` evaluates `guardian.is_halted` before executing transformations, terminating immediately within $< 25.0\text{ ms}$ SLA ceiling if halted.
+4. **Immutable ActionLog Auditing (Rule 2)**:
+   - All transformations, execution latencies, character metrics, and result statuses are audited to `ActionLog` under tool `synthesize_clipboard_transform`.
+
+
+## 152. Cross-App Context-Aware Paste Recommendation & ReAct Invariants (Phase 63-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Context-Aware Affinity Scoring Invariant (`CLIP-04.1`)**:
+   - Active foreground application names and window titles are evaluated against workflow affinity tables (`coding`, `browser`, `terminal`, `tabular`, `document`) to calculate paste recommendation confidence $[0.0, 1.0]$.
+2. **Non-Intrusive Advisory Invariant (Rule 1, `CLIP-04.2`)**:
+   - Paste recommendations are purely suggestive and advisory; clipboard content is never autonomously typed or injected into active applications without explicit user intent.
+3. **Tier 0 Informational Tool Registration (`CLIP-04.3`)**:
+   - `search_clipboard_history`, `get_recent_clips`, and `recommend_clipboard_paste` are registered as Tier 0 read-only tools with mandatory `preview_fn` generators, accessible by ReAct goal planners and voice queries.
+4. **Universal Guardian Kill Switch SLA (Rule 3)**:
+   - If `guardian.is_halted`, all clipboard tool invocations terminate execution within $< 25.0\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All search queries, match counts, recommendation requests, and tool executions are audited to `ActionLog`.
+
+
+## 153. CyberHUD Clipboard Loom & Safety Interlocks Invariants (Phase 63-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Real-Time Streaming Telemetry Latency SLA (`CLIP-05.1`)**:
+   - `clipboard.item_captured`, `clipboard.recommendation`, and query response events stream over WebSockets with verified sub-50ms dispatch latency (measured $< 5.0\text{ ms}$).
+2. **Sovereign In-RAM CyberHUD Visual Navigation (`CLIP-05.2`)**:
+   - The desktop CyberHUD Clipboard Loom visual overlay provides instantaneous category filtering, keyword/semantic search, and 1-click clipboard transfer without leaking raw secrets or unsanitized payloads.
+3. **50-Cycle Guardian Emergency Stop Benchmark (Rule 3, `CLIP-05.3`)**:
+   - The universal Guardian kill switch guarantees immediate halt of clipboard monitoring, query serving, and transformation pipelines within $< 25.0\text{ ms}$ SLA, verified through continuous 50-cycle stress benchmarking (measured average $< 2.0\text{ ms}$).
+4. **Complete ActionLog Auditing Across Clipboard Lifecycle (Rule 2, `CLIP-05.4`)**:
+   - All capture events, redaction actions, format classifications, transformation jobs, search queries, and paste recommendations are audited to `ActionLog`.
+
+
+## 154. Voiceprint Embedding Extraction & Sovereign Timbre Cloner Invariants (Phase 64-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-50ms In-RAM Feature Extraction SLA (`VOX-01.1`)**:
+   - Fundamental pitch ($F_0$), spectral centroid, spectral rolloff, and formant ratios are computed via FFT-based autocorrelation in volatile RAM within $< 50.0\text{ ms}$ (measured $< 5.0\text{ ms}$).
+2. **Minimum Sample Duration Invariant (`VOX-01.2`)**:
+   - Reference audio samples must be $\ge 3.0\text{ seconds}$ in duration to ensure acoustic fidelity. Sub-3.0s samples are strictly rejected with `ValueError`.
+3. **Rule 8 Anti-Checkout Enforcement (`VOX-01.3`)**:
+   - Profile names, metadata, and voice cloning inputs are screened against payment, checkout, credit card, and billing directives, triggering immediate `Rule8ViolationError`.
+4. **Encrypted SQLite Persistence (`VOX-01.4`)**:
+   - Voiceprint profiles and 64-dimensional timbre vectors are stored with atomic transactions in `services/backend/data/voiceprints.db` with active profile selection.
+5. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - If `guardian.is_halted`, extraction immediately terminates within $< 25.0\text{ ms}$ SLA.
+6. **Immutable ActionLog Auditing (Rule 2, Rule 11)**:
+   - Profile creation and deletion events are recorded with duration and frequency metadata; raw audio PCM bytes are strictly barred from logs.
+
+
+## 155. Conversational Urgency & Contextual Emotion Prosody Invariants (Phase 64-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Multi-Factor Urgency Estimation Invariant (`VOX-02.1`, `VOX-02.2`)**:
+   - Urgency $[0.0, 1.0]$ and emotion classification (`WITTY_JARVIS`, `URGENT_CRITICAL`, `CALM_REASSURING`, `EXCITED_TRIUMPH`, `CONCISE_FOCUSED`, `WHISPER_STEALTH`) are computed deterministically from linguistic patterns, acoustic energy, and workspace events.
+2. **Dynamic Prosody Clamping Limits (`VOX-02.3`)**:
+   - Dynamic prosody pitch shifts are hard-bounded within $[-50.0\text{ Hz}, +60.0\text{ Hz}]$, speaking rate within $[0.75\times, 1.50\times]$, and volume within $[0.2, 1.0]$ to prevent clipping or synthetic audio degradation.
+3. **Smooth Transition Invariant (`VOX-02.4`)**:
+   - Consecutive conversational turns apply exponential parameter smoothing ($\alpha \approx 0.70$), preventing abrupt acoustic discontinuities or frequency jumps.
+4. **Signature Jarvis Demeanor Guarantee (AGENTS.md Section 1)**:
+   - In the absence of critical emergencies or explicit style overrides, Phenom defaults to `WITTY_JARVIS` (confident, playful, male baritone cadence).
+
+
+## 156. Real-Time SSML & Phoneme Synthesis Invariants (Phase 64-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-20ms SSML Compilation SLA (`VOX-03.4`)**:
+   - SSML compilation, numerical token expansion, micro-pause placement, and prosody attribute formatting execute in volatile RAM with $< 20.0\text{ ms}$ SLA (measured average $< 1.0\text{ ms}$ for 100-word utterances).
+2. **Deterministic Text Normalization (`VOX-03.2`)**:
+   - Currency (`$45.20` -> `forty-five dollars and twenty cents`), percentages (`95%` -> `ninety-five percent`), versions (`v2.0` -> `version two point zero`), decimals, and ordinals expand into natural phonetic English prior to acoustic synthesis.
+3. **Syntactic Micro-Pause Injection (`VOX-03.3`)**:
+   - Natural conversational breathing pauses are automatically injected at clause boundaries: commas ($80\text{ ms}$), colons ($100\text{ ms}$), em-dashes / semicolons ($120\text{ ms}$), and sentence transitions ($180\text{ ms}$).
+4. **Rule 8 Anti-Checkout Synthesis Barrier (`VOX-03.1`, Rule 8)**:
+   - Speech synthesis directives attempting to recite or instruct checkouts, credit cards, CVVs, or payment transactions are strictly blocked with `Rule8ViolationError`.
+5. **Universal Guardian Kill Switch & ActionLog Auditing (Rules 2, 3)**:
+   - When Guardian emergency halt is active, SSML compilation immediately halts within $< 25.0\text{ ms}$ SLA, logging denial to `ActionLog`.
+
+
+## 157. Audio Stream Weaver & Real-Time Pitch/Rate DSP Invariants (Phase 64-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile RAM DSP Execution & Zero Disk Leakage (`VOX-04.1`, Rule 4)**:
+   - All pitch shifting ($\pm 12$ semitones) and tempo stretching ($0.5\times - 2.0\times$) execute purely in volatile RAM via NumPy phase vocoder / WSOLA resampler with zero temporary audio files created on disk.
+2. **Boundary Hann Smoothing & Click Prevention (`VOX-04.2`)**:
+   - Every synthesized audio chunk applies Hann window fade-in and fade-out ($8.0\text{ ms}$) at onset and offset to eliminate DC boundary clicks and pops.
+3. **Safety Tier 1 Audio Tool Classification (Rule 1, `VOX-04.3`)**:
+   - `synthesize_prosody_speech` is registered as a Safety Tier 1 tool in the Safety Registry, requiring human preview prior to audio output synthesis.
+4. **Sub-150ms DSP Synthesis SLA (`VOX-04.4`)**:
+   - Real-time DSP synthesis latency is strictly bounded $< 150.0\text{ ms}$ for conversational utterances (measured $< 20.0\text{ ms}$).
+5. **Universal Guardian Audio Kill Switch & ActionLog Auditing (Rules 2, 3, 11)**:
+   - Under Guardian emergency halt, DSP synthesis aborts immediately within $< 25.0\text{ ms}$ SLA. All tool executions and parameters are recorded in `ActionLog` with duration and latency metadata, while raw audio PCM samples are strictly omitted (Rule 11).
+
+
+## 158. CyberHUD Dynamic Voice Studio & Safety Interlocks Invariants (Phase 64-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-50ms WebSocket Event Dispatch SLA (`VOX-05.1`)**:
+   - `voice.prosody_state` and `voice.playback_status` broadcast real-time acoustic parameters to the CyberHUD overlay within $< 50.0\text{ ms}$ SLA (measured $< 5.0\text{ ms}$).
+2. **Interactive Sovereign CyberHUD Overlay (`VOX-05.2`)**:
+   - The desktop CyberHUD Voice Studio visualizes active emotion radar metrics, real-time waveform spectra, and prosody tuning sliders (pitch shift, rate, volume) with instant feedback and zero cloud dependency.
+3. **50-Cycle Guardian Emergency Audio Kill Switch Benchmark (`VOX-05.3`, Rule 3)**:
+   - Continuous 50-cycle stress benchmarking verifies the Guardian emergency stop halts voice synthesis and router execution within $< 25.0\text{ ms}$ SLA (measured average $< 2.0\text{ ms}$).
+4. **Comprehensive ActionLog Auditing Across Audio Lifecycle (`VOX-05.4`, Rules 2, 11)**:
+   - All voice synthesis preview requests, prosody adjustments, and emergency stops are audited to `ActionLog`. In strict compliance with Rule 11, raw audio PCM samples and audio bytes are never logged or persisted.
+
+
+## 159. Document Spatial Layout & Bounding Box Extraction Invariants (Phase 65-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile RAM Spatial Extraction & Zero Disk Leakage (`SPATIAL-01.1`, Rule 4)**:
+   - All geometric document bounding boxes `(x, y, w, h)` for paragraphs, headings, tables, figures, and signature blocks are calculated and stored in volatile memory buffers (`DocumentSpatialMap`).
+   - Zero temporary raster or screenshot files are written to disk.
+2. **Rule 8 Anti-Checkout Enforcement (`SPATIAL-01.4`, Rule 8)**:
+   - Document titles, section texts, and spatial search queries are scanned against checkout, credit card, and billing patterns, triggering immediate `Rule8ViolationError`.
+3. **Universal Guardian Emergency Halt SLA (Rule 3)**:
+   - When Guardian kill switch is triggered, layout extraction terminates immediately within $< 25.0\text{ ms}$ SLA (measured $< 2.0\text{ ms}$), logging the rejection to `ActionLog`.
+4. **ActionLog Auditing Omits Raw Document Bodies (Rule 2, Rule 11)**:
+   - Layout extraction operations are logged with document format, page count, and element count metadata; raw document body text and full paragraphs are strictly omitted from `ActionLog` records.
+
+
+## 160. Visual Document Annotation, Stamp & Redaction Invariants (Phase 65-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Non-Destructive Atomic File Backup Invariant (`SPATIAL-02.2`, Rule 7)**:
+   - Any document file modification on disk is preceded by an atomic `.bak` copy creation via `create_atomic_backup`. Permanent file deletion is strictly forbidden (Rule 7).
+2. **Permanent Redaction & Metadata Wipe Guarantee (`SPATIAL-02.3`, Rule 11)**:
+   - Applying a blackout redaction (`#000000`) mask over document bounding boxes permanently overwrites underlying element text to `[REDACTED]` in volatile memory, guaranteeing sensitive tokens are unrecoverable from exported spatial structures.
+3. **Universal Guardian Emergency Annotation Cutoff (Rule 3)**:
+   - Under Guardian emergency halt, all annotation and markup routines abort immediately within $< 25.0\text{ ms}$ SLA.
+4. **Rule 8 Anti-Checkout Enforcement on Annotations (`SPATIAL-02.1`, Rule 8)**:
+   - Sticky note contents, stamp texts, and callout labels are strictly scanned for payment, checkout, or billing instructions, triggering `Rule8ViolationError`.
+
+
+## 161. Spatial Pointer & Dwell Gaze Context Invariants (Phase 65-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-20ms Coordinate Grounding SLA (`SPATIAL-03.1`)**:
+   - Cursor pointer coordinates `(cursor_x, cursor_y)` are resolved to underlying document element boxes in volatile memory within $< 20.0\text{ ms}$ SLA (measured $< 1.0\text{ ms}$).
+2. **Reading Dwell Dwell Time Invariant (`SPATIAL-03.2`)**:
+   - Focus reading state is activated only when cursor dwell duration over a single element reaches or exceeds $1.0\text{ second}$. Navigating across elements resets dwell accumulation to $0.0\text{s}$.
+3. **Ephemeral Volatile RAM Hygiene (`SPATIAL-03.4`, Rule 4)**:
+   - Pointer positions and reading dwell logs are maintained exclusively in volatile RAM (`PointerDwellTracker._dwell_states`) and are purged immediately on window focus changes. Zero gaze or pointer traces are written to disk.
+4. **Universal Guardian Stop Interlock (Rule 3)**:
+   - If `guardian.is_halted`, pointer resolution terminates immediately within $< 25.0\text{ ms}$ SLA.
+
+
+## 162. Tier 0/1 Visual Document Tools & Safety Registry Invariants (Phase 65-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Tier 0 Read-Only Spatial Query Tools (`SPATIAL-04.1`, `SPATIAL-04.2`, Rule 1)**:
+   - `get_document_spatial_layout` and `ground_document_element` are registered as Tier 0 informational tools with bounded read-only inspection of volatile document layout maps.
+2. **Tier 1 Visual Markup & Redaction Tools (`SPATIAL-04.3`, `SPATIAL-04.4`, Rule 1)**:
+   - `annotate_visual_document` and `redact_document_region` are registered as Tier 1 state-modifying tools requiring human preview prior to execution.
+3. **Universal Guardian Kill Switch SLA (Rule 3)**:
+   - Under Guardian emergency halt, all spatial document tools raise `RuntimeError` or return halted indicators within $< 25.0\text{ ms}$ SLA, recording rejections in `ActionLog`.
+4. **ActionLog Auditing Omits Raw Document Payloads (Rule 2, Rule 11)**:
+   - Document ID, page indices, annotation types, and redaction counts are audited in `ActionLog`. Full document body texts and binary streams are strictly barred.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+## 163. CyberHUD Spatial Workspace Studio & Guardian Safety Interlocks (Phase 65-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-50ms Telemetry Broadcast SLA (`SPATIAL-05.1`)**:
+   - Layout deltas (`spatial_workspace.delta`), visual markup events (`spatial_workspace.annotation`), and pointer dwell state frames (`spatial_workspace.dwell`) are serialized and broadcast to the connected Electron CyberHUD overlay in strictly $< 50.0\text{ ms}$ SLA (measured $< 2.0\text{ ms}$).
+2. **Real-Time Visual Grounding & Focus Overlay (`SPATIAL-05.2`)**:
+   - CyberHUD renders normalized bounding boxes with semantic element categories (heading, paragraph, table, figure, signature block) and displays active reading focus indicators when cursor dwell exceeds $1.0\text{ second}$.
+3. **50-Cycle Guardian Emergency Kill Switch SLA (`SPATIAL-05.3`, Rule 3)**:
+   - Evaluated across 50 continuous stress cycles, Guardian emergency stop halts spatial workspace routing and rejects inbound WebSocket requests in strictly $< 25.0\text{ ms}$ SLA (measured average $< 2.0\text{ ms}$).
+4. **ActionLog Auditing & Rule 11 Privacy Invariant (Rule 2, Rule 11)**:
+   - All spatial document mutations (annotations, redactions, layout parsing) are audited to `ActionLogManager`.
+   - Raw binary document streams, unencrypted images, and sensitive unredacted text bodies are strictly excluded from audit entries.
+5. **Rule 8 Anti-Checkout Barrier across Workspace Entry Points (Rule 8)**:
+   - All workspace queries, document headings, annotation contents, and redaction reasons are filtered for payment, checkout, and credit card keywords, raising `Rule8ViolationError`.
+
+
+## 164. Sovereign 3D Holo-Workspace & Multi-Modal Camera Rig Invariants (Phase 66-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Multi-Modal Camera Rig & Spatial Waypoint Safety (`HOLO-01.1`, `HOLO-01.2`)**:
+   - Camera waypoint shifts and spherical orbit angles are bounded and clamped to physical camera bounds (minimum radius $4.0$, maximum radius $25.0$, polar angle $\phi \in [0.1, \pi - 0.1]$), preventing camera clipping or scene disorientation.
+2. **Smart 3D Billboarding & Depth Hover Readability (`HOLO-01.3`)**:
+   - Cards in the 3D WebGL scene orient toward the perspective camera on hover/focus, ensuring text labels and telemetry are rendered without severe perspective distortion.
+3. **Adaptive GPU/VRAM Dynamic Throttle (`HOLO-01.4`)**:
+   - WebGL render loop dynamically throttles to 15fps or suspends `requestAnimationFrame` when the window is idle ($> 8\text{ seconds}$) or when gaming mode is detected, guaranteeing minimal GPU overhead ($< 50\text{MB}$ VRAM footprint).
+4. **Universal Guardian Stop Interlock (Rule 3)**:
+   - When `guardian.is_halted` is asserted, all 3D canvas transitions, animations, and camera lerps halt immediately in strictly $< 25.0\text{ ms}$ SLA.
+5. **Rule 8 Anti-Checkout Barrier (`HOLO-01.4`, Rule 8)**:
+   - Spatial card titles, metadata, and search queries are filtered through `enforce_anti_checkout`, triggering `Rule8ViolationError` upon encountering payment or checkout directives.
+
+
+## 165. OCRia-nano-1 Optical Layout Analysis & VoiceStudio Voice Runtime (Phase 66-01 Extension)
+
+### 1. OCRia-nano-1 In-RAM Layout Parser Invariants
+1. **Zero-Persistence In-RAM Parsing (Rule 4)**:
+   - LiteParse with `ocria-nano-1` operates strictly in volatile CPU RAM without writing intermediate raster images or OCR coordinate dumps to disk.
+2. **Rule 8 Anti-Checkout Barrier (Rule 8)**:
+   - Scanned text, document titles, and OCR extraction streams are filtered for checkout, billing, credit card, and payment directives via `enforce_anti_checkout`, raising `Rule8ViolationError`.
+3. **Guardian Emergency Kill Switch SLA (Rule 3)**:
+   - Parsing and layout operations immediately abort when `guardian.is_halted` is set, satisfying the $< 25.0\text{ ms}$ SLA (measured $< 5.0\text{ ms}$).
+4. **ActionLog Redaction & Privacy (Rule 2, Rule 11)**:
+   - Only document IDs, page counts, element counts, and execution metrics are logged in `ActionLog`. Full document texts and raw byte streams are never audited.
+
+### 2. VoiceStudio Engine & Voice Cloning Invariants
+1. **Loopback-Only Local Communication (`VOX-66.1`, Rule 4)**:
+   - VoiceStudio adapter communicates exclusively over `127.0.0.1:3900` without cloud authentication tokens, external gateways, or internet telemetry.
+2. **Tier Classification & Biometric Consent (Rule 1)**:
+   - `voicestudio_synthesize` and `voicestudio_status` are Tier 0 (read-only audio generation and diagnostics).
+   - `voicestudio_clone_voice` is Tier 1 (requires user confirmation and biometric consent token before creating any new cloned voice profile).
+3. **Graceful Offline Fallback (`VOX-66.2`)**:
+   - If the local VoiceStudio daemon is unreachable, speech generation seamlessly routes to Phenom's internal `AdaptiveTTSEngine` and `neural_voice_cloner`.
+4. **Universal Acoustic Guardian Kill Switch (Rule 3)**:
+   - Any active speech synthesis or voice cloning operation terminates immediately upon Guardian halt in strictly $< 25.0\text{ ms}$ SLA.
+5. **Rule 8 Anti-Checkout Protection (Rule 8)**:
+   - Voice prompts and clone profile descriptions containing checkout or payment directives are intercepted and rejected with `Rule8ViolationError`.
+
+---
+
+## 166. Phase 7 Packaging, Credential Store, Crash Redaction & Full Tool Audit
+1. **Encrypted Credential Storage (Rule 11, Phase 7-02)**:
+   - `services/backend/security/credential_store.py` stores API keys in Windows Credential Manager (primary) and an AES-256-GCM `.env.enc` file (fallback) keyed by a 256-bit master key in Credential Manager. Plaintext `.env` files are never written to disk, and `/api/system/credentials/status` exposes boolean presence flags only.
+2. **Confirmation-Gated Auto-Updater (Phase 7-04)**:
+   - `apps/desktop/electron/autoUpdater.cjs` sets `autoDownload = false` and `autoInstallOnAppQuit = false`. Updates never download or restart without explicit user confirmation, and failed updates leave the prior installation intact.
+3. **Crash Log Redaction Policy (Phase 7-05)**:
+   - `CrashReporter._sanitize_crash_data()` strips NVIDIA keys, `sk-` keys, GitHub `gh*` tokens, Google OAuth `ya29.` tokens, Telegram bot tokens, Bearer tokens, and password fields before export.
+4. **Full 710-Tool Safety Audit (`scripts/safety_audit_phase7.py`, Phase 7-07)**:
+   - Static scan across 200 files in `services/backend/tools/`: 0 raw `os.remove`, `os.unlink`, or `shutil.rmtree` calls.
+   - Live `ToolRegistry` audit: 710 registered tools (`406` Tier 0, `281` Tier 1, `14` Tier 2, `9` Tier 3, `0` OTHER), `0` missing Pydantic `args_schema`, and Guardian `trigger()` verified at `2.058 ms` (`< 25 ms` SLA).

@@ -13,28 +13,16 @@ import time
 from typing import Optional, Tuple, Dict, Any
 import numpy as np
 
-# Ensure Windows discovers CUDA cublas libraries
-try:
-    import torch
-    torch_lib = os.path.join(os.path.dirname(torch.__file__), "lib")
-    if os.path.exists(torch_lib):
-        os.add_dll_directory(torch_lib)
-        os.environ["PATH"] = torch_lib + os.pathsep + os.environ.get("PATH", "")
-except Exception:
-    pass
-
-import faster_whisper
-
 # Default code-switching prompt for Hinglish context
 DEFAULT_HINGLISH_PROMPT = "Phenom, please file open karo aur analyze karo. Let's start the task."
 
 class STTEngine:
-    def __init__(self, model_size: str = "small", device: str = "cpu", compute_type: str = "int8"):
+    def __init__(self, model_size: str = "base", device: str = "cuda", compute_type: str = "float16"):
         self.model_size = model_size
         self.device = device
         self.compute_type = compute_type
         self.language: Optional[str] = None # None = auto-detect; "en" = English; "hi" = Hindi
-        self._model: Optional[faster_whisper.WhisperModel] = None
+        self._model: Optional[Any] = None
 
     def set_model(self, model_size: str, device: Optional[str] = None, compute_type: Optional[str] = None):
         """Allows switching STT model size (e.g. tiny, base, small, medium)."""
@@ -48,6 +36,16 @@ class STTEngine:
 
     def _ensure_model_loaded(self):
         if self._model is None:
+            # Ensure Windows discovers CUDA cublas libraries lazily on first STT load
+            try:
+                import torch
+                torch_lib = os.path.join(os.path.dirname(torch.__file__), "lib")
+                if os.path.exists(torch_lib):
+                    os.add_dll_directory(torch_lib)
+                    os.environ["PATH"] = torch_lib + os.pathsep + os.environ.get("PATH", "")
+            except Exception:
+                pass
+            import faster_whisper
             try:
                 self._model = faster_whisper.WhisperModel(
                     self.model_size,

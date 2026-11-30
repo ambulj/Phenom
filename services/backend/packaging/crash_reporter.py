@@ -80,18 +80,30 @@ class CrashReporter:
         }
 
     def _sanitize_crash_data(self, data: Dict[str, Any]) -> Dict[str, Any]:
-        """Deep redaction of paths, usernames, and potential secrets."""
+        """Strip API keys, OAuth/Bearer tokens, session tokens, and passwords (file paths & chat excerpts preserved)."""
         data_str = json.dumps(data)
 
-        # 1. Redact Windows user paths: C:\Users\<username>\... -> C:\Users\[USER]\...
-        data_str = re.sub(r"[A-Za-z]:(?:\\\\+|/+)Users(?:\\\\+|/+)[^\\\\/\"'\s]+", r"C:\\\\Users\\\\[USER]", data_str)
-
-        # 2. Redact IP addresses
-        data_str = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", "[REDACTED_IP]", data_str)
-
-        # 3. Redact potential API keys or tokens (e.g. nvapi-..., telegram tokens)
-        data_str = re.sub(r"nvapi-[A-Za-z0-9_-]{20,}", "[REDACTED_NVIDIA_KEY]", data_str)
+        # 1. Redact API keys and tokens (NVIDIA, OpenAI/sk-, GitHub ghp_, Google OAuth ya29., Telegram bot tokens)
+        data_str = re.sub(r"nvapi-[A-Za-z0-9_-]{12,}", "[REDACTED_NVIDIA_KEY]", data_str)
+        data_str = re.sub(r"\bsk-[A-Za-z0-9_-]{16,}", "[REDACTED_API_KEY]", data_str)
+        data_str = re.sub(r"\bgh[pousr]_[A-Za-z0-9]{16,}", "[REDACTED_GITHUB_TOKEN]", data_str)
+        data_str = re.sub(r"\bya29\.[A-Za-z0-9._-]{16,}", "[REDACTED_OAUTH_TOKEN]", data_str)
         data_str = re.sub(r"\d{8,12}:[A-Za-z0-9_-]{30,}", "[REDACTED_TELEGRAM_TOKEN]", data_str)
+        data_str = re.sub(r"Bearer\s+[A-Za-z0-9._-]{12,}", "Bearer [REDACTED_TOKEN]", data_str, flags=re.IGNORECASE)
+
+        # 2. Redact password fields and key=value pairs (both JSON-escaped and plain)
+        data_str = re.sub(
+            r'("(?:password|app_password|passwd|secret|api_key|token)"\s*:\s*")([^"]+)(")',
+            r'\1[REDACTED]\3',
+            data_str,
+            flags=re.IGNORECASE,
+        )
+        data_str = re.sub(
+            r'\b(password|passwd|api_key|secret|x-phenom-session-token)\s*[:=]\s*[^\s,"\'\}]+',
+            r'\1=[REDACTED]',
+            data_str,
+            flags=re.IGNORECASE,
+        )
 
         return json.loads(data_str)
 

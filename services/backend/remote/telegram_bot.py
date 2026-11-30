@@ -20,10 +20,6 @@ import io
 import re
 import time
 import psutil
-try:
-    import torch
-except ImportError:
-    torch = None
 
 from typing import Dict, Any, List, Optional
 from services.backend.remote.credentials import (
@@ -148,8 +144,12 @@ class TelegramBotController:
         cpu_usage = f"{psutil.cpu_percent()}%"
         ram_usage = f"{psutil.virtual_memory().percent}%"
         gpu_info = "Integrated / CPU"
-        if torch and torch.cuda.is_available():
-            gpu_info = f"{torch.cuda.get_device_name(0)}"
+        try:
+            import torch
+            if torch.cuda.is_available():
+                gpu_info = f"{torch.cuda.get_device_name(0)}"
+        except Exception:
+            pass
 
         # Query developer workspace state
         ws_state = workspace_sentinel.get_current_state()

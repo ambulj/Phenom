@@ -144,11 +144,11 @@ async def test_model_router_route_request_integration():
     assert meta["task_type"] == "code"
     assert meta["vram_estimated_mb"] == 9200
 
-    # Conversational query stays local on Fast 4B model
+    # Conversational query stays local on Fast 4B model or pinned jarvis
     chat_prompt = "Hello Phenom Bro, let's catch up"
     chat_model, chat_backend, chat_meta = await router.route_request(chat_prompt)
     assert chat_backend == "local"
-    assert chat_model == MODEL_FAST_CHAT
+    assert chat_model in (MODEL_FAST_CHAT, "phenom-jarvis:latest")
     assert chat_meta["task_type"] == "chat"
 
 

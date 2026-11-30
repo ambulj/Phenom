@@ -76,7 +76,12 @@
   color: #ffffff;
 }
 
-/* Cyber Scrollbar */
+/* Cyber Scrollbar (Standard + WebKit fallback) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 82, 255, 0.4) rgba(8, 11, 16, 0.6);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -94,3 +99,28 @@
 ::-webkit-scrollbar-thumb:hover {
   background: var(--color-lime-accent);
 }
+
+/* Mobile & Overflow Prevention Guards */
+html, body, #root {
+  max-width: 100vw;
+  overflow-x: hidden;
+}
+
+img, video, canvas, svg {
+  max-width: 100%;
+  height: auto;
+}
+
+/* Mobile Responsive Utility Rules */
+@media (max-width: 768px) {
+  body {
+    font-size: 13px;
+  }
+
+  /* Touch-friendly interactive targets (min 44px) */
+  button, [role="button"], a {
+    min-height: 36px;
+    touch-action: manipulation;
+  }
+}
+

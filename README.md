@@ -152,7 +152,19 @@ GitHub Actions runs continuous integration workflows across two matrices on ever
 
 ---
 
-## 9. License
+## 9. Windows Installer & SmartScreen
+
+The Windows installer (`Phenom-Setup-<version>.exe`) is built with `electron-builder` (NSIS, unsigned).
+
+Because the installer does not use a commercial code-signing certificate yet, Windows Defender SmartScreen may display **"Windows protected your PC"** on first launch:
+1. Click **More info**.
+2. Click **Run anyway** to launch the installer.
+
+Auto-updates are delivered via `electron-updater` from GitHub Releases and always prompt before downloading or restarting.
+
+---
+
+## 10. License
 
 This project is licensed under the Apache License, Version 2.0. See [LICENSE](LICENSE) for full details.
 

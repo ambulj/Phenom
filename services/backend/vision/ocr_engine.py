@@ -13,19 +13,14 @@ try:
 except ImportError:
     auto = None
 
-try:
-    import easyocr
-except ImportError:
-    easyocr = None
-
-
 class ScreenOCREngine:
     def __init__(self):
         self._reader = None
 
     def _get_reader(self):
-        if self._reader is None and easyocr:
+        if self._reader is None:
             try:
+                import easyocr
                 self._reader = easyocr.Reader(["en"], gpu=False)
             except Exception:
                 self._reader = None
@@ -91,8 +86,20 @@ class ScreenOCREngine:
 
     def extract_text_via_ocr(self, img: Image.Image) -> List[Dict[str, Any]]:
         """
-        Extracts words and bounding boxes from an in-memory PIL image using easyocr.
+        Extracts words and bounding boxes from an in-memory PIL image using OCRia-nano-1,
+        falling back to easyocr if unavailable.
         """
+        # 1. Prioritize OCRia-nano-1 CPU model
+        try:
+            from services.backend.vision.ocria_parser import ocria_parser
+            if ocria_parser.is_available:
+                elements = ocria_parser.extract_image_elements(img)
+                if elements:
+                    return elements
+        except Exception:
+            pass
+
+        # 2. Fallback to easyocr
         results: List[Dict[str, Any]] = []
         reader = self._get_reader()
         if not reader:

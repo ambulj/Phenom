@@ -110,6 +110,25 @@ export const MacroWorkflowHUD: React.FC<MacroWorkflowHUDProps> = ({
       setExecutionSteps((prev) =>
         prev.map((s) => (s.id === step_id ? { ...s, status, healMsg: heal_event?.message } : s))
       );
+    } else if (externalEvent?.type === 'macro.playback_step' && externalEvent.payload) {
+      const { step_index, status, step } = externalEvent.payload;
+      setActiveStepIndex(step_index);
+      setIsExecuting(status === 'running' || status === 'success');
+      setExecutionSteps((prev) => {
+        const id = step_index + 1;
+        const existing = prev.find((s) => s.id === id);
+        const action = step?.action_type || 'uia_step';
+        const target = step?.step_label || step?.input_text || 'target';
+        const mappedStatus: 'pending' | 'running' | 'success' | 'healed' = status === 'success' ? 'success' : (status === 'healed' ? 'healed' : 'running');
+        if (existing) {
+          return prev.map((s) => (s.id === id ? { ...s, status: mappedStatus } : s));
+        }
+        return [...prev, { id, action, target, status: mappedStatus }];
+      });
+    } else if (externalEvent?.type === 'macro.playback_status' && externalEvent.payload) {
+      if (['completed', 'halted', 'failed'].includes(externalEvent.payload.status)) {
+        setIsExecuting(false);
+      }
     }
   }, [externalEvent]);
 

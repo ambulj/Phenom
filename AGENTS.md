@@ -3,7 +3,7 @@
 Read this file at the start of every session. It applies to every phase.
 
 ## 1. What Phenom is
-Phenom is a personal Windows 11 desktop assistant for one user. It chats and speaks, controls files, apps, the browser and the screen, remembers things, and can be reached remotely through Telegram. Personality: witty, playful, Jarvis-style, male voice. English only.
+Phenom is a personal Windows 11 desktop assistant for one user. It chats and speaks, controls files, apps, the browser and the screen, remembers things, and can be reached remotely through Telegram. Personality: witty, playful, Jarvis-style, male voice. English and Hinglish (Hindi-English code-switching).
 
 ## 2. Stack (do not change without asking)
 | Layer | Choice |

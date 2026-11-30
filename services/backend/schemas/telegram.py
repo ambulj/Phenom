@@ -59,6 +59,7 @@ class BotCommandType(str, Enum):
     FREEZE = "/freeze"
     RESUME = "/resume"
     TASK = "/task"
+    GOAL = "/goal"
     SCREEN = "/screen"
     VOICE = "/voice"
     UNKNOWN = "UNKNOWN"

@@ -5,6 +5,8 @@ const http = require('http');
 const crypto = require('crypto');
 const { spawn } = require('child_process');
 const { detectPythonCommand } = require('./pythonVersion.cjs');
+const { runPrerequisiteChecks, showPrerequisiteDialogs } = require('./prereqChecker.cjs');
+const { initAutoUpdater, checkForUpdatesManual } = require('./autoUpdater.cjs');
 
 // Disable GPU hardware acceleration to avoid driver crashes (exit_code=-1073741819)
 app.disableHardwareAcceleration();
@@ -616,11 +618,12 @@ function createOrbWindow() {
   orbWindow.webContents.on('will-navigate', (e) => e.preventDefault());
 }
 
-app.whenReady().then(() => {
-  // Configure Windows Auto-Start
+app.whenReady().then(async () => {
+  // Configure Windows Auto-Start (quiet background launch with --hidden)
   app.setLoginItemSettings({
     openAtLogin: true,
     openAsHidden: true,
+    args: ['--hidden'],
     name: 'Phenom Assistant'
   });
 
@@ -629,6 +632,35 @@ app.whenReady().then(() => {
   createWindow();
   createOrbWindow();
   checkPrerequisites();
+
+  // Phase 7-01: Run host prerequisite checks (Python 3.11+, 2GB disk, RAM, NVIDIA GPU)
+  try {
+    const prereqResult = runPrerequisiteChecks(process.resourcesPath || '');
+    if (!prereqResult.passed || (!isFirstRunDone() && prereqResult.warnings.length > 0)) {
+      const shouldContinue = await showPrerequisiteDialogs(mainWindow, prereqResult);
+      if (!shouldContinue) return;
+    }
+  } catch (err) {
+    console.warn('[Prereq] Check error:', err?.message || err);
+  }
+
+  // Phase 7-04: Initialize auto-updater in packaged builds
+  if (app.isPackaged) {
+    initAutoUpdater(mainWindow);
+  }
+
+  ipcMain.handle('phenom:run-prereq-check', () => {
+    return runPrerequisiteChecks(process.resourcesPath || '');
+  });
+
+  ipcMain.handle('phenom:check-for-updates', async () => {
+    try {
+      const result = await checkForUpdatesManual();
+      return { ok: true, version: result?.updateInfo?.version || null };
+    } catch (err) {
+      return { ok: false, error: String(err?.message || err).substring(0, 200) };
+    }
+  });
 
   // Register IPC handler for webview media muting
   ipcMain.handle('media:mute-all', (event, muted) => {

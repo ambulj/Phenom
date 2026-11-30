@@ -13,7 +13,6 @@ import os
 import uuid
 from typing import List, Dict, Any, Optional
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 from services.backend.memory.db import encrypted_db
 from services.backend.memory.doc_reader import doc_reader
@@ -22,10 +21,11 @@ SUPPORTED_EXTENSIONS = {".txt", ".md", ".pdf", ".docx", ".pptx", ".xlsx"}
 
 class VectorStore:
     def __init__(self):
-        self._model: Optional[SentenceTransformer] = None
+        self._model: Optional[Any] = None
 
-    def _get_model(self) -> SentenceTransformer:
+    def _get_model(self) -> Any:
         if self._model is None:
+            from sentence_transformers import SentenceTransformer
             self._model = SentenceTransformer("all-MiniLM-L6-v2")
         return self._model
 

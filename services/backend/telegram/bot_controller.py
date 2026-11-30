@@ -189,6 +189,12 @@ class TelegramBotController:
                 latency_ms=(time.perf_counter() - start_time) * 1000.0,
             )
 
+        # 5b. GOAL COMMAND (/goal do | cancel | status)
+        if cmd_type == BotCommandType.GOAL:
+            from services.backend.telegram.goal_handler import TelegramGoalHandler
+            handler = TelegramGoalHandler(bot_controller=self)
+            return handler.handle_telegram_update(update, args)
+
         # 6. DEFAULT / UNKNOWN TEXT QUERY (Conversational Jarvis Response)
         prompt = msg_text or ""
         resp_text = f"💬 *Jarvis:* Right away, sir. Processing: _{prompt}_"

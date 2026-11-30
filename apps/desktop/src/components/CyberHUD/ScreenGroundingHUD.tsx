@@ -293,7 +293,7 @@ export const ScreenGroundingHUD: React.FC<ScreenGroundingHUDProps> = ({
               value={queryInput}
               onChange={(e) => setQueryInput(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === 'Enter') handleResolveQuery(queryInput);
+                if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleResolveQuery(queryInput);
               }}
               placeholder="Query UI element (e.g. 'search bar', 'save changes')..."
               style={{

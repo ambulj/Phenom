@@ -51,6 +51,7 @@ import { WorkspaceCodeHUD } from './components/CyberHUD/WorkspaceCodeHUD';
 import { KnowledgeCanvasHUD } from './components/CyberHUD/KnowledgeCanvasHUD';
 import { MultimodalFusionHUD } from './components/CyberHUD/MultimodalFusionHUD';
 import { MacroWorkflowHUD } from './components/CyberHUD/MacroWorkflowHUD';
+import { ClipboardLoomHUD } from './components/CyberHUD/ClipboardLoomHUD';
 import { TelegramMeshHUD } from './components/CyberHUD/TelegramMeshHUD';
 import { AdaptiveVoicePersonaHUD } from './components/CyberHUD/AdaptiveVoicePersonaHUD';
 import { SwarmOrchestratorHUD } from './components/CyberHUD/SwarmOrchestratorHUD';
@@ -96,11 +97,24 @@ import { WorkflowOrchestratorHUD } from './components/CyberHUD/WorkflowOrchestra
 import { ToolFoundryHUD } from './components/CyberHUD/ToolFoundryHUD';
 import { SensoryPresenceHUD } from './components/CyberHUD/SensoryPresenceHUD';
 import { VoiceStudioHUD } from './components/CyberHUD/VoiceStudioHUD';
+import { SpatialWorkspaceHUD } from './components/CyberHUD/SpatialWorkspaceHUD';
+import { ToastNotificationHUD, ToastMessage, ToastType } from './components/CyberHUD/ToastNotificationHUD';
+import { NotFoundFallback } from './components/CyberHUD/NotFoundFallback';
 import { CyberCommandCenterHUD } from './components/CyberHUD/CyberCommandCenterHUD';
 import { WorkflowBatchApprovalCard } from './components/CyberHUD/WorkflowBatchApprovalCard';
 import { DataPipeDiffPreviewCard } from './components/CyberHUD/DataPipeDiffPreviewCard';
 import { WorkflowHandoffCard } from './components/CyberHUD/WorkflowHandoffCard';
 import { ReflexRadarOverlay } from './components/CyberHUD/ReflexRadarOverlay';
+import { SpatialAudioHUD } from './components/CyberHUD/SpatialAudioHUD';
+import { SwarmRefactorHUD } from './components/CyberHUD/SwarmRefactorHUD';
+import { SpotlightSearchModal } from './components/CyberHUD/SpotlightSearchModal';
+import { BrowserRadarHUD } from './components/CyberHUD/BrowserRadarHUD';
+import { DesktopVisionHUD } from './components/CyberHUD/DesktopVisionHUD';
+import { ContextFusionHUD } from './components/CyberHUD/ContextFusionHUD';
+import { AudioEnvironmentHUD } from './components/CyberHUD/AudioEnvironmentHUD';
+import { SystemSentinelHUD } from './components/CyberHUD/SystemSentinelHUD';
+import { GoalModePanel } from './components/GoalMode/GoalModePanel';
+import { ProactiveBanner, ProactiveSuggestionItem } from './components/Copilot/ProactiveBanner';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
 
@@ -134,6 +148,16 @@ export const App: React.FC = () => {
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
 
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequestPayload | null>(null);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const addToast = (type: ToastType, title: string, message?: string, durationMs?: number) => {
+    const id = `toast_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
+    setToasts((prev) => [...prev, { id, type, title, message, durationMs }]);
+  };
+
+  const dismissToast = (id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
 
   const [learnedRules, setLearnedRules] = useState<LearnedRuleItem[]>([]);
 
@@ -221,6 +245,7 @@ export const App: React.FC = () => {
   const [showMultimodalFusion, setShowMultimodalFusion] = useState<boolean>(false);
   const [multimodalFusionExternalEvent, setMultimodalFusionExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showMacroWorkflow, setShowMacroWorkflow] = useState<boolean>(false);
+  const [showClipboardLoom, setShowClipboardLoom] = useState<boolean>(false);
   const [macroWorkflowExternalEvent, setMacroWorkflowExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTelegramMesh, setShowTelegramMesh] = useState<boolean>(false);
   const [telegramMeshExternalEvent, setTelegramMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
@@ -274,6 +299,25 @@ export const App: React.FC = () => {
   const [workflowHandoffExternalEvent, setWorkflowHandoffExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showReflexRadar, setShowReflexRadar] = useState<boolean>(true);
   const [reflexRadarExternalEvent, setReflexRadarExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showSpatialAudioHUD, setShowSpatialAudioHUD] = useState<boolean>(true);
+  const [spatialAudioExternalEvent, setSpatialAudioExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showSwarmRefactorHUD, setShowSwarmRefactorHUD] = useState<boolean>(true);
+  const [swarmRefactorExternalEvent, setSwarmRefactorExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showSpotlightSearch, setShowSpotlightSearch] = useState<boolean>(false);
+  const [spotlightExternalEvent, setSpotlightExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showBrowserRadarHUD, setShowBrowserRadarHUD] = useState<boolean>(true);
+  const [browserRadarExternalEvent, setBrowserRadarExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showDesktopVisionHUD, setShowDesktopVisionHUD] = useState<boolean>(true);
+  const [desktopVisionExternalEvent, setDesktopVisionExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showContextFusionHUD, setShowContextFusionHUD] = useState<boolean>(true);
+  const [contextFusionExternalEvent, setContextFusionExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showAudioEnvironmentHUD, setShowAudioEnvironmentHUD] = useState<boolean>(true);
+  const [audioEnvironmentExternalEvent, setAudioEnvironmentExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showSystemSentinelHUD, setShowSystemSentinelHUD] = useState<boolean>(true);
+  const [systemSentinelExternalEvent, setSystemSentinelExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showGoalModePanel, setShowGoalModePanel] = useState<boolean>(false);
+  const [goalModeExternalEvent, setGoalModeExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [copilotSuggestion, setCopilotSuggestion] = useState<ProactiveSuggestionItem | null>(null);
   const [showAgentSwarmMesh, setShowAgentSwarmMesh] = useState<boolean>(false);
   const [agentSwarmMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTaskAuctionProtocol, setShowTaskAuctionProtocol] = useState<boolean>(false);
@@ -308,6 +352,9 @@ export const App: React.FC = () => {
   const [showToolFoundry, setShowToolFoundry] = useState<boolean>(false);
   const [showSensoryPresence, setShowSensoryPresence] = useState<boolean>(false);
   const [showVoiceStudio, setShowVoiceStudio] = useState<boolean>(false);
+  const [voiceStudioExternalEvent, setVoiceStudioExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showSpatialWorkspace, setShowSpatialWorkspace] = useState<boolean>(false);
+  const [spatialWorkspaceExternalEvent, setSpatialWorkspaceExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showCyberCommandCenter, setShowCyberCommandCenter] = useState<boolean>(false);
   const [associativeMemoryExternalEvent, setAssociativeMemoryExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
 
@@ -356,6 +403,7 @@ export const App: React.FC = () => {
       ws.onopen = () => {
 
         setIsConnected(true);
+        addToast('success', 'Neural Link Established', 'Connected to Phenom sovereign local backend.');
 
       };
 
@@ -527,6 +575,20 @@ export const App: React.FC = () => {
             setMultimodalFusionExternalEvent({ type: mtype, payload });
           } else if (mtype.startsWith('workflow.') || mtype.startsWith('macro.')) {
             setMacroWorkflowExternalEvent({ type: mtype, payload });
+          } else if (mtype.startsWith('clipboard.')) {
+            if (mtype === 'clipboard.open_loom' || mtype === 'clipboard.item_captured') {
+              setShowClipboardLoom(true);
+            }
+          } else if (mtype.startsWith('voice.')) {
+            setVoiceStudioExternalEvent({ type: mtype, payload });
+            if (mtype === 'voice.open_studio') {
+              setShowVoiceStudio(true);
+            }
+          } else if (mtype.startsWith('spatial_workspace.')) {
+            setSpatialWorkspaceExternalEvent({ type: mtype, payload });
+            if (mtype === 'spatial_workspace.open' || mtype === 'spatial_workspace.delta') {
+              setShowSpatialWorkspace(true);
+            }
           } else if (mtype.startsWith('telegram.mesh') || mtype.startsWith('mesh.')) {
             setTelegramMeshExternalEvent({ type: mtype, payload });
           } else if (mtype.startsWith('voice.adaptive') || mtype.startsWith('persona.')) {
@@ -568,6 +630,40 @@ export const App: React.FC = () => {
           } else if (mtype.startsWith('REFLEX_') || mtype.startsWith('reflex.')) {
             setReflexRadarExternalEvent({ type: mtype, payload });
             setShowReflexRadar(true);
+          } else if (mtype.startsWith('SPATIAL_AUDIO_') || mtype === 'SPATIAL_AUDIO_TELEMETRY' || mtype.startsWith('audio.')) {
+            setSpatialAudioExternalEvent({ type: mtype, payload });
+            setShowSpatialAudioHUD(true);
+          } else if (mtype === 'SWARM_REFACTOR_TELEMETRY' || mtype.startsWith('swarm_refactor.')) {
+            setSwarmRefactorExternalEvent({ type: mtype, payload });
+            setShowSwarmRefactorHUD(true);
+          } else if (mtype === 'DESKTOP_SEARCH_TELEMETRY' || mtype.startsWith('spotlight.') || mtype.startsWith('desktop_search.')) {
+            setSpotlightExternalEvent({ type: mtype, payload });
+            setShowSpotlightSearch(true);
+          } else if (mtype === 'BROWSER_RADAR_TELEMETRY' || mtype.startsWith('browser_radar.') || mtype.startsWith('browser_copilot.')) {
+            setBrowserRadarExternalEvent({ type: mtype, payload });
+            setShowBrowserRadarHUD(true);
+          } else if (mtype === 'DESKTOP_VISION_TELEMETRY' || mtype.startsWith('desktop_vision.') || mtype.startsWith('vision_uia.')) {
+            setDesktopVisionExternalEvent({ type: mtype, payload });
+            setShowDesktopVisionHUD(true);
+          } else if (mtype === 'CONTEXT_FUSION_TELEMETRY' || mtype.startsWith('context_interop.') || mtype.startsWith('context_fusion.')) {
+            setContextFusionExternalEvent({ type: mtype, payload });
+            setShowContextFusionHUD(true);
+          } else if (mtype === 'AUDIO_ENVIRONMENT_TELEMETRY' || mtype.startsWith('acoustic.') || mtype.startsWith('audio_environment.')) {
+            setAudioEnvironmentExternalEvent({ type: mtype, payload });
+            setShowAudioEnvironmentHUD(true);
+          } else if (mtype === 'SYSTEM_SENTINEL_TELEMETRY' || mtype.startsWith('sentinel.') || mtype.startsWith('hardware.')) {
+            setSystemSentinelExternalEvent({ type: mtype, payload });
+            setShowSystemSentinelHUD(true);
+          } else if (mtype.startsWith('goal.') || mtype === 'GOAL_STREAM') {
+            setGoalModeExternalEvent({ type: mtype, payload });
+            setShowGoalModePanel(true);
+          } else if (mtype === 'copilot.suggestion') {
+            setCopilotSuggestion(payload as ProactiveSuggestionItem);
+          } else if (mtype === 'copilot.accepted') {
+            setCopilotSuggestion(null);
+            setShowGoalModePanel(true);
+          } else if (mtype === 'copilot.dismissed') {
+            setCopilotSuggestion(null);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
             setWorkflowBatchApprovalExternalEvent({ type: mtype, payload });
             setShowWorkflowBatchApproval(true);
@@ -642,6 +738,7 @@ export const App: React.FC = () => {
 
       ws.onclose = (event) => {
         setIsConnected(false);
+        addToast('error', 'Neural Link Severed', 'Attempting automatic reconnection to local backend...');
         if (event.code === 4401 && !token) {
           console.warn('[Phenom] Connection rejected: No session token available.');
           return;
@@ -1067,6 +1164,13 @@ export const App: React.FC = () => {
 
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
 
+      // Ctrl+Shift+F triggers Spotlight Deep Search Modal (Milestone 54)
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f') {
+        e.preventDefault();
+        setShowSpotlightSearch((prev) => !prev);
+        return;
+      }
+
       // Alt+Space or Ctrl+Space triggers Voice push-to-talk (Task 6E.10)
       if ((e.altKey && (e.code === 'Space' || e.key === ' ')) || (e.ctrlKey && (e.code === 'Space' || e.key === ' '))) {
         e.preventDefault();
@@ -1118,6 +1222,8 @@ export const App: React.FC = () => {
         showMiniOverlay={showMiniOverlay}
 
         onToggleMiniOverlay={() => setShowMiniOverlay((prev) => !prev)}
+        showVoiceStudio={showVoiceStudio}
+        onToggleVoiceStudio={() => setShowVoiceStudio((prev) => !prev)}
         workspaceState={workspaceState}
 
       />
@@ -1258,6 +1364,14 @@ export const App: React.FC = () => {
             }}
           />
         </div>
+      )}
+
+      {/* Sovereign Semantic Clipboard Loom HUD (CLIP-05) */}
+      {showClipboardLoom && (
+        <ClipboardLoomHUD
+          isOpen={showClipboardLoom}
+          onClose={() => setShowClipboardLoom(false)}
+        />
       )}
 
       {/* Advanced Bi-Directional Telegram Mobile Command Mesh HUD (TEL-04, REM-02) */}
@@ -1790,7 +1904,21 @@ export const App: React.FC = () => {
       {/* CyberHUD Voice Acting & Studio Control Room (UI-05.43, CLONE-01, PROSOD-02, MORPH-03) */}
       {showVoiceStudio && (
         <VoiceStudioHUD
+          externalEvent={voiceStudioExternalEvent}
           onClose={() => setShowVoiceStudio(false)}
+          sendMessage={(msg) => {
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+              wsRef.current.send(JSON.stringify(msg));
+            }
+          }}
+        />
+      )}
+
+      {/* CyberHUD Spatial Screen Workspace & Visual Document Annotation Sentinel (SPATIAL-05) */}
+      {showSpatialWorkspace && (
+        <SpatialWorkspaceHUD
+          externalEvent={spatialWorkspaceExternalEvent}
+          onClose={() => setShowSpatialWorkspace(false)}
           sendMessage={(msg) => {
             if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
               wsRef.current.send(JSON.stringify(msg));
@@ -1870,6 +1998,240 @@ export const App: React.FC = () => {
           }}
         />
       )}
+
+      {/* Sovereign Embedded Local Speech & Spatial Audio Soundstage HUD (Phase 52-05) */}
+      {showSpatialAudioHUD && (
+        <SpatialAudioHUD
+          externalEvent={spatialAudioExternalEvent}
+          onClose={() => setShowSpatialAudioHUD(false)}
+          sendMessage={(msg) => {
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+              wsRef.current.send(JSON.stringify(msg));
+            }
+          }}
+        />
+      )}
+
+      {/* CyberHUD Swarm Mesh Canvas & Refactor HUD (Phase 53-05) */}
+      {showSwarmRefactorHUD && (
+        <SwarmRefactorHUD
+          externalEvent={swarmRefactorExternalEvent}
+          onClose={() => setShowSwarmRefactorHUD(false)}
+          sendMessage={(msg) => {
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+              wsRef.current.send(JSON.stringify(msg));
+            }
+          }}
+        />
+      )}
+
+      {/* CyberHUD Spotlight Deep Search Modal (Phase 54-05) */}
+      <SpotlightSearchModal
+        isOpen={showSpotlightSearch}
+        onClose={() => setShowSpotlightSearch(false)}
+        externalEvent={spotlightExternalEvent}
+        sendMessage={(msg) => {
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify(msg));
+          }
+        }}
+      />
+
+      {/* CyberHUD Browser Radar Card (Phase 55-05) */}
+      {showBrowserRadarHUD && (
+        <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 125 }}>
+          <BrowserRadarHUD
+            externalEvent={browserRadarExternalEvent}
+            onClose={() => setShowBrowserRadarHUD(false)}
+            onLaunchHeadful={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'launch_browser_session', args: { mode: 'HEADFUL' } }));
+              }
+            }}
+            onExtractVault={(sessionId) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'extract_page_content_markdown', args: { session_id: sessionId } }));
+              }
+            }}
+            onEmergencyStop={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'browser_radar_emergency_stop' }));
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* CyberHUD Desktop Vision & UIA Shield (Phase 56-05) */}
+      {showDesktopVisionHUD && (
+        <div style={{ position: 'fixed', bottom: 24, left: 24, zIndex: 125 }}>
+          <DesktopVisionHUD
+            externalEvent={desktopVisionExternalEvent}
+            onClose={() => setShowDesktopVisionHUD(false)}
+            onPerceiveScreen={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'capture_desktop_perception', args: {} }));
+              }
+            }}
+            onInspectActiveWindow={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'get_active_desktop_window', args: {} }));
+              }
+            }}
+            onToggleWorkflowRecording={(isRec) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                const action = isRec ? 'start_desktop_workflow_recording' : 'stop_desktop_workflow_recording_and_distill';
+                wsRef.current.send(JSON.stringify({ type: action, args: {} }));
+              }
+            }}
+            onEmergencyStop={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'desktop_vision_emergency_stop' }));
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* CyberHUD Context Fusion & Clipboard Pipeline (Phase 57-05) */}
+      {showContextFusionHUD && (
+        <div style={{ position: 'fixed', bottom: 24, right: 24, zIndex: 125 }}>
+          <ContextFusionHUD
+            externalEvent={contextFusionExternalEvent}
+            onClose={() => setShowContextFusionHUD(false)}
+            onHarvestContext={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'capture_active_context_fusion', args: {} }));
+              }
+            }}
+            onTransformFormat={(format) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'convert_clipboard_format', args: { target_format: format } }));
+              }
+            }}
+            onPipeToActiveApp={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'pipe_data_to_application', args: {} }));
+              }
+            }}
+            onEmergencyStop={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'context_fusion_emergency_stop' }));
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* CyberHUD Audio Environment & Acoustic Sentinel (Phase 58-05) */}
+      {showAudioEnvironmentHUD && (
+        <div style={{ position: 'fixed', top: 90, left: 24, zIndex: 125 }}>
+          <AudioEnvironmentHUD
+            externalEvent={audioEnvironmentExternalEvent}
+            onClose={() => setShowAudioEnvironmentHUD(false)}
+            onToggleDucking={(shouldDuck) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                const action = shouldDuck ? 'duck_audio' : 'unduck_audio';
+                wsRef.current.send(JSON.stringify({ type: action, args: {} }));
+              }
+            }}
+            onScanEnvironment={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'classify_acoustic_environment', args: {} }));
+              }
+            }}
+            onEmergencyStop={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'audio_environment_emergency_stop' }));
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* CyberHUD Sovereign System Sentinel Canvas (Phase 59-05) */}
+      {showSystemSentinelHUD && (
+        <div style={{ position: 'fixed', top: 90, right: 24, zIndex: 125 }}>
+          <SystemSentinelHUD
+            externalEvent={systemSentinelExternalEvent}
+            onClose={() => setShowSystemSentinelHUD(false)}
+            onOptimizeMemory={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({
+                  type: 'EXECUTE_TOOL',
+                  tool: 'optimize_system_memory',
+                  arguments: { reason: 'User requested working set optimization' }
+                }));
+              }
+            }}
+            onTerminateProcess={(pid, name) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({
+                  type: 'EXECUTE_TOOL',
+                  tool: 'terminate_desktop_process',
+                  arguments: { pid, process_name: name, force_kill: false }
+                }));
+              }
+            }}
+            onEmergencyStop={() => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'sentinel_hud_emergency_stop' }));
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* ReAct Goal Mode Terminal Panel (Phase 60-03) */}
+      {showGoalModePanel && (
+        <div style={{ position: 'fixed', top: 90, left: 24, zIndex: 135 }}>
+          <GoalModePanel
+            externalEvent={goalModeExternalEvent}
+            onClose={() => setShowGoalModePanel(false)}
+            onCancelGoal={(gId) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({
+                  type: 'goal.cancel',
+                  payload: { goal_id: gId }
+                }));
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* Proactive Copilot Suggestion Banner (Phase 61-03) */}
+      <ProactiveBanner
+        suggestion={copilotSuggestion}
+        onAccept={(sug) => {
+          setCopilotSuggestion(null);
+          setShowGoalModePanel(true);
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({
+              type: 'copilot.accept',
+              payload: { suggestion_id: sug.suggestion_id, suggestion: sug }
+            }));
+          }
+        }}
+        onDismiss={(sugId) => {
+          setCopilotSuggestion(null);
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({
+              type: 'copilot.dismiss',
+              payload: { suggestion_id: sugId }
+            }));
+          }
+        }}
+        onMute={() => {
+          setCopilotSuggestion(null);
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({
+              type: 'copilot.mute',
+              payload: { duration_sec: 3600 }
+            }));
+          }
+        }}
+      />
 
       {/* Dynamic Micro-Sandbox & AST Jail HUD (SEC-04, ENV-02) */}
       {showSandboxExecutionJail && (
@@ -2261,6 +2623,14 @@ export const App: React.FC = () => {
 
         )}
 
+        {/* Custom 404 Route Fallback */}
+        {activePanel && !['dashboard', 'history', 'action_log', 'rules', 'approvals', 'settings', 'live_view', 'swarm', 'knowledge_matrix'].includes(activePanel) && (
+          <NotFoundFallback
+            invalidPath={activePanel}
+            onReturnHome={() => setActivePanel(null)}
+          />
+        )}
+
       </div>
 
 
@@ -2299,6 +2669,9 @@ export const App: React.FC = () => {
           />
         </div>
       )}
+
+      {/* Real-Time Toast Notification System */}
+      <ToastNotificationHUD toasts={toasts} onDismiss={dismissToast} />
 
     </div>
 

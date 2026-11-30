@@ -137,7 +137,7 @@ export const Orb: React.FC<OrbProps> = ({
       fallbackCanvas.style.width = '100%';
       fallbackCanvas.style.height = '100%';
       const fctx = fallbackCanvas.getContext('2d');
-      container.innerHTML = '';
+      container.replaceChildren();
       container.appendChild(fallbackCanvas);
 
       let animId: number;
@@ -188,7 +188,7 @@ export const Orb: React.FC<OrbProps> = ({
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
-    container.innerHTML = '';
+    container.replaceChildren();
     container.appendChild(renderer.domElement);
 
     // Dynamic Geometry supporting up to MAX_PARTICLE_COUNT (15,000)
@@ -279,9 +279,10 @@ export const Orb: React.FC<OrbProps> = ({
         }
       }
 
-      // Frame rate governor throttling
+      // Frame rate governor throttling (Phase 7-06: cap idle orb at <= 15 fps)
+      const effectiveFps = targetStateRef.current === 'idle' ? Math.min(activeLod.fps, 15) : activeLod.fps;
       const now = performance.now();
-      const targetInterval = 1000 / activeLod.fps;
+      const targetInterval = 1000 / effectiveFps;
       if (now - lastRenderTime < targetInterval - 2) {
         return;
       }

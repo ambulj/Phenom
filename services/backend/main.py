@@ -23,8 +23,12 @@ Connects the desktop Electron app to the orchestrator, safety layer, router, and
 
 
 import asyncio
-from dotenv import load_dotenv
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 
 
 
@@ -124,7 +128,7 @@ import numpy as np
 
 
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, HTTPException, Security, status, Request
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, HTTPException, Security, status, Request, Body
 
 
 
@@ -278,7 +282,6 @@ import services.backend.tools.macro_recorder
 import services.backend.router.dynamic_model_router
 import services.backend.tools.offline_vision_tools
 import services.backend.tools.voice_persona_tools
-import services.backend.tools.context_fusion_tools
 import services.backend.tools.document_tools
 import services.backend.tools.obsidian_tools
 import services.backend.tools.browser_operator_tools
@@ -461,12 +464,62 @@ import services.backend.tools.reflex_sentinel_tools
 from services.backend.reflex import visual_sentinel, notification_sentinel
 import services.backend.tools.reflex_reaction_tools
 from services.backend.reflex import reflex_engine, jarvis_commentator
-import services.backend.tools.clipboard_tools
 from services.backend.reflex import clipboard_sentinel
 import services.backend.tools.contextual_anchor_tools
 from services.backend.reflex import contextual_anchor_manager, action_suggester
 import services.backend.tools.reflex_telemetry_tools
 from services.backend.reflex import telegram_alert_stream
+import services.backend.tools.streaming_vad_tools
+from services.backend.voice.streaming_vad_filter import streaming_vad
+import services.backend.tools.streaming_whisper_tools
+from services.backend.voice.streaming_whisper_engine import streaming_whisper_engine
+import services.backend.tools.neural_tts_tools
+from services.backend.voice.neural_tts_engine import neural_tts_engine
+import services.backend.tools.spatial_audio_tools
+from services.backend.voice.spatial_audio_soundstage import spatial_audio_soundstage
+import services.backend.tools.worktree_tools
+from services.backend.swarm.worktree_enclave_manager import worktree_enclave_manager
+import services.backend.tools.swarm_refactor_consensus_tools
+from services.backend.swarm.task_auction_governor import task_auction_governor
+from services.backend.swarm.consensus_quorum_engine import consensus_quorum_engine
+import services.backend.tools.ast_refactor_tools
+from services.backend.swarm.ast_transformer import ast_transformer
+from services.backend.swarm.ast_safety_verifier import ast_safety_verifier
+import services.backend.tools.swarm_test_tools
+from services.backend.swarm.test_synthesizer import test_synthesizer
+from services.backend.swarm.worktree_test_runner import worktree_test_runner
+import services.backend.tools.swarm_refactor_telemetry_tools
+import services.backend.tools.deep_search_core_tools
+import services.backend.tools.deep_search_crawler_tools
+import services.backend.tools.photo_search_tools
+import services.backend.tools.search_query_tools
+import services.backend.tools.search_telemetry_tools
+import services.backend.tools.browser_session_tools
+import services.backend.tools.browser_extraction_tools
+import services.backend.tools.browser_safety_barrier_tools
+import services.backend.tools.browser_research_tools
+import services.backend.tools.browser_telemetry_tools
+import services.backend.tools.windows_uia_tools
+import services.backend.tools.desktop_screen_tools
+import services.backend.tools.desktop_action_tools
+import services.backend.tools.desktop_workflow_tools
+import services.backend.tools.desktop_vision_telemetry_tools
+import services.backend.tools.clipboard_tools
+import services.backend.tools.data_transform_tools
+import services.backend.tools.context_fusion_tools
+import services.backend.tools.data_pipe_tools
+import services.backend.tools.context_interop_telemetry_tools
+import services.backend.tools.audio_session_tools
+import services.backend.tools.teleconference_tools
+import services.backend.tools.acoustic_scene_tools
+import services.backend.tools.audio_control_tools
+import services.backend.tools.audio_environment_telemetry_tools
+import services.backend.tools.hardware_telemetry_tools
+import services.backend.tools.process_inspector_tools
+import services.backend.tools.process_governor_tools
+import services.backend.tools.memory_compactor_tools
+import services.backend.tools.system_sentinel_telemetry_tools
+import services.backend.tools.spatial_document_tools
 
 
 
@@ -1744,6 +1797,9 @@ def on_guardian_state_change(new_state: str):
             cognitive_twin_manager.reset()
             subsystem_governance_watchdog.reset()
             local_mesh_peer_discovery.reset()
+            neural_voice_cloner.reset_halt()
+            prosodic_acting_engine.reset_halt()
+            voice_morphing_matrix.reset_halt()
         except Exception:
             pass
 
@@ -1793,7 +1849,11 @@ services.backend.tools.window_tiler.register_broadcaster(broadcast_message)
 services.backend.tools.macro_recorder.register_broadcaster(broadcast_message)
 services.backend.router.dynamic_model_router.register_broadcaster(broadcast_message)
 services.backend.voice.prosody_manager.register_broadcaster(broadcast_message)
-services.backend.ambient.context_fusion.register_broadcaster(broadcast_message)
+try:
+    import services.backend.ambient.context_fusion
+    services.backend.ambient.context_fusion.register_broadcaster(broadcast_message)
+except (ImportError, AttributeError):
+    pass
 
 
 
@@ -2489,6 +2549,96 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
 
+
+            if mtype == "goal.cancel":
+                from services.backend.goals.goal_ws_router import cancel_goal_by_id
+                target_goal_id = payload.get("goal_id", "")
+                cancelled = cancel_goal_by_id(target_goal_id)
+                await websocket.send_text(json.dumps({
+                    "id": msg_id,
+                    "type": "goal.cancel_ack",
+                    "payload": {"goal_id": target_goal_id, "cancelled": cancelled}
+                }))
+                continue
+
+            if mtype == "copilot.accept":
+                from services.backend.copilot.handoff_manager import handoff_manager
+                target_sug_id = payload.get("suggestion_id", "")
+                res = await handoff_manager.accept_suggestion(target_sug_id)
+                await websocket.send_text(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": "copilot.accept_response",
+                    "payload": res.model_dump()
+                }))
+                continue
+
+            if mtype == "copilot.dismiss":
+                from services.backend.copilot.copilot_ws_router import dismiss_suggestion
+                target_sug_id = payload.get("suggestion_id", "")
+                await dismiss_suggestion(target_sug_id)
+                continue
+
+            if mtype == "copilot.mute":
+                from services.backend.copilot.copilot_ws_router import mute_copilot
+                dur = float(payload.get("duration_sec", 3600.0))
+                mute_copilot(dur)
+                continue
+
+            if mtype == "macro.play":
+                from services.backend.automation.macro_ws_router import handle_play_request
+                target_macro = payload.get("name", "")
+                spd = float(payload.get("speed", 1.0))
+                pms = payload.get("params", {})
+                res = await handle_play_request(target_macro, speed=spd, params=pms)
+                await websocket.send_text(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": "macro.play_response",
+                    "payload": res.model_dump()
+                }))
+                continue
+
+            if mtype.startswith("clipboard."):
+                from services.backend.tools.clipboard_tools import get_shared_sentinel, get_shared_storage, get_shared_recommender
+                from services.backend.clipboard.clipboard_ws_router import ClipboardWSRouter
+                clip_router = ClipboardWSRouter(
+                    sentinel=get_shared_sentinel(),
+                    storage=get_shared_storage(),
+                    recommender=get_shared_recommender(),
+                    broadcast_fn=broadcast_message,
+                )
+                res = await clip_router.handle_request(mtype, payload)
+                await websocket.send_text(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": f"{mtype}_response",
+                    "payload": res,
+                }))
+                continue
+
+            if mtype.startswith("voice."):
+                from services.backend.voice.voice_ws_router import VoiceWSRouter
+                voice_router = VoiceWSRouter(
+                    broadcast_fn=broadcast_message,
+                )
+                res = await voice_router.handle_request(mtype, payload)
+                await websocket.send_text(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": f"{mtype}_response",
+                    "payload": res,
+                }))
+                continue
+
+            if mtype.startswith("spatial_workspace."):
+                from services.backend.spatial.spatial_workspace_ws_router import SpatialWorkspaceWSRouter
+                spatial_router = SpatialWorkspaceWSRouter(
+                    broadcast_fn=broadcast_message,
+                )
+                res = await spatial_router.handle_request(mtype, payload)
+                await websocket.send_text(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": f"{mtype}_response",
+                    "payload": res,
+                }))
+                continue
 
             if mtype == "chat.send":
 
@@ -3890,6 +4040,88 @@ async def get_logs(limit: int = 50):
 
 
     return action_log.list_entries(limit=limit)
+
+@app.get("/api/goals/{goal_id}/steps", dependencies=[Depends(verify_session_token)])
+@app.get("/goals/{goal_id}/steps", dependencies=[Depends(verify_session_token)])
+async def get_goal_steps_endpoint(goal_id: str):
+    from services.backend.goals.goal_ws_router import get_goal_step_history
+    from services.backend.goals.goal_memory import goal_memory_manager
+    db_steps = goal_memory_manager.get_goal_steps(goal_id)
+    if db_steps:
+        return db_steps
+    return get_goal_step_history(goal_id)
+
+@app.get("/api/goals", dependencies=[Depends(verify_session_token)])
+async def list_goals_endpoint(limit: int = 50):
+    from services.backend.goals.goal_memory import goal_memory_manager
+    return goal_memory_manager.list_goals(limit=limit)
+
+@app.get("/api/copilot/active", dependencies=[Depends(verify_session_token)])
+async def get_active_copilot_suggestion():
+    from services.backend.copilot.copilot_ws_router import get_active_suggestion
+    return get_active_suggestion()
+
+@app.post("/api/copilot/accept", dependencies=[Depends(verify_session_token)])
+@app.post("/copilot/accept", dependencies=[Depends(verify_session_token)])
+async def accept_copilot_suggestion_endpoint(body: Dict[str, Any] = Body(...)):
+    from services.backend.copilot.handoff_manager import handoff_manager
+    target_sug_id = body.get("suggestion_id", "")
+    res = await handoff_manager.accept_suggestion(target_sug_id)
+    return res.model_dump()
+
+@app.get("/api/macros", dependencies=[Depends(verify_session_token)])
+async def list_semantic_macros_endpoint():
+    from services.backend.automation.macro_storage import macro_storage
+    return macro_storage.list_macros()
+
+@app.get("/api/macros/{name}", dependencies=[Depends(verify_session_token)])
+async def get_semantic_macro_endpoint(name: str):
+    from services.backend.automation.macro_storage import macro_storage
+    m = macro_storage.get_macro_by_name(name)
+    if not m:
+        raise HTTPException(status_code=404, detail=f"Macro '{name}' not found")
+    return m.model_dump()
+
+@app.post("/api/macros/play", dependencies=[Depends(verify_session_token)])
+async def play_semantic_macro_endpoint(body: Dict[str, Any] = Body(...)):
+    from services.backend.automation.macro_ws_router import handle_play_request
+    name = body.get("name", "")
+    speed = float(body.get("speed", 1.0))
+    params = body.get("params")
+    res = await handle_play_request(name, speed=speed, params=params)
+    return res.model_dump()
+
+
+@app.get("/api/clipboard/recent", dependencies=[Depends(verify_session_token)])
+async def get_recent_clipboard_endpoint(limit: int = 20, format: Optional[str] = None):
+    from services.backend.tools.clipboard_tools import get_shared_storage
+    from services.backend.schemas.clipboard_schemas import ClipboardFormat
+    storage = get_shared_storage()
+    fmt = None
+    if format:
+        try:
+            fmt = ClipboardFormat(format.strip().lower())
+        except Exception:
+            pass
+    items = storage.list_items(limit=limit, format_filter=fmt)
+    return [it.model_dump() for it in items]
+
+
+@app.get("/api/clipboard/search", dependencies=[Depends(verify_session_token)])
+async def search_clipboard_endpoint(q: str, limit: int = 20):
+    from services.backend.tools.clipboard_tools import get_shared_storage
+    storage = get_shared_storage()
+    matches = storage.search_items_text(q, limit=limit)
+    return [m.model_dump() for m in matches]
+
+
+@app.post("/api/clipboard/transform", dependencies=[Depends(verify_session_token)])
+async def transform_clipboard_endpoint(body: Dict[str, Any] = Body(...)):
+    from services.backend.tools.clipboard_transform_tool import synthesize_clipboard_transform
+    op = body.get("operation", "")
+    content = body.get("content", "")
+    lang = body.get("language", "python")
+    return await synthesize_clipboard_transform(op, content, language=lang)
 
 
 
@@ -5381,6 +5613,90 @@ async def complete_system_setup():
 
 
     return {"status": "ok", "first_run_completed": True}
+
+
+from pydantic import BaseModel
+from services.backend.security.credential_store import credential_store
+from services.backend.packaging.crash_reporter import crash_reporter
+
+# Preload persisted credentials from Windows Credential Manager / .env.enc into os.environ
+for _cred_key in ("NVIDIA_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_OWNER_ID", "GOOGLE_CALENDAR_TOKEN"):
+    if not os.environ.get(_cred_key):
+        _val = credential_store.get_secret(_cred_key)
+        if _val:
+            os.environ[_cred_key] = _val
+
+
+@app.get("/api/system/crash-logs/export", dependencies=[Depends(verify_session_token)])
+async def export_sanitized_crash_logs():
+    """Exports local-only crash logs with all API keys and passwords stripped (Phase 7-05)."""
+    return crash_reporter.export_sanitized_report()
+
+
+class SystemCredentialsPayload(BaseModel):
+    nvidia_api_key: Optional[str] = None
+    telegram_token: Optional[str] = None
+    telegram_owner_id: Optional[str] = None
+    google_calendar_token: Optional[str] = None
+
+
+class IndexedFoldersPayload(BaseModel):
+    documents: bool = True
+    downloads: bool = True
+    photos: bool = True
+
+
+@app.post("/api/system/credentials", dependencies=[Depends(verify_session_token)])
+async def save_system_credentials(payload: SystemCredentialsPayload):
+    """Stores API credentials in Windows Credential Manager + AES-256-GCM .env.enc."""
+    saved = []
+    if payload.nvidia_api_key and payload.nvidia_api_key.strip():
+        val = payload.nvidia_api_key.strip()
+        credential_store.set_secret("NVIDIA_API_KEY", val, "Phenom NVIDIA Nemotron API Key")
+        os.environ["NVIDIA_API_KEY"] = val
+        saved.append("NVIDIA_API_KEY")
+    if payload.telegram_token and payload.telegram_token.strip():
+        val = payload.telegram_token.strip()
+        credential_store.set_secret("TELEGRAM_BOT_TOKEN", val, "Phenom Telegram Bot Token")
+        os.environ["TELEGRAM_BOT_TOKEN"] = val
+        saved.append("TELEGRAM_BOT_TOKEN")
+    if payload.telegram_owner_id and payload.telegram_owner_id.strip():
+        val = payload.telegram_owner_id.strip()
+        credential_store.set_secret("TELEGRAM_OWNER_ID", val, "Phenom Telegram Owner ID")
+        os.environ["TELEGRAM_OWNER_ID"] = val
+        saved.append("TELEGRAM_OWNER_ID")
+    if payload.google_calendar_token and payload.google_calendar_token.strip():
+        val = payload.google_calendar_token.strip()
+        credential_store.set_secret("GOOGLE_CALENDAR_TOKEN", val, "Phenom Google Calendar OAuth")
+        saved.append("GOOGLE_CALENDAR_TOKEN")
+    return {"status": "ok", "saved_keys": saved}
+
+
+@app.get("/api/system/credentials/status", dependencies=[Depends(verify_session_token)])
+async def get_system_credentials_status():
+    """Returns boolean presence flags only — never exposes secret values (Rule 11)."""
+    return {
+        "has_nvidia_key": credential_store.has_secret("NVIDIA_API_KEY"),
+        "has_telegram_token": credential_store.has_secret("TELEGRAM_BOT_TOKEN"),
+        "has_telegram_owner_id": credential_store.has_secret("TELEGRAM_OWNER_ID"),
+        "has_calendar_token": credential_store.has_secret("GOOGLE_CALENDAR_TOKEN"),
+    }
+
+
+@app.post("/api/system/indexed-folders", dependencies=[Depends(verify_session_token)])
+async def save_indexed_folders(payload: IndexedFoldersPayload):
+    """Records user-approved indexing boundaries from the First-Run Wizard."""
+    encrypted_db.set_setting("index_documents", "true" if payload.documents else "false")
+    encrypted_db.set_setting("index_downloads", "true" if payload.downloads else "false")
+    encrypted_db.set_setting("index_photos", "true" if payload.photos else "false")
+    return {
+        "status": "ok",
+        "folders": {
+            "documents": payload.documents,
+            "downloads": payload.downloads,
+            "photos": payload.photos,
+        },
+    }
 
 
 

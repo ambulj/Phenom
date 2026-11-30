@@ -88,5 +88,20 @@ contextBridge.exposeInMainWorld('phenom', {
     try {
       ipcRenderer.send('orb:file-drop', filePath);
     } catch {}
+  },
+  // Phase 7-01 & 7-04: Prerequisite & Auto-Update IPC
+  runPrerequisiteCheck: () => {
+    try {
+      return ipcRenderer.invoke('phenom:run-prereq-check');
+    } catch {
+      return Promise.resolve({ passed: false, warnings: [], errors: ['IPC unavailable'] });
+    }
+  },
+  checkForUpdates: () => {
+    try {
+      return ipcRenderer.invoke('phenom:check-for-updates');
+    } catch {
+      return Promise.resolve({ ok: false, error: 'IPC unavailable' });
+    }
   }
 });

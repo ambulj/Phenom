@@ -1,0 +1,191 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  width: 520px;
+  max-width: 90vw;
+  height: 600px;
+  max-height: 80vh;
+  background: rgba(7, 11, 20, 0.95);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(0, 240, 255, 0.3);
+  border-radius: 10px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6), 0 0 20px rgba(0, 240, 255, 0.15);
+  overflow: hidden;
+  font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+  color: #e2e8f0;
+  z-index: 150;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: rgba(15, 23, 42, 0.8);
+  border-bottom: 1px solid rgba(0, 240, 255, 0.2);
+}
+
+.titleArea {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.terminalDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #00f0ff;
+  box-shadow: 0 0 8px #00f0ff;
+  animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.85); }
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: #f8fafc;
+  text-transform: uppercase;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.terminalBody {
+  flex: 1;
+  padding: 14px 16px;
+  overflow-y: auto;
+  font-size: 12px;
+  line-height: 1.6;
+  scroll-behavior: smooth;
+  background: rgba(3, 7, 18, 0.6);
+}
+
+.subGoalDivider {
+  margin: 16px 0 8px 0;
+  padding: 6px 10px;
+  background: rgba(30, 41, 59, 0.6);
+  border-left: 3px solid #38bdf8;
+  font-size: 11px;
+  font-weight: 600;
+  color: #bae6fd;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.logEntry {
+  margin-bottom: 8px;
+  word-break: break-word;
+}
+
+.thoughtTag {
+  color: #38bdf8;
+  font-weight: 600;
+}
+
+.thoughtContent {
+  color: #94a3b8;
+  font-style: italic;
+}
+
+.actionTag {
+  color: #34d399;
+  font-weight: 700;
+}
+
+.actionTool {
+  color: #6ee7b7;
+  font-weight: 600;
+}
+
+.actionArgs {
+  color: #cbd5e1;
+  font-size: 11px;
+}
+
+.observationTag {
+  color: #f59e0b;
+  font-weight: 600;
+}
+
+.observationContent {
+  color: #cbd5e1;
+  background: rgba(15, 23, 42, 0.4);
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+.warningBox {
+  margin: 10px 0;
+  padding: 10px 14px;
+  background: rgba(225, 29, 72, 0.15);
+  border: 1px solid rgba(225, 29, 72, 0.5);
+  border-radius: 6px;
+  color: #fecdd3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.warningText {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.countdownBadge {
+  background: #e11d48;
+  color: #fff;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 0 10px rgba(225, 29, 72, 0.8);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 16px;
+  background: rgba(15, 23, 42, 0.8);
+  border-top: 1px solid rgba(0, 240, 255, 0.15);
+}
+
+.statusText {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.cancelBtn {
+  background: rgba(225, 29, 72, 0.2);
+  border: 1px solid #e11d48;
+  color: #fda4af;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.cancelBtn:hover {
+  background: #e11d48;
+  color: #fff;
+  box-shadow: 0 0 12px rgba(225, 29, 72, 0.5);
+}
+
+.cancelBtn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
