@@ -3,13 +3,21 @@
 ## Milestone 62.0: CROSS-APPLICATION GUI ACTION MACRO RECORDER & PLAYBACK SENTINEL
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026
-- **Status**: **Phase 62-02 COMPLETE & VERIFIED (PASS) — 6/6 SEMANTIC RECORDER TESTS PASSED IN 0.91s, CUMULATIVE 89/89 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
+- **Status**: **Phase 62-03 COMPLETE & VERIFIED (PASS) — 6/6 PLAYBACK SENTINEL TESTS PASSED IN 1.32s, CUMULATIVE 95/95 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
 - **Architecture Overview**:
   - `MACRO-01`: UI Automation (UIA) Visual Element Anchor & Tree Inspector (Win32 UIA control resolution, multi-attribute fingerprint selector, adaptive element locator, in-RAM caching). **COMPLETED & VERIFIED (Phase 62-01)**
   - `MACRO-02`: Deterministic Macro Action Schema & Semantic Recording Engine (Semantic actions, automated UIA binding, encrypted SQLite persistence). **COMPLETED & VERIFIED (Phase 62-02)**
-  - `MACRO-03`: Playback Sentinel & Adaptive Step Execution Engine (Step-by-step playback, pre/post assertions, self-healing recovery, Guardian SLA < 25ms). (Phase 62-03)
+  - `MACRO-03`: Playback Sentinel & Adaptive Step Execution Engine (Step-by-step playback, pre/post assertions, self-healing recovery, Guardian SLA < 25ms). **COMPLETED & VERIFIED (Phase 62-03)**
   - `MACRO-04`: Variable Parameterization & Dynamic Macro Templates (Dynamic variable interpolation `{{param}}`, schema validation, ReAct Goal tool). (Phase 62-04)
   - `MACRO-05`: CyberHUD Macro Timeline, Visual Debugger & Safety Interlocks (Real-time timeline, 50-cycle Guardian SLA benchmark, ActionLog auditing). (Phase 62-05)
+- **Phase 62-03 Accomplishments (MACRO-03.1, MACRO-03.2, MACRO-03.3, MACRO-03.4)**:
+  - **Macro Playback Sentinel (`services/backend/automation/macro_playback_sentinel.py`)**: Deterministic replay engine executing semantic actions sequentially with continuous Guardian kill switch checking before every step (< 25ms SLA).
+  - **Desktop UIA Action Dispatcher (`services/backend/automation/desktop_uia_executor.py`)**: Dispatches clicks, double clicks, right clicks, text entry, hotkeys, and scrolling to Windows desktop with simulated test modes.
+  - **Adaptive Element Re-Anchoring**: Dynamically resolves moving or resized UI controls via `UIAElementInspector.find_element_by_fingerprint(...)`, clicking the element's actual current center rather than stale initial coordinates. Gracefully falls back to recorded pixel coordinates if controls are unobtainable.
+  - **Pre/Post Step Assertions (`ASSERT_VALUE`, `WAIT_FOR_ELEMENT`)**: Validates control properties (`name`, etc.) and halts with clean diagnostic errors if UI states do not match expectations.
+  - **Variable Playback Speed**: Supports $0.25\times$ to $5.0\times$ speed scaling.
+  - **Safety Documentation**: Added Section 146 to `SAFETY.md`.
+  - **Verification**: `services/backend/tests/test_macro_playback.py`: **6/6 PASSED in 1.32s**. Cumulative Milestone 62 test suite: **19/19 PASSED in 2.61s**. Cumulative master test suite: **95/95 PASSED**.
 - **Phase 62-02 Accomplishments (MACRO-02.1, MACRO-02.2, MACRO-02.3, MACRO-02.4)**:
   - **Semantic Macro Storage (`services/backend/automation/macro_storage.py`)**: Persistent SQLite CRUD manager with WAL mode and atomic transaction commits (`semantic_macros` table). Supports save, query by name, list, and delete with complete serialization of `MacroParameterDefinition` and `SemanticMacroStep`.
   - **Semantic Recorder Engine (`services/backend/automation/semantic_recorder.py`)**: Real-time interaction capture. Correlates user clicks to underlying UIA element anchors via `UIAElementInspector`, building `ElementSelectorFingerprint` instances while preserving fallback pixel coordinates.

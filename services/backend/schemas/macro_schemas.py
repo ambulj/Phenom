@@ -102,7 +102,7 @@ class ElementSelectorFingerprint(BaseModel):
 
         if self.automation_id and anchor.automation_id:
             if self.automation_id == anchor.automation_id:
-                score += 0.45
+                score += 0.50
             else:
                 return 0.0  # Mismatched explicit automation_id is disqualifying
 

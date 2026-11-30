@@ -5458,3 +5458,19 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - If `guardian.trigger()` is fired during an active recording session, `SemanticRecorder` immediately suspends capture and purges the volatile buffer within $< 25.0\text{ ms}$ SLA.
 5. **Immutable ActionLog Auditing (Rule 2)**:
    - All recording session initiations, captured steps, and persistent saves are audited to `ActionLog` under `semantic_recorder`.
+
+
+## 146. Macro Playback Sentinel & Adaptive Step Execution Invariants (Phase 62-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Tier 1 Macro Replay Confirmation (Rule 1, `MACRO-03.1`)**:
+   - Replaying a desktop automation macro modifies local application state, windows, and inputs; therefore, `play_macro` operates strictly as a Tier 1 tool requiring explicit user approval prior to execution.
+2. **Continuous Cooperative Guardian SLA Gate (Rule 3)**:
+   - Prior to dispatching every individual atomic step (click, typing, hotkey, scroll, or assertion), `MacroPlaybackSentinel` synchronously evaluates `guardian.is_halted`.
+   - If Guardian is engaged, playback immediately terminates execution and disengages with verified $< 25.0\text{ ms}$ SLA.
+3. **Adaptive Element Re-Anchoring Invariant (`MACRO-03.3`)**:
+   - Target controls are located at execution time via multi-attribute UIA fingerprint scoring. If an application window was moved, resized, or displayed across different DPI monitors, clicks dynamically track the resolved element center rather than brittle static coordinates.
+4. **Deterministic Pre/Post Step Assertions (`MACRO-03.2`)**:
+   - For steps declaring `expected_value`, target element properties are evaluated before and after execution. Unmatched state assertions cleanly halt the playback pipeline without silent cascading errors.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All playback initiations, step dispatches, adaptive coordinate corrections, assertion verdicts, and emergency halts are audited to `ActionLog` under tool `macro_playback`.

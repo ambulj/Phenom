@@ -103,7 +103,7 @@ def test_fingerprint_match_scoring():
         automation_id="save_btn",
         name="Save Changes"
     )
-    assert fp_partial.match_score(anchor) == 0.75
+    assert fp_partial.match_score(anchor) == 0.80
 
     # 3. Mismatched automation_id is disqualifying (score 0.0)
     fp_mismatch = ElementSelectorFingerprint(
