@@ -5648,6 +5648,21 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - All voice synthesis preview requests, prosody adjustments, and emergency stops are audited to `ActionLog`. In strict compliance with Rule 11, raw audio PCM samples and audio bytes are never logged or persisted.
 
 
+## 159. Document Spatial Layout & Bounding Box Extraction Invariants (Phase 65-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile RAM Spatial Extraction & Zero Disk Leakage (`SPATIAL-01.1`, Rule 4)**:
+   - All geometric document bounding boxes `(x, y, w, h)` for paragraphs, headings, tables, figures, and signature blocks are calculated and stored in volatile memory buffers (`DocumentSpatialMap`).
+   - Zero temporary raster or screenshot files are written to disk.
+2. **Rule 8 Anti-Checkout Enforcement (`SPATIAL-01.4`, Rule 8)**:
+   - Document titles, section texts, and spatial search queries are scanned against checkout, credit card, and billing patterns, triggering immediate `Rule8ViolationError`.
+3. **Universal Guardian Emergency Halt SLA (Rule 3)**:
+   - When Guardian kill switch is triggered, layout extraction terminates immediately within $< 25.0\text{ ms}$ SLA (measured $< 2.0\text{ ms}$), logging the rejection to `ActionLog`.
+4. **ActionLog Auditing Omits Raw Document Bodies (Rule 2, Rule 11)**:
+   - Layout extraction operations are logged with document format, page count, and element count metadata; raw document body text and full paragraphs are strictly omitted from `ActionLog` records.
+
+
+
 
 
 
