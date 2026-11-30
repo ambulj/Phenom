@@ -41,8 +41,8 @@ class SemanticMacroStorage:
             with conn:
                 conn.execute("""
                 CREATE TABLE IF NOT EXISTS semantic_macros (
-                    macro_id TEXT PRIMARY KEY,
-                    name TEXT UNIQUE NOT NULL,
+                    name TEXT PRIMARY KEY,
+                    macro_id TEXT NOT NULL,
                     description TEXT,
                     parameters_json TEXT NOT NULL,
                     steps_json TEXT NOT NULL,
@@ -51,7 +51,6 @@ class SemanticMacroStorage:
                     updated_at REAL NOT NULL
                 );
                 """)
-                conn.execute("CREATE INDEX IF NOT EXISTS idx_semantic_macros_name ON semantic_macros(name);")
         finally:
             conn.close()
 
@@ -66,17 +65,18 @@ class SemanticMacroStorage:
             with conn:
                 conn.execute("""
                 INSERT INTO semantic_macros (
-                    macro_id, name, description, parameters_json, steps_json, step_count, created_at, updated_at
+                    name, macro_id, description, parameters_json, steps_json, step_count, created_at, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(name) DO UPDATE SET
+                    macro_id = excluded.macro_id,
                     description = excluded.description,
                     parameters_json = excluded.parameters_json,
                     steps_json = excluded.steps_json,
                     step_count = excluded.step_count,
                     updated_at = excluded.updated_at;
                 """, (
-                    macro.macro_id,
                     macro.name.lower().strip().replace(" ", "_"),
+                    macro.macro_id,
                     macro.description,
                     params_json,
                     steps_json,

@@ -5474,3 +5474,17 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - For steps declaring `expected_value`, target element properties are evaluated before and after execution. Unmatched state assertions cleanly halt the playback pipeline without silent cascading errors.
 5. **Immutable ActionLog Auditing (Rule 2)**:
    - All playback initiations, step dispatches, adaptive coordinate corrections, assertion verdicts, and emergency halts are audited to `ActionLog` under tool `macro_playback`.
+
+
+## 147. Macro Variable Parameterization & Dynamic Template Invariants (Phase 62-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Parameter Schema Validation & Injection Prevention (Rule 1, `MACRO-04.1`, `MACRO-04.2`)**:
+   - Dynamic parameters (`{{param}}`) are validated against declared `MacroParameterDefinition` specifications (type, required status, and default values).
+   - Missing required parameters immediately abort execution with `MacroParameterError` prior to modifying system state or dispatching GUI inputs.
+2. **Tier 1 Tool Classification & Preview Verification (Rule 1, `MACRO-04.3`)**:
+   - `execute_semantic_macro` is registered with the Safety Registry strictly as a Tier 1 tool, generating clear previews showing the macro name, step count, and runtime parameters before user confirmation.
+3. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - Invoking `execute_semantic_macro` checks `guardian.is_halted` before template instantiation and at every sub-step during execution, guaranteeing hard halt within $< 25.0\text{ ms}$ SLA.
+4. **Immutable ActionLog Auditing (Rule 2)**:
+   - Every macro tool invocation, parameterized payload, and result status is recorded in `ActionLog` under tool `execute_semantic_macro`.

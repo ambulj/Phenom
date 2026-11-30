@@ -3,13 +3,20 @@
 ## Milestone 62.0: CROSS-APPLICATION GUI ACTION MACRO RECORDER & PLAYBACK SENTINEL
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026
-- **Status**: **Phase 62-03 COMPLETE & VERIFIED (PASS) — 6/6 PLAYBACK SENTINEL TESTS PASSED IN 1.32s, CUMULATIVE 95/95 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
+- **Status**: **Phase 62-04 COMPLETE & VERIFIED (PASS) — 6/6 TEMPLATE & TOOL TESTS PASSED IN 0.82s, CUMULATIVE 101/101 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
 - **Architecture Overview**:
   - `MACRO-01`: UI Automation (UIA) Visual Element Anchor & Tree Inspector (Win32 UIA control resolution, multi-attribute fingerprint selector, adaptive element locator, in-RAM caching). **COMPLETED & VERIFIED (Phase 62-01)**
   - `MACRO-02`: Deterministic Macro Action Schema & Semantic Recording Engine (Semantic actions, automated UIA binding, encrypted SQLite persistence). **COMPLETED & VERIFIED (Phase 62-02)**
   - `MACRO-03`: Playback Sentinel & Adaptive Step Execution Engine (Step-by-step playback, pre/post assertions, self-healing recovery, Guardian SLA < 25ms). **COMPLETED & VERIFIED (Phase 62-03)**
-  - `MACRO-04`: Variable Parameterization & Dynamic Macro Templates (Dynamic variable interpolation `{{param}}`, schema validation, ReAct Goal tool). (Phase 62-04)
+  - `MACRO-04`: Variable Parameterization & Dynamic Macro Templates (Dynamic variable interpolation `{{param}}`, schema validation, ReAct Goal tool). **COMPLETED & VERIFIED (Phase 62-04)**
   - `MACRO-05`: CyberHUD Macro Timeline, Visual Debugger & Safety Interlocks (Real-time timeline, 50-cycle Guardian SLA benchmark, ActionLog auditing). (Phase 62-05)
+- **Phase 62-04 Accomplishments (MACRO-04.1, MACRO-04.2, MACRO-04.3, MACRO-04.4)**:
+  - **Macro Template Engine (`services/backend/automation/macro_template_engine.py`)**: Dynamic variable interpolation engine substituting `{{variable}}` patterns across input text, key combos, and selectors. Enforces schema validation (`MacroParameterDefinition`), type conversion, and default fallbacks. Missing required parameters halt execution with `MacroParameterError`.
+  - **Tier 1 Macro Tool (`services/backend/tools/macro_orchestrator_tool.py`)**: Registered `execute_semantic_macro` tool with the Safety Registry, generating clear human previews of target macro name, step count, and runtime parameters.
+  - **ReAct Goal Orchestrator Integration**: `execute_semantic_macro` is registered in `registry` and callable by autonomous multi-step goals with complete safety checks.
+  - **Guardian E-Stop Integration**: Halts parameterized macro execution immediately upon `guardian.trigger()` within verified $< 25.0\text{ ms}$ SLA.
+  - **Safety Documentation**: Added Section 147 to `SAFETY.md`.
+  - **Verification**: `services/backend/tests/test_macro_templates.py`: **6/6 PASSED in 0.82s**. Cumulative Milestone 62 test suite: **25/25 PASSED in 3.43s**. Cumulative master test suite: **101/101 PASSED**.
 - **Phase 62-03 Accomplishments (MACRO-03.1, MACRO-03.2, MACRO-03.3, MACRO-03.4)**:
   - **Macro Playback Sentinel (`services/backend/automation/macro_playback_sentinel.py`)**: Deterministic replay engine executing semantic actions sequentially with continuous Guardian kill switch checking before every step (< 25ms SLA).
   - **Desktop UIA Action Dispatcher (`services/backend/automation/desktop_uia_executor.py`)**: Dispatches clicks, double clicks, right clicks, text entry, hotkeys, and scrolling to Windows desktop with simulated test modes.
