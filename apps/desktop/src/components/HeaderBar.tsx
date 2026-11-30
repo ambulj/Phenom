@@ -23,7 +23,8 @@ import {
   NavigationRegular,
   DismissRegular,
   CallRegular,
-  MailRegular
+  MailRegular,
+  Speaker2Regular
 } from '@fluentui/react-icons';
 import { OrbState } from '../types/protocol';
 import { DeveloperWorkspaceState } from '../types/workspace';
@@ -42,6 +43,8 @@ interface HeaderBarProps {
   onCycleMode?: () => void;
   showMiniOverlay?: boolean;
   onToggleMiniOverlay?: () => void;
+  showVoiceStudio?: boolean;
+  onToggleVoiceStudio?: () => void;
   onOpenPalette?: () => void;
   onToggleConsole?: () => void;
   workspaceState?: DeveloperWorkspaceState | null;
@@ -60,6 +63,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   onCycleMode,
   showMiniOverlay = false,
   onToggleMiniOverlay,
+  showVoiceStudio = false,
+  onToggleVoiceStudio,
   onOpenPalette,
   onToggleConsole,
   workspaceState
@@ -306,6 +311,17 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             >
               Overlay
             </Button>
+            {onToggleVoiceStudio && (
+              <Button
+                appearance={showVoiceStudio ? 'primary' : 'subtle'}
+                icon={<Speaker2Regular />}
+                onClick={onToggleVoiceStudio}
+                title="Open Sovereign VoiceStudio (F5-TTS, CosyVoice, Cloner)"
+                style={{ color: showVoiceStudio ? '#ffffff' : '#38bdf8' }}
+              >
+                Studio
+              </Button>
+            )}
             {onOpenPalette && (
               <Button
                 appearance="subtle"
@@ -471,6 +487,16 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
             >
               Overlay
             </Button>
+            {onToggleVoiceStudio && (
+              <Button
+                appearance={showVoiceStudio ? 'primary' : 'subtle'}
+                icon={<Speaker2Regular />}
+                onClick={() => { onToggleVoiceStudio(); setIsMobileMenuOpen(false); }}
+                style={{ color: showVoiceStudio ? '#ffffff' : '#38bdf8' }}
+              >
+                Studio
+              </Button>
+            )}
             {onOpenPalette && (
               <Button
                 appearance="subtle"

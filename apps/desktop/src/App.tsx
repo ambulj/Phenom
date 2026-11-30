@@ -1222,6 +1222,8 @@ export const App: React.FC = () => {
         showMiniOverlay={showMiniOverlay}
 
         onToggleMiniOverlay={() => setShowMiniOverlay((prev) => !prev)}
+        showVoiceStudio={showVoiceStudio}
+        onToggleVoiceStudio={() => setShowVoiceStudio((prev) => !prev)}
         workspaceState={workspaceState}
 
       />
