@@ -103,6 +103,11 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   const [diagnosticsRunning, setDiagnosticsRunning] = useState<boolean>(false);
   const [diagnosticsResult, setDiagnosticsResult] = useState<any>(null);
 
+  // NVIDIA API Key state (stored in Credential Manager + .env.enc)
+  const [nvidiaKeyInput, setNvidiaKeyInput] = useState<string>('');
+  const [hasNvidiaKey, setHasNvidiaKey] = useState<boolean>(false);
+  const [nvidiaSaveMsg, setNvidiaSaveMsg] = useState<string>('');
+
   // Load initial settings & statuses
   useEffect(() => {
     // 1. Load System Settings
@@ -132,6 +137,14 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         if (data.remote_url) setVaultRemoteUrl(data.remote_url);
       })
       .catch((err) => console.error('Error loading vault status:', err));
+
+    // 4. Load Credential presence flags (never raw secrets)
+    apiFetch('/api/system/credentials/status')
+      .then((res) => res.json())
+      .then((data) => {
+        if (typeof data.has_nvidia_key === 'boolean') setHasNvidiaKey(data.has_nvidia_key);
+      })
+      .catch(() => {});
 
     // 4. Load Workspace Status
     apiFetch('/api/workspace/status')
@@ -694,14 +707,62 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     Cloud Model Tier
                   </label>
                   <Select
-                    value={settings.cloud_model || 'meta/llama-3.1-70b-instruct'}
+                    value={settings.cloud_model || 'nvidia/nemotron-3.5-bolt-e4b'}
                     onChange={(e) => updateSetting('cloud_model', e.target.value)}
                     style={{ width: '100%' }}
                   >
+                    <option value="nvidia/nemotron-3.5-bolt-e4b">NVIDIA Nemotron 3.5 Bolt E4B (Default Fallback)</option>
                     <option value="meta/llama-3.1-70b-instruct">Meta Llama 3.1 70B Instruct (build.nvidia.com)</option>
                     <option value="nvidia/nemotron-4-340b-instruct">NVIDIA Nemotron 4 340B Instruct (High Capacity)</option>
                     <option value="meta/llama-3.3-70b-instruct">Meta Llama 3.3 70B Instruct (Latest)</option>
                   </Select>
+                </div>
+
+                <div>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
+                    <label style={{ fontSize: 12, color: '#94a3b8' }}>
+                      NVIDIA API Key (Credential Manager + AES-256 .env.enc)
+                    </label>
+                    <Badge appearance="tint" color={hasNvidiaKey ? 'success' : 'warning'}>
+                      {hasNvidiaKey ? 'Configured' : 'Not Set'}
+                    </Badge>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <Input
+                      type="password"
+                      placeholder="nvapi-..."
+                      value={nvidiaKeyInput}
+                      onChange={(_, d) => setNvidiaKeyInput(d.value)}
+                      style={{ flex: 1 }}
+                    />
+                    <Button
+                      appearance="primary"
+                      disabled={!nvidiaKeyInput.trim()}
+                      onClick={async () => {
+                        setNvidiaSaveMsg('');
+                        try {
+                          const res = await apiFetch('/api/system/credentials', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ nvidia_api_key: nvidiaKeyInput.trim() })
+                          });
+                          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                          setHasNvidiaKey(true);
+                          setNvidiaKeyInput('');
+                          setNvidiaSaveMsg('Saved securely to Windows Credential Manager & .env.enc');
+                        } catch (err) {
+                          setNvidiaSaveMsg('Failed to save NVIDIA API key');
+                        }
+                      }}
+                    >
+                      Save Key
+                    </Button>
+                  </div>
+                  {nvidiaSaveMsg && (
+                    <div style={{ fontSize: 11, color: nvidiaSaveMsg.startsWith('Failed') ? '#fca5a5' : '#86efac', marginTop: 4 }}>
+                      {nvidiaSaveMsg}
+                    </div>
+                  )}
                 </div>
               </div>
             </div>

@@ -5619,6 +5619,13 @@ from pydantic import BaseModel
 from services.backend.security.credential_store import credential_store
 from services.backend.packaging.crash_reporter import crash_reporter
 
+# Preload persisted credentials from Windows Credential Manager / .env.enc into os.environ
+for _cred_key in ("NVIDIA_API_KEY", "TELEGRAM_BOT_TOKEN", "TELEGRAM_OWNER_ID", "GOOGLE_CALENDAR_TOKEN"):
+    if not os.environ.get(_cred_key):
+        _val = credential_store.get_secret(_cred_key)
+        if _val:
+            os.environ[_cred_key] = _val
+
 
 @app.get("/api/system/crash-logs/export", dependencies=[Depends(verify_session_token)])
 async def export_sanitized_crash_logs():

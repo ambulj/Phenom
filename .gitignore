@@ -7,6 +7,7 @@ __pycache__/
 dist/
 release/
 apps/desktop/release/
+apps/desktop/release-dist/
 .cache/
 user_data/
 vault/
