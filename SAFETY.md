@@ -5393,3 +5393,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - Active suggestions and broadcasts evaluate `guardian.is_halted`. If engaged, broadcasts are suppressed and active state is cleared in $< 25\text{ ms}$ SLA.
 5. **Immutable ActionLog Auditing (Rule 2)**:
    - Proposal broadcasts, user dismissals, and mute actions are audited to `ActionLog` under tool `copilot_router`.
+
+
+## 142. Proactive Orchestrator Handoff & Voice Affirmation Invariants (Phase 61-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Explicit Acceptance Hand-off Invariant (Rule 1, `COPILOT-04.1`)**:
+   - Only upon explicit user click ("Accept & Run") or verified voice affirmation does `HandoffManager` dispatch the goal.
+   - Goals handed off from proactive suggestions are explicitly tagged with `source="proactive"` in `ReActGoalOrchestrator` and throughout all subsequent tool telemetry and logs.
+2. **Voice Affirmation Confidence Gate (`COPILOT-04.2`)**:
+   - Spoken inputs while an ambient suggestion banner is displayed are evaluated against affirmative and rejection lexicons with a strict $\ge 0.60$ confidence gate.
+   - Low-confidence transcripts ($< 0.60$) or unrelated speech are safely ignored, preventing accidental goal execution from ambient noise or room conversation.
+3. **Seamless Goal Mode Activation (`COPILOT-04.3`)**:
+   - Upon handoff acceptance, the proactive suggestion banner is dismissed and the desktop UI automatically opens and focuses the Goal Mode panel via `goal.open_panel` and `copilot.accepted` WebSocket messages.
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - Handoff dispatch and voice affirmation evaluate `guardian.is_halted` prior to initiating any orchestrator tasks. If Guardian is engaged, handoff is halted within verified $< 25\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - Every proposal acceptance, orchestrator handoff, voice affirmation, and voice rejection is recorded in `ActionLog` under tools `copilot_handoff` and `voice_affirmation`.

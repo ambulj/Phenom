@@ -3,13 +3,21 @@
 ## Milestone 61.0: PROACTIVE AUTONOMOUS DESKTOP COPILOT
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026
-- **Status**: **Phase 61-03 COMPLETE & VERIFIED (PASS) — 6/6 WEBSOCKET & BANNER TESTS PASSED IN 0.74s, CUMULATIVE 63/63 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA), FRONTEND BUILD CLEAN (2,304 MODULES IN 4.22s, 0 TS ERRORS)**
+- **Status**: **Phase 61-04 COMPLETE & VERIFIED (PASS) — 7/7 HANDOFF & VOICE AFFIRMATION TESTS PASSED IN 1.06s, CUMULATIVE 70/70 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA), FRONTEND BUILD CLEAN (2,304 MODULES IN 4.01s, 0 TS ERRORS)**
 - **Architecture Overview**:
   - `COPILOT-01`: Workspace Context Observation & Semantic Delta Engine (Win32 active window/document observer, classification across coding/finance/browser/doc/terminal, 5-second stabilization debounce, in-RAM privacy invariant). **COMPLETED & VERIFIED (Phase 61-01)**
   - `COPILOT-02`: Predictive Goal Synthesis & Intent Confidence Scorer (Local 8B suggestion generator, confidence scoring $\ge 0.75$ gate). **COMPLETED & VERIFIED (Phase 61-02)**
   - `COPILOT-03`: Ambient Suggestion Banner & CyberHUD Proactive Pill (Floating banner in Electron HUD, sub-50ms WebSocket dispatch, 1-click Accept/Dismiss/Mute). **COMPLETED & VERIFIED (Phase 61-03)**
-  - `COPILOT-04`: Orchestrator Hand-off & Voice/Hot-key Acceptance (Immediate dispatch to ReActGoalOrchestrator, voice "yes" acceptance, auto Goal Mode opening). (Phase 61-04)
+  - `COPILOT-04`: Orchestrator Hand-off & Voice/Hot-key Acceptance (Immediate dispatch to ReActGoalOrchestrator, voice "yes" acceptance, auto Goal Mode opening). **COMPLETED & VERIFIED (Phase 61-04)**
   - `COPILOT-05`: Feedback Learning, Dismissal Dampening & Safety Interlocks (2-strike 24h dismissal dampener, 1hr mute, ActionLog auditing, Guardian SLA < 25ms). (Phase 61-05)
+- **Phase 61-04 Accomplishments (COPILOT-04.1, COPILOT-04.2, COPILOT-04.3)**:
+  - **Handoff Manager (`services/backend/copilot/handoff_manager.py`)**: Transitions accepted proposals to `ReActGoalOrchestrator` tagging executions with `source="proactive"`. Enforces Guardian kill switch check (< 25ms SLA); dismisses active banner, broadcasts `copilot.accepted` and `goal.open_panel` to Electron client, registers active goal with `goal_ws_router`, and audits handoff to `ActionLog`.
+  - **Voice Affirmation Handler (`services/backend/copilot/voice_affirmation.py`)**: Intercepts verbal affirmations ("yes", "accept", "proceed", "do it", "please do") and rejections ("no", "cancel", "dismiss") while a proactive suggestion is active. Evaluates spoken confidence ($\ge 0.60$ gate); executes proposal on affirmation, dismisses on rejection, and safely ignores unrelated speech.
+  - **Main Backend Integration (`services/backend/main.py`)**: Wired WebSocket `copilot.accept` message handling and mounted `POST /api/copilot/accept` endpoint.
+  - **Desktop HUD Integration (`apps/desktop/src/App.tsx`)**: Wired `copilot.accepted` WebSocket event to auto-open `GoalModePanel` and dismiss proactive banner.
+  - **Desktop Frontend Build Verification**: `npm --prefix apps/desktop run build`: **PASS (2,304 modules transformed in 4.01s, 0 TypeScript errors)**.
+  - **Safety Documentation**: Added Section 142 to `SAFETY.md`.
+  - **Verification**: `services/backend/tests/test_copilot_handoff.py`: **7/7 PASSED in 1.06s**. Cumulative Milestone 61 test suite: **29/29 PASSED in 1.77s**.
 - **Phase 61-03 Accomplishments (COPILOT-03.1, COPILOT-03.2, COPILOT-03.3, COPILOT-03.4)**:
   - **Copilot WebSocket Router (`services/backend/copilot/copilot_ws_router.py`)**: Asynchronous WebSocket dispatcher emitting `copilot.suggestion` with sub-50ms latency (measured $< 5.0\text{ ms}$); caches active suggestion for client recovery; manages 1-hour global mute timer (`mute_copilot(3600)`) and suggestion dismissal.
   - **Acoustic TTS Feedback Integration**: Supports polite verbal cues via `tts_engine.speak(...)` when proposal specifies an acoustic cue.

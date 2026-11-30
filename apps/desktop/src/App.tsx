@@ -626,6 +626,9 @@ export const App: React.FC = () => {
             setShowGoalModePanel(true);
           } else if (mtype === 'copilot.suggestion') {
             setCopilotSuggestion(payload as ProactiveSuggestionItem);
+          } else if (mtype === 'copilot.accepted') {
+            setCopilotSuggestion(null);
+            setShowGoalModePanel(true);
           } else if (mtype === 'copilot.dismissed') {
             setCopilotSuggestion(null);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
@@ -2144,10 +2147,11 @@ export const App: React.FC = () => {
         suggestion={copilotSuggestion}
         onAccept={(sug) => {
           setCopilotSuggestion(null);
+          setShowGoalModePanel(true);
           if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
             wsRef.current.send(JSON.stringify({
               type: 'copilot.accept',
-              payload: { suggestion: sug }
+              payload: { suggestion_id: sug.suggestion_id, suggestion: sug }
             }));
           }
         }}

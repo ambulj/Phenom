@@ -2549,6 +2549,17 @@ async def websocket_endpoint(websocket: WebSocket):
                 }))
                 continue
 
+            if mtype == "copilot.accept":
+                from services.backend.copilot.handoff_manager import handoff_manager
+                target_sug_id = payload.get("suggestion_id", "")
+                res = await handoff_manager.accept_suggestion(target_sug_id)
+                await websocket.send_text(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": "copilot.accept_response",
+                    "payload": res.model_dump()
+                }))
+                continue
+
             if mtype == "copilot.dismiss":
                 from services.backend.copilot.copilot_ws_router import dismiss_suggestion
                 target_sug_id = payload.get("suggestion_id", "")
@@ -3981,6 +3992,14 @@ async def list_goals_endpoint(limit: int = 50):
 async def get_active_copilot_suggestion():
     from services.backend.copilot.copilot_ws_router import get_active_suggestion
     return get_active_suggestion()
+
+@app.post("/api/copilot/accept", dependencies=[Depends(verify_session_token)])
+@app.post("/copilot/accept", dependencies=[Depends(verify_session_token)])
+async def accept_copilot_suggestion_endpoint(body: Dict[str, Any] = Body(...)):
+    from services.backend.copilot.handoff_manager import handoff_manager
+    target_sug_id = body.get("suggestion_id", "")
+    res = await handoff_manager.accept_suggestion(target_sug_id)
+    return res.model_dump()
 
 
 
