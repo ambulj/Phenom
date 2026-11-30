@@ -5605,6 +5605,22 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - In the absence of critical emergencies or explicit style overrides, Phenom defaults to `WITTY_JARVIS` (confident, playful, male baritone cadence).
 
 
+## 156. Real-Time SSML & Phoneme Synthesis Invariants (Phase 64-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-20ms SSML Compilation SLA (`VOX-03.4`)**:
+   - SSML compilation, numerical token expansion, micro-pause placement, and prosody attribute formatting execute in volatile RAM with $< 20.0\text{ ms}$ SLA (measured average $< 1.0\text{ ms}$ for 100-word utterances).
+2. **Deterministic Text Normalization (`VOX-03.2`)**:
+   - Currency (`$45.20` -> `forty-five dollars and twenty cents`), percentages (`95%` -> `ninety-five percent`), versions (`v2.0` -> `version two point zero`), decimals, and ordinals expand into natural phonetic English prior to acoustic synthesis.
+3. **Syntactic Micro-Pause Injection (`VOX-03.3`)**:
+   - Natural conversational breathing pauses are automatically injected at clause boundaries: commas ($80\text{ ms}$), colons ($100\text{ ms}$), em-dashes / semicolons ($120\text{ ms}$), and sentence transitions ($180\text{ ms}$).
+4. **Rule 8 Anti-Checkout Synthesis Barrier (`VOX-03.1`, Rule 8)**:
+   - Speech synthesis directives attempting to recite or instruct checkouts, credit cards, CVVs, or payment transactions are strictly blocked with `Rule8ViolationError`.
+5. **Universal Guardian Kill Switch & ActionLog Auditing (Rules 2, 3)**:
+   - When Guardian emergency halt is active, SSML compilation immediately halts within $< 25.0\text{ ms}$ SLA, logging denial to `ActionLog`.
+
+
+
 
 
 

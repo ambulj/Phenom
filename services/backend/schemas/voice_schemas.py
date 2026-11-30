@@ -49,3 +49,15 @@ class ProsodyConfig(BaseModel):
     warmth: float = Field(default=0.5, ge=0.0, le=1.0, description="Lower harmonic resonance factor")
     breathiness: float = Field(default=0.2, ge=0.0, le=1.0, description="Aspiration / high-frequency air texture")
     emphasis_level: float = Field(default=0.5, ge=0.0, le=1.0, description="Dynamic pitch peak inflection factor")
+
+
+class SSMLCompilationResult(BaseModel):
+    """Result of SSML compilation containing W3C markup, normalized text, and stats."""
+    raw_text: str
+    normalized_text: str
+    ssml_markup: str
+    pause_count: int
+    emphasis_count: int
+    compilation_time_ms: float
+    prosody: ProsodyConfig
+
