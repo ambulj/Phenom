@@ -1,5 +1,25 @@
 # HANDOFF.md
 
+## Milestone 61.0: PROACTIVE AUTONOMOUS DESKTOP COPILOT
+- **Branch**: `hardening/pass-1`
+- **Date**: November 30, 2026
+- **Status**: **Phase 61-01 COMPLETE & VERIFIED (PASS) — 8/8 OBSERVER & DELTA DETECTOR TESTS PASSED IN 0.36s, CUMULATIVE 49/49 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
+- **Architecture Overview**:
+  - `COPILOT-01`: Workspace Context Observation & Semantic Delta Engine (Win32 active window/document observer, classification across coding/finance/browser/doc/terminal, 5-second stabilization debounce, in-RAM privacy invariant). **COMPLETED & VERIFIED (Phase 61-01)**
+  - `COPILOT-02`: Predictive Goal Synthesis & Intent Confidence Scorer (Local 8B suggestion generator, confidence scoring $\ge 0.75$ gate). (Phase 61-02)
+  - `COPILOT-03`: Ambient Suggestion Banner & CyberHUD Proactive Pill (Floating banner in Electron HUD, sub-50ms WebSocket dispatch, 1-click Accept/Dismiss/Mute). (Phase 61-03)
+  - `COPILOT-04`: Orchestrator Hand-off & Voice/Hot-key Acceptance (Immediate dispatch to ReActGoalOrchestrator, voice "yes" acceptance, auto Goal Mode opening). (Phase 61-04)
+  - `COPILOT-05`: Feedback Learning, Dismissal Dampening & Safety Interlocks (2-strike 24h dismissal dampener, 1hr mute, ActionLog auditing, Guardian SLA < 25ms). (Phase 61-05)
+- **Phase 61-01 Accomplishments (COPILOT-01.1, COPILOT-01.2, COPILOT-01.3, COPILOT-01.4)**:
+  - **Copilot Schemas (`services/backend/schemas/copilot_schemas.py`)**: Pydantic models for `WorkspaceContext`, `WorkspaceCategory`, `DeltaType`, `ContextTransitionEvent`, and `ProactiveSuggestion`.
+  - **Workspace Observer (`services/backend/copilot/workspace_observer.py`)**: Polling of foreground window, process executable, and active document hints in volatile RAM. Sub-50ms query latency SLA verified (measured $< 5.0\text{ ms}$). Zero disk writes (Rule 4).
+  - **Semantic Delta Detector (`services/backend/copilot/delta_detector.py`)**: Evaluates context shifts and enforces a 5-second stabilization debounce; suppresses rapid window-cycling (Alt+Tab flickering) and emits `ContextTransitionEvent` once the user remains settled on a new context for $\ge 5.0\text{s}$.
+  - **Guardian E-Stop Integration**: Halts active tracking in $< 1.0\text{ ms}$ ($< 25.0\text{ ms}$ SLA) and purges internal context buffers.
+  - **Safety Documentation**: Added Section 139 to `SAFETY.md`.
+  - **Verification**: `services/backend/tests/test_copilot_observer.py`: **8/8 PASSED in 0.36s**. Cumulative master test suite: **49/49 PASSED**.
+
+---
+
 ## Milestone 60.0: AUTONOMOUS MULTI-STEP ReAct GOAL ORCHESTRATOR
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026

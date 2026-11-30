@@ -5344,3 +5344,19 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - Private context injection forces execution routing locally onto `local-llama-8b`, guaranteeing zero cloud transit of recalled private memories.
 3. **Full ActionLog Auditing (Rule 2)**:
    - Every context recall, query token set, injection decision, or cloud block is audited to `ActionLog` under tool `context_injector`.
+
+
+## 139. Workspace Context Observation & Semantic Delta Invariants (Phase 61-01)
+
+### 1. Invariants & Safety Guarantees
+1. **In-RAM Volatile Observation Invariant (`COPILOT-01.4`, Rule 4)**:
+   - Polling of active foreground window metadata, window titles, process executables, and document hints is executed strictly in volatile RAM (`WorkspaceContext`).
+   - Zero screen captures, raw window pixel arrays, or private file contents are written to disk, telemetry logs, or cloud endpoints during background observation.
+2. **5-Second Stabilization Debounce Invariant (`COPILOT-01.3`)**:
+   - Semantic delta detection enforces a strict 5.0-second stabilization window before emitting a `ContextTransitionEvent`.
+   - Rapid window switching (Alt+Tab, taskbar cycling) within the debounce window suppresses proactive suggestion synthesis, preventing suggestion fluttering and notification spam.
+3. **Sub-50ms Polling Latency SLA (`COPILOT-01.1`)**:
+   - Win32 API calls (`GetForegroundWindow`, `GetWindowText`, `GetWindowThreadProcessId`) execute with verified query latency $< 50.0\text{ ms}$ (measured $< 5.0\text{ ms}$).
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - Upon Guardian kill switch activation (`guardian.trigger()`), `WorkspaceObserver` immediately suspends active tracking and returns an idle sentinel (`Guardian Halted`).
+   - `SemanticDeltaDetector` resets all pending and stable context states immediately within $< 25\text{ ms}$ SLA.
