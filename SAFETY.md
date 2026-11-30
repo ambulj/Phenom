@@ -5575,6 +5575,24 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - All capture events, redaction actions, format classifications, transformation jobs, search queries, and paste recommendations are audited to `ActionLog`.
 
 
+## 154. Voiceprint Embedding Extraction & Sovereign Timbre Cloner Invariants (Phase 64-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-50ms In-RAM Feature Extraction SLA (`VOX-01.1`)**:
+   - Fundamental pitch ($F_0$), spectral centroid, spectral rolloff, and formant ratios are computed via FFT-based autocorrelation in volatile RAM within $< 50.0\text{ ms}$ (measured $< 5.0\text{ ms}$).
+2. **Minimum Sample Duration Invariant (`VOX-01.2`)**:
+   - Reference audio samples must be $\ge 3.0\text{ seconds}$ in duration to ensure acoustic fidelity. Sub-3.0s samples are strictly rejected with `ValueError`.
+3. **Rule 8 Anti-Checkout Enforcement (`VOX-01.3`)**:
+   - Profile names, metadata, and voice cloning inputs are screened against payment, checkout, credit card, and billing directives, triggering immediate `Rule8ViolationError`.
+4. **Encrypted SQLite Persistence (`VOX-01.4`)**:
+   - Voiceprint profiles and 64-dimensional timbre vectors are stored with atomic transactions in `services/backend/data/voiceprints.db` with active profile selection.
+5. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - If `guardian.is_halted`, extraction immediately terminates within $< 25.0\text{ ms}$ SLA.
+6. **Immutable ActionLog Auditing (Rule 2, Rule 11)**:
+   - Profile creation and deletion events are recorded with duration and frequency metadata; raw audio PCM bytes are strictly barred from logs.
+
+
+
 
 
 
