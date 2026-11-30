@@ -5615,6 +5615,7 @@ async def complete_system_setup():
     return {"status": "ok", "first_run_completed": True}
 
 
+from pydantic import BaseModel
 from services.backend.security.credential_store import credential_store
 from services.backend.packaging.crash_reporter import crash_reporter
 
