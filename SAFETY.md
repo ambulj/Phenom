@@ -5258,3 +5258,23 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - No tool is invoked directly. Every tool call inside a goal loop is routed through `safety_engine.execute_tool(...)`. Tier 3 tools remain blocked by construction.
 6. **Immutable ActionLog Auditing (Rule 2, `GOAL-06.3`)**:
    - Goal start, step, tool dispatch, observation, spin abort, stuck transition, and completion are audited in `ActionLog`.
+
+
+## 134. Sub-Goal Decomposition, Concurrency & Checkpoint Invariants (Phase 60-02)
+
+### 1. Invariants & Safety Guarantees
+1. **DAG Cycle Prevention & Graph Sanitization (`GOAL-02.1`)**:
+   - Every decomposed sub-goal list is validated via depth-first search (DFS) topological cycle detection.
+   - Any cyclic dependency edges are automatically purged prior to execution, preventing circular deadlocks.
+2. **Deterministic Wave Parallelization (`GOAL-02.2`)**:
+   - Independent sub-goals are dispatched concurrently using `asyncio.gather`.
+   - Dependent sub-goals strictly block until all predecessor sub-goals transition to `GoalStatus.COMPLETED`.
+   - If any predecessor fails, dependent sub-goals are deterministically failed without executing downstream actions.
+3. **Thread-Safe State Synchronization**:
+   - All state updates to `GoalState.steps`, `GoalState.current_step_index`, and status mutations are synchronized via `asyncio.Lock` to eliminate race conditions across concurrent workers.
+4. **Crash-Resilient Atomic Checkpointing (`GOAL-02.3`, Rule 2)**:
+   - Checkpoints are committed to SQLite with WAL mode (`goal_checkpoints` table) immediately after each sub-goal completes.
+   - On goal resumption or application restart, already completed sub-goals are loaded directly from SQLite, skipping redundant execution and preventing duplicate tool invocations.
+5. **Guardian Emergency Halt SLA (< 25ms SLA, Rule 3)**:
+   - Pre-execution and intra-wave execution check `guardian.is_halted`.
+   - Halts all parallel workers in $< 25\text{ ms}$ SLA.

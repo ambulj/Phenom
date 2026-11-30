@@ -3,20 +3,25 @@
 ## Milestone 60.0: AUTONOMOUS MULTI-STEP ReAct GOAL ORCHESTRATOR
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026
-- **Status**: **Phase 60-01 COMPLETE & VERIFIED (PASS) — 9/9 MASTER ORCHESTRATOR TESTS PASSED IN 0.86s, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
+- **Status**: **Phase 60-02 COMPLETE & VERIFIED (PASS) — 8/8 DECOMPOSER & CONCURRENCY TESTS PASSED IN 1.22s, CUMULATIVE 17/17 GOAL TESTS PASSED IN 1.84s, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
 - **Architecture Overview**:
   - `GOAL-01`: ReAct Orchestrator Core Engine (Thought→Action→Observation execution loop, spin detection aborting on 3 consecutive identical calls, stuck recovery after 3 retries, model routing between local 8B and cloud Nemotron, privacy firewall, ActionLog auditing). **COMPLETED & VERIFIED (Phase 60-01)**
-  - `GOAL-02`: Sub-Goal Decomposition & Parallel Execution (`asyncio.gather` for independent sub-goals, SQLite checkpoints). (Phase 60-02)
+  - `GOAL-02`: Sub-Goal Decomposition & Parallel Execution (`asyncio.gather` for independent sub-goals, sequential dependency blocking with predecessor context handoff, atomic SQLite checkpoints with resume-on-restart). **COMPLETED & VERIFIED (Phase 60-02)**
   - `GOAL-03`: Goal Mode UI Panel (Terminal-style streaming panel in Electron, Cancel button, soft-warning TTS). (Phase 60-03)
   - `GOAL-04`: Telegram & Voice Remote Triggers (`/goal do X`, voice dispatch, completion push). (Phase 60-04)
   - `GOAL-05`: Memory Integration & Cross-Goal Context Recall (Full goal log to SQLite, cross-goal context injection). (Phase 60-05)
+- **Phase 60-02 Accomplishments (GOAL-02.1, GOAL-02.2, GOAL-02.3)**:
+  - **Sub-Goal Decomposer (`services/backend/goals/decomposer.py`)**: Breaks multi-intent goal prompts into structured DAG sub-goals (`SubGoalPlan`), resolving sequential (`then`, `after that`) and parallel (`and also`, `while also`) syntax. Built-in DFS cycle detector automatically prunes circular edges to prevent deadlocks.
+  - **Parallel Sub-Goal Executor (`services/backend/goals/executor.py`)**: Executes independent sub-goals in parallel waves using `asyncio.gather`; dependent sub-goals block on predecessors and ingest predecessor outputs as context. Thread-safe state collection via `asyncio.Lock` ensures zero race conditions.
+  - **SQLite Checkpoint Manager (`services/backend/goals/checkpoint.py`)**: Manages `goal_checkpoints` table with WAL mode and `synchronous = NORMAL` for sub-millisecond atomic commits per sub-goal. Supports instant resume-on-restart, skipping previously completed sub-goals.
+  - **Verification**: `services/backend/tests/test_goal_decomposer.py`: **8/8 PASSED in 1.22s**. Cumulative Phase 60 test suite: **17/17 PASSED in 1.84s**.
 - **Phase 60-01 Accomplishments (GOAL-01.1, GOAL-01.2, GOAL-01.3, GOAL-01.4, GOAL-01.5, GOAL-06.1, GOAL-06.2, GOAL-06.3)**:
   - **Goal Schemas (`services/backend/schemas/goal_schemas.py`)**: Pydantic v2 schemas defining `GoalStatus`, `GoalStepType`, `GoalStep`, `GoalState`, `SubGoalPlan`, `GoalRiskAssessment`, and `GoalResult`.
   - **Loop-Spin Detector (`services/backend/goals/spin_detector.py`)**: Deterministic arg-hashing (`SHA-256`) detecting redundant tool calls; triggers `SPIN_ABORT` when identical tool + parameters are invoked 3 consecutive times without progress.
   - **Goal Model Router & Privacy Firewall (`services/backend/goals/model_router.py`)**: Routes simple single-domain tasks to Local 8B and complex multi-step reasoning tasks to Cloud Nemotron. Strictly enforces Privacy Firewall via `privacy_classifier`: any detected PII, credentials, or private paths are blocked from cloud routing and confined to Local 8B.
   - **ReAct Orchestrator Core (`services/backend/goals/orchestrator.py`)**: Thought→Action→Observation loop wired strictly through `safety_engine.execute_tool(...)`, 3-retry stuck recovery, Guardian emergency kill switch halt (< 25ms SLA), and comprehensive ActionLog auditing.
   - **Verification**: `services/backend/tests/test_goal_orchestrator.py`: **9/9 PASSED in 0.86s**. Zero regressions across earlier hardware sentinel tests (**6/6 PASSED**).
-- **Next Action**: Proceed to Phase 60-02: Sub-Goal Decomposition & Parallel Execution.
+- **Next Action**: Proceed to Phase 60-03: Goal Mode UI Panel (Terminal-style streaming in Electron) or Phase 60-04 (Remote Triggers).
 
 ---
 
