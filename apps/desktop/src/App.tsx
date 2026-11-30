@@ -98,6 +98,8 @@ import { ToolFoundryHUD } from './components/CyberHUD/ToolFoundryHUD';
 import { SensoryPresenceHUD } from './components/CyberHUD/SensoryPresenceHUD';
 import { VoiceStudioHUD } from './components/CyberHUD/VoiceStudioHUD';
 import { SpatialWorkspaceHUD } from './components/CyberHUD/SpatialWorkspaceHUD';
+import { ToastNotificationHUD, ToastMessage, ToastType } from './components/CyberHUD/ToastNotificationHUD';
+import { NotFoundFallback } from './components/CyberHUD/NotFoundFallback';
 import { CyberCommandCenterHUD } from './components/CyberHUD/CyberCommandCenterHUD';
 import { WorkflowBatchApprovalCard } from './components/CyberHUD/WorkflowBatchApprovalCard';
 import { DataPipeDiffPreviewCard } from './components/CyberHUD/DataPipeDiffPreviewCard';
@@ -146,6 +148,16 @@ export const App: React.FC = () => {
   const [isStreaming, setIsStreaming] = useState<boolean>(false);
 
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequestPayload | null>(null);
+  const [toasts, setToasts] = useState<ToastMessage[]>([]);
+
+  const addToast = (type: ToastType, title: string, message?: string, durationMs?: number) => {
+    const id = `toast_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
+    setToasts((prev) => [...prev, { id, type, title, message, durationMs }]);
+  };
+
+  const dismissToast = (id: string) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  };
 
   const [learnedRules, setLearnedRules] = useState<LearnedRuleItem[]>([]);
 
@@ -391,6 +403,7 @@ export const App: React.FC = () => {
       ws.onopen = () => {
 
         setIsConnected(true);
+        addToast('success', 'Neural Link Established', 'Connected to Phenom sovereign local backend.');
 
       };
 
@@ -725,6 +738,7 @@ export const App: React.FC = () => {
 
       ws.onclose = (event) => {
         setIsConnected(false);
+        addToast('error', 'Neural Link Severed', 'Attempting automatic reconnection to local backend...');
         if (event.code === 4401 && !token) {
           console.warn('[Phenom] Connection rejected: No session token available.');
           return;
@@ -2607,6 +2621,14 @@ export const App: React.FC = () => {
 
         )}
 
+        {/* Custom 404 Route Fallback */}
+        {activePanel && !['dashboard', 'history', 'action_log', 'rules', 'approvals', 'settings', 'live_view', 'swarm', 'knowledge_matrix'].includes(activePanel) && (
+          <NotFoundFallback
+            invalidPath={activePanel}
+            onReturnHome={() => setActivePanel(null)}
+          />
+        )}
+
       </div>
 
 
@@ -2645,6 +2667,9 @@ export const App: React.FC = () => {
           />
         </div>
       )}
+
+      {/* Real-Time Toast Notification System */}
+      <ToastNotificationHUD toasts={toasts} onDismiss={dismissToast} />
 
     </div>
 

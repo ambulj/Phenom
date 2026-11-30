@@ -63,6 +63,16 @@ class VoiceStudioEngine:
             {"id": "calm_companion", "name": "Calm Sovereign", "gender": "neutral", "engine": "voicestudio_builtin"},
         ]
 
+    def _is_daemon_listening(self) -> bool:
+        """Quickly probes if local loopback daemon port is active (<20ms) before HTTP attempt."""
+        import socket
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.settimeout(0.02)
+                return s.connect_ex(("127.0.0.1", self.DEFAULT_PORT)) == 0
+        except Exception:
+            return False
+
     def check_health(self) -> Dict[str, Any]:
         """
         Queries local VoiceStudio service health on 127.0.0.1:3900.
@@ -74,20 +84,20 @@ class VoiceStudioEngine:
             raise RuntimeError("VoiceStudio check aborted: Guardian emergency stop engaged.")
 
         t0 = time.perf_counter()
-        endpoint = f"{self.base_url}/system/health"
         is_online = False
         server_info = {}
 
-        try:
-            req = Request(endpoint, headers={"User-Agent": "Phenom-VoiceStudio-Adapter/1.0"})
-            with urlopen(req, timeout=self.timeout_sec) as response:
-                if response.status == 200:
-                    data = json.loads(response.read().decode("utf-8"))
-                    is_online = True
-                    server_info = data
-        except Exception:
-            # VoiceStudio daemon not running; fallback mode remains fully active
-            is_online = False
+        if self._is_daemon_listening():
+            endpoint = f"{self.base_url}/system/health"
+            try:
+                req = Request(endpoint, headers={"User-Agent": "Phenom-VoiceStudio-Adapter/1.0"})
+                with urlopen(req, timeout=self.timeout_sec) as response:
+                    if response.status == 200:
+                        data = json.loads(response.read().decode("utf-8"))
+                        is_online = True
+                        server_info = data
+            except Exception:
+                is_online = False
 
         latency_ms = (time.perf_counter() - t0) * 1000.0
         return {
@@ -125,47 +135,48 @@ class VoiceStudioEngine:
         speed = max(0.5, min(2.0, float(speed)))
         pitch_shift_pct = max(-25.0, min(25.0, float(pitch_shift_pct)))
 
-        # Attempt synthesis via VoiceStudio HTTP API
-        try:
-            payload = json.dumps({
-                "text": text,
-                "voice_id": voice_id,
-                "speed": speed,
-                "emotion": emotion,
-                "pitch": pitch_shift_pct,
-                "format": "wav",
-            }).encode("utf-8")
+        # Attempt synthesis via VoiceStudio HTTP API if daemon is listening
+        if self._is_daemon_listening():
+            try:
+                payload = json.dumps({
+                    "text": text,
+                    "voice_id": voice_id,
+                    "speed": speed,
+                    "emotion": emotion,
+                    "pitch": pitch_shift_pct,
+                    "format": "wav",
+                }).encode("utf-8")
 
-            req = Request(
-                f"{self.base_url}/generate",
-                data=payload,
-                headers={"Content-Type": "application/json", "User-Agent": "Phenom-VoiceStudio-Adapter/1.0"},
-            )
-            with urlopen(req, timeout=self.timeout_sec) as response:
-                if response.status == 200:
-                    audio_data = response.read()
-                    duration_sec = len(text) * 0.065 / speed
-                    elapsed_ms = (time.perf_counter() - t_start) * 1000.0
+                req = Request(
+                    f"{self.base_url}/generate",
+                    data=payload,
+                    headers={"Content-Type": "application/json", "User-Agent": "Phenom-VoiceStudio-Adapter/1.0"},
+                )
+                with urlopen(req, timeout=self.timeout_sec) as response:
+                    if response.status == 200:
+                        audio_data = response.read()
+                        duration_sec = len(text) * 0.065 / speed
+                        elapsed_ms = (time.perf_counter() - t_start) * 1000.0
 
-                    action_log.log_action(
-                        tool="voicestudio_engine",
-                        tier=0,
-                        args={"voice_id": voice_id, "speed": speed, "emotion": emotion, "backend": "voicestudio_local"},
-                        decision="allowed",
-                        result_status="SUCCESS",
-                        source="voicestudio",
-                    )
-                    return {
-                        "status": "SUCCESS",
-                        "backend": "voicestudio_local",
-                        "voice_id": voice_id,
-                        "duration_sec": round(duration_sec, 2),
-                        "latency_ms": round(elapsed_ms, 2),
-                        "audio_bytes_length": len(audio_data),
-                        "sample_rate": 24000,
-                    }
-        except Exception as e:
-            logger.info("VoiceStudio daemon unavailable (%s); routing to internal neural voice cloner fallback", e)
+                        action_log.log_action(
+                            tool="voicestudio_engine",
+                            tier=0,
+                            args={"voice_id": voice_id, "speed": speed, "emotion": emotion, "backend": "voicestudio_local"},
+                            decision="allowed",
+                            result_status="SUCCESS",
+                            source="voicestudio",
+                        )
+                        return {
+                            "status": "SUCCESS",
+                            "backend": "voicestudio_local",
+                            "voice_id": voice_id,
+                            "duration_sec": round(duration_sec, 2),
+                            "latency_ms": round(elapsed_ms, 2),
+                            "audio_bytes_length": len(audio_data),
+                            "sample_rate": 24000,
+                        }
+            except Exception as e:
+                logger.info("VoiceStudio daemon unavailable (%s); routing to internal neural voice cloner fallback", e)
 
         # Fallback to internal neural cloner
         from services.backend.voice.neural_voice_cloner import neural_voice_cloner

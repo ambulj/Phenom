@@ -4,7 +4,7 @@ import {
   DismissRegular, CheckmarkRegular, MicRegular, MicOffRegular,
   LockClosedRegular, LockOpenRegular, KeyRegular, BotRegular,
   SparkleRegular, ShieldRegular, Speaker2Regular, GlobeRegular,
-  WrenchRegular, ArrowSyncRegular
+  WrenchRegular, ArrowSyncRegular, CallRegular, MailRegular
 } from '@fluentui/react-icons';
 import { apiFetch } from '../../utils/api';
 
@@ -1360,6 +1360,62 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             </div>
           </div>
         )}
+
+        {/* Footer: Version, Copyright, and Clickable Contact Links */}
+        <div
+          style={{
+            marginTop: 24,
+            paddingTop: 16,
+            borderTop: '1px solid rgba(0, 82, 255, 0.22)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 10,
+            alignItems: 'center',
+            fontSize: 12,
+            color: '#64748b'
+          }}
+        >
+          <div style={{ display: 'flex', gap: 18, alignItems: 'center', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <a
+              href="tel:+18005550199"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                color: '#38bdf8',
+                textDecoration: 'none',
+                padding: '4px 8px',
+                borderRadius: 4,
+                background: 'rgba(56, 189, 248, 0.08)'
+              }}
+              title="Click to dial emergency assistance hotline"
+            >
+              <CallRegular style={{ fontSize: 14 }} />
+              <span>Emergency Line: +1 (800) 555-0199</span>
+            </a>
+            <a
+              href="mailto:assistant@phenom.local"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                gap: 6,
+                color: '#a78bfa',
+                textDecoration: 'none',
+                padding: '4px 8px',
+                borderRadius: 4,
+                background: 'rgba(167, 139, 250, 0.08)'
+              }}
+              title="Click to compose email to Phenom support"
+            >
+              <MailRegular style={{ fontSize: 14 }} />
+              <span>Support: assistant@phenom.local</span>
+            </a>
+          </div>
+
+          <div style={{ textAlign: 'center' }}>
+            © 2026 Phenom AI • Sovereign Desktop Assistant • v46.0.0
+          </div>
+        </div>
 
       </div>
     </div>

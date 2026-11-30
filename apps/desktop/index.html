@@ -2,26 +2,32 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+    <meta name="description" content="Phenom: Sovereign offline-first Windows 11 desktop assistant featuring autonomous multi-modal spatial workspaces, local neural voice studio, and real-time cybernetic HUD." />
+    <meta name="theme-color" content="#080b10" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate icon" href="/icon.png" />
     <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https: blob:; connect-src 'self' ws://127.0.0.1:* http://127.0.0.1:* ws://localhost:* http://localhost:*; media-src 'self' data: blob:;" />
-    <title>Phenom</title>
+    <title>Phenom — Sovereign Desktop AI Assistant</title>
     <style>
-      * {
+      *, *::before, *::after {
         box-sizing: border-box;
         margin: 0;
         padding: 0;
-        user-select: none;
       }
-      body {
+      html, body {
         margin: 0;
+        padding: 0;
         background-color: #080b10;
         color: #f8fafc;
         font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-        overflow: hidden;
-        width: 100vw;
+        overflow-x: hidden;
+        width: 100%;
+        max-width: 100vw;
         height: 100vh;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
+        user-select: none;
       }
     </style>
   </head>
