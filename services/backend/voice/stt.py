@@ -17,7 +17,7 @@ import numpy as np
 DEFAULT_HINGLISH_PROMPT = "Phenom, please file open karo aur analyze karo. Let's start the task."
 
 class STTEngine:
-    def __init__(self, model_size: str = "base.en", device: str = "cuda", compute_type: str = "float16"):
+    def __init__(self, model_size: str = "base", device: str = "cuda", compute_type: str = "float16"):
         self.model_size = model_size
         self.device = device
         self.compute_type = compute_type

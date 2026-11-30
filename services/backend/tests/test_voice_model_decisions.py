@@ -5,9 +5,9 @@ from services.backend.voice.stt import STTEngine
 from services.backend.router.router import ModelRouter
 
 
-def test_stt_engine_defaults_to_base_en_cuda_float16():
+def test_stt_engine_defaults_to_base_cuda_float16():
     engine = STTEngine()
-    assert engine.model_size == "base.en"
+    assert engine.model_size == "base"
     assert engine.device == "cuda"
     assert engine.compute_type == "float16"
 

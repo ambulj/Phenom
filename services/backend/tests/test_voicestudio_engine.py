@@ -38,8 +38,9 @@ def test_voicestudio_health_check():
     assert "server_info" in health
 
 
-def test_voicestudio_synthesize_offline_fallback():
-    """Verify speech synthesis returns valid audio metadata via fallback or live engine."""
+def test_voicestudio_synthesize_offline_fallback(monkeypatch):
+    """Verify speech synthesis returns valid audio metadata via fallback."""
+    monkeypatch.setattr(voicestudio_engine, "_is_daemon_listening", lambda: False)
     res = voicestudio_engine.synthesize(
         text="All systems operational and ready for deployment.",
         voice_id="jarvis_butler",
@@ -48,12 +49,12 @@ def test_voicestudio_synthesize_offline_fallback():
         pitch_shift_pct=5.0,
     )
     assert res["status"] == "SUCCESS"
+    assert res["backend"] == "phenom_internal_fallback"
     assert res["voice_id"] == "jarvis_butler"
     assert res["duration_sec"] > 0.0
     assert res["audio_bytes_length"] > 0
     assert res["sample_rate"] == 24000
-    sla_ms = 5000.0 if res.get("backend") == "voicestudio_local" else 250.0
-    assert res["latency_ms"] < sla_ms
+    assert res["latency_ms"] < 250.0
 
 
 def test_voicestudio_rule8_anti_checkout_synthesis():
