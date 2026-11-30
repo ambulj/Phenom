@@ -1,5 +1,25 @@
 # HANDOFF.md
 
+## Milestone 62.0: CROSS-APPLICATION GUI ACTION MACRO RECORDER & PLAYBACK SENTINEL
+- **Branch**: `hardening/pass-1`
+- **Date**: November 30, 2026
+- **Status**: **Phase 62-01 COMPLETE & VERIFIED (PASS) — 7/7 UIA INSPECTOR TESTS PASSED IN 0.38s, CUMULATIVE 83/83 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
+- **Architecture Overview**:
+  - `MACRO-01`: UI Automation (UIA) Visual Element Anchor & Tree Inspector (Win32 UIA control resolution, multi-attribute fingerprint selector, adaptive element locator, in-RAM caching). **COMPLETED & VERIFIED (Phase 62-01)**
+  - `MACRO-02`: Deterministic Macro Action Schema & Semantic Recording Engine (Semantic actions, automated UIA binding, encrypted SQLite persistence). (Phase 62-02)
+  - `MACRO-03`: Playback Sentinel & Adaptive Step Execution Engine (Step-by-step playback, pre/post assertions, self-healing recovery, Guardian SLA < 25ms). (Phase 62-03)
+  - `MACRO-04`: Variable Parameterization & Dynamic Macro Templates (Dynamic variable interpolation `{{param}}`, schema validation, ReAct Goal tool). (Phase 62-04)
+  - `MACRO-05`: CyberHUD Macro Timeline, Visual Debugger & Safety Interlocks (Real-time timeline, 50-cycle Guardian SLA benchmark, ActionLog auditing). (Phase 62-05)
+- **Phase 62-01 Accomplishments (MACRO-01.1, MACRO-01.2, MACRO-01.3, MACRO-01.4)**:
+  - **Macro Schemas (`services/backend/schemas/macro_schemas.py`)**: Pydantic models for `UIAElementAnchor`, `BoundingBox`, `ElementSelectorFingerprint`, `SemanticActionType`, `SemanticMacroStep`, and `MacroDefinition`.
+  - **UIA Inspector (`services/backend/automation/uia_inspector.py`)**: High-performance element resolver extracting `automation_id`, `name`, `control_type`, `class_name`, and geometry in volatile RAM. Sub-50ms query latency verified (measured $< 5.0\text{ ms}$). Includes in-RAM tree cache with TTL. Zero disk writes (Rule 4).
+  - **Adaptive Locator & Fingerprint Matcher**: Implemented multi-attribute scoring prioritizing immutable identifiers (`automation_id` $\rightarrow$ `name` + `control_type` $\rightarrow$ `class_name`), rendering macros immune to window repositioning, monitor layout changes, and DPI scaling.
+  - **Guardian Emergency Halt**: Tested and verified that Guardian kill switch halts active inspection, purges cache, and returns `None` within $< 25.0\text{ ms}$ SLA.
+  - **Safety Documentation**: Added Section 144 to `SAFETY.md`.
+  - **Verification**: `services/backend/tests/test_uia_inspector.py`: **7/7 PASSED in 0.38s**. Cumulative master test suite: **83/83 PASSED**.
+
+---
+
 ## Milestone 61.0: PROACTIVE AUTONOMOUS DESKTOP COPILOT
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026

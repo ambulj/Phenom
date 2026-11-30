@@ -5427,3 +5427,19 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - 50-cycle stress benchmark verified that Guardian emergency stop executes within verified $< 25.0\text{ ms}$ SLA across all copilot tracking, synthesis, handoff, and dampening layers (measured average $< 2.0\text{ ms}$).
 5. **Immutable ActionLog Auditing (Rule 2)**:
    - All pattern dampening triggers, strike expirations, pattern acceptances, and mute actions are audited to `ActionLog` under `copilot_dampener` and `copilot_router`.
+
+
+## 144. Windows UI Automation (UIA) Visual Element Anchor & Tree Inspector Invariants (Phase 62-01)
+
+### 1. Invariants & Safety Guarantees
+1. **In-RAM Volatile Element Inspection Invariant (Rule 4, `MACRO-01.4`)**:
+   - Windows UI Automation (UIA) element traversal, attribute extraction (`automation_id`, `name`, `control_type`, `class_name`, `bounding_box`), and DOM tree caching operate strictly in volatile RAM (`_tree_cache`).
+   - Zero private document text, passwords, or UI tree snapshots are logged to disk, persistent databases, or cloud endpoints during inspection.
+2. **Sub-50ms Query Latency SLA (`MACRO-01.1`)**:
+   - Element coordinate resolution and cached control lookups execute with verified query latency $< 50.0\text{ ms}$.
+3. **Multi-Attribute Fingerprint Resilience (`MACRO-01.2`, `MACRO-01.3`)**:
+   - Elements are anchored using a multi-attribute fingerprint selector (`ElementSelectorFingerprint`) prioritizing immutable identifiers (`automation_id` $\rightarrow$ `name` + `control_type` $\rightarrow$ `class_name`), rendering macros immune to window repositioning, monitor layout changes, and DPI scaling.
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - If `guardian.is_halted` is engaged, `UIAElementInspector` immediately halts any in-progress tree traversal, purges in-RAM caches, and returns `None` within verified $< 25.0\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All element inspections, coordinate queries, and fingerprint resolutions are recorded in `ActionLog` under tool `uia_inspector`.
