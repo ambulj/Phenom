@@ -5237,3 +5237,24 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 ### 2. Tool Tier Classifications
 - `broadcast_system_sentinel_telemetry`: **Tier 0** (Aggregate hardware metrics, GPU VRAM status, and process rankings for CyberHUD). Read-only; zero mutation.
+
+
+## 133. Autonomous ReAct Goal Orchestrator & Loop Safeguards (Phase 60-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Loop-Spin Abort Invariant (`GOAL-01.4`)**:
+   - The loop tracker computes a deterministic hash of `(tool_name, tool_args)`.
+   - If identical tool invocations occur 3 consecutive times without progress, execution immediately terminates with `GoalStatus.SPIN_ABORT` and logs an incident to `ActionLog`.
+2. **Stuck Recovery Invariant (`GOAL-01.5`)**:
+   - A failing tool step triggers a maximum of 3 retries, forcing a strategy adaptation in the next reasoning `Thought`.
+   - If all 3 retries fail, execution halts with `GoalStatus.STUCK`, surfacing diagnostic detail and blocker logs to the user.
+3. **Privacy Firewall & Cloud Barrier (`GOAL-01.3`, `GOAL-06.2`, Rule 4)**:
+   - All goal prompts, tool arguments, and execution context pass through `PrivacyClassifier`.
+   - Any detected PII (Aadhaar, PAN, phone, cards, UPI), credentials (API keys, private keys), or private filesystem paths are strictly blocked from cloud routing (`cloud-nemotron-70b`) and must run locally on `local-llama-8b`.
+4. **Guardian Kill Switch Interlock (`GOAL-01.1`, Rule 3)**:
+   - Before starting and prior to every Thought/Action step, the orchestrator inspects `guardian.is_halted`.
+   - If halted, execution aborts in $< 25\text{ ms}$ SLA.
+5. **Universal Tool Wrapping Guarantee (Rule 1)**:
+   - No tool is invoked directly. Every tool call inside a goal loop is routed through `safety_engine.execute_tool(...)`. Tier 3 tools remain blocked by construction.
+6. **Immutable ActionLog Auditing (Rule 2, `GOAL-06.3`)**:
+   - Goal start, step, tool dispatch, observation, spin abort, stuck transition, and completion are audited in `ActionLog`.

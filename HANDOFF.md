@@ -1,5 +1,25 @@
 # HANDOFF.md
 
+## Milestone 60.0: AUTONOMOUS MULTI-STEP ReAct GOAL ORCHESTRATOR
+- **Branch**: `hardening/pass-1`
+- **Date**: November 30, 2026
+- **Status**: **Phase 60-01 COMPLETE & VERIFIED (PASS) — 9/9 MASTER ORCHESTRATOR TESTS PASSED IN 0.86s, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
+- **Architecture Overview**:
+  - `GOAL-01`: ReAct Orchestrator Core Engine (Thought→Action→Observation execution loop, spin detection aborting on 3 consecutive identical calls, stuck recovery after 3 retries, model routing between local 8B and cloud Nemotron, privacy firewall, ActionLog auditing). **COMPLETED & VERIFIED (Phase 60-01)**
+  - `GOAL-02`: Sub-Goal Decomposition & Parallel Execution (`asyncio.gather` for independent sub-goals, SQLite checkpoints). (Phase 60-02)
+  - `GOAL-03`: Goal Mode UI Panel (Terminal-style streaming panel in Electron, Cancel button, soft-warning TTS). (Phase 60-03)
+  - `GOAL-04`: Telegram & Voice Remote Triggers (`/goal do X`, voice dispatch, completion push). (Phase 60-04)
+  - `GOAL-05`: Memory Integration & Cross-Goal Context Recall (Full goal log to SQLite, cross-goal context injection). (Phase 60-05)
+- **Phase 60-01 Accomplishments (GOAL-01.1, GOAL-01.2, GOAL-01.3, GOAL-01.4, GOAL-01.5, GOAL-06.1, GOAL-06.2, GOAL-06.3)**:
+  - **Goal Schemas (`services/backend/schemas/goal_schemas.py`)**: Pydantic v2 schemas defining `GoalStatus`, `GoalStepType`, `GoalStep`, `GoalState`, `SubGoalPlan`, `GoalRiskAssessment`, and `GoalResult`.
+  - **Loop-Spin Detector (`services/backend/goals/spin_detector.py`)**: Deterministic arg-hashing (`SHA-256`) detecting redundant tool calls; triggers `SPIN_ABORT` when identical tool + parameters are invoked 3 consecutive times without progress.
+  - **Goal Model Router & Privacy Firewall (`services/backend/goals/model_router.py`)**: Routes simple single-domain tasks to Local 8B and complex multi-step reasoning tasks to Cloud Nemotron. Strictly enforces Privacy Firewall via `privacy_classifier`: any detected PII, credentials, or private paths are blocked from cloud routing and confined to Local 8B.
+  - **ReAct Orchestrator Core (`services/backend/goals/orchestrator.py`)**: Thought→Action→Observation loop wired strictly through `safety_engine.execute_tool(...)`, 3-retry stuck recovery, Guardian emergency kill switch halt (< 25ms SLA), and comprehensive ActionLog auditing.
+  - **Verification**: `services/backend/tests/test_goal_orchestrator.py`: **9/9 PASSED in 0.86s**. Zero regressions across earlier hardware sentinel tests (**6/6 PASSED**).
+- **Next Action**: Proceed to Phase 60-02: Sub-Goal Decomposition & Parallel Execution.
+
+---
+
 ## Milestone 59.0: Project SOVEREIGN SYSTEM TELEMETRY & WINDOWS DIAGNOSTIC HARDWARE SENTINEL
 - **Branch**: `hardening/pass-1` / `main`
 - **Date**: November 21, 2026
