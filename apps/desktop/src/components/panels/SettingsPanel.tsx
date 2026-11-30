@@ -1361,6 +1361,82 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
           </div>
         )}
 
+        {/* Diagnostics & Updates (Phase 7-04 & 7-05) */}
+        <div
+          style={{
+            marginTop: 20,
+            padding: 16,
+            borderRadius: 10,
+            background: 'rgba(15, 23, 42, 0.72)',
+            border: '1px solid rgba(0, 82, 255, 0.25)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 12,
+            alignItems: 'center',
+            justifyContent: 'space-between'
+          }}
+        >
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: '#e2e8f0' }}>
+              Diagnostics &amp; Updates
+            </div>
+            <div style={{ fontSize: 11, color: '#94a3b8', marginTop: 2 }}>
+              Export local crash logs (API keys &amp; passwords stripped) or check GitHub Releases.
+            </div>
+          </div>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  const res = await apiFetch('/api/system/crash-logs/export');
+                  if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                  const bundle = await res.json();
+                  const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' });
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `phenom-crash-logs-${new Date().toISOString().slice(0, 10)}.json`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                } catch (err) {
+                  console.error('Failed to export crash logs:', err);
+                }
+              }}
+              style={{
+                padding: '6px 12px',
+                borderRadius: 6,
+                border: '1px solid rgba(56, 189, 248, 0.35)',
+                background: 'rgba(56, 189, 248, 0.12)',
+                color: '#38bdf8',
+                fontSize: 12,
+                cursor: 'pointer'
+              }}
+            >
+              Export Crash Logs
+            </button>
+            <button
+              type="button"
+              onClick={async () => {
+                try {
+                  await (window as any).phenom?.checkForUpdates?.();
+                } catch {}
+              }}
+              style={{
+                padding: '6px 12px',
+                borderRadius: 6,
+                border: '1px solid rgba(167, 139, 250, 0.35)',
+                background: 'rgba(167, 139, 250, 0.12)',
+                color: '#a78bfa',
+                fontSize: 12,
+                cursor: 'pointer'
+              }}
+            >
+              Check for Updates
+            </button>
+          </div>
+        </div>
+
         {/* Footer: Version, Copyright, and Clickable Contact Links */}
         <div
           style={{

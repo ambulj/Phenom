@@ -5616,6 +5616,13 @@ async def complete_system_setup():
 
 
 from services.backend.security.credential_store import credential_store
+from services.backend.packaging.crash_reporter import crash_reporter
+
+
+@app.get("/api/system/crash-logs/export", dependencies=[Depends(verify_session_token)])
+async def export_sanitized_crash_logs():
+    """Exports local-only crash logs with all API keys and passwords stripped (Phase 7-05)."""
+    return crash_reporter.export_sanitized_report()
 
 
 class SystemCredentialsPayload(BaseModel):
