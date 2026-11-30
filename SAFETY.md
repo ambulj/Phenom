@@ -5360,3 +5360,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
    - Upon Guardian kill switch activation (`guardian.trigger()`), `WorkspaceObserver` immediately suspends active tracking and returns an idle sentinel (`Guardian Halted`).
    - `SemanticDeltaDetector` resets all pending and stable context states immediately within $< 25\text{ ms}$ SLA.
+
+
+## 140. Proactive Goal Synthesis & Confidence Threshold Invariants (Phase 61-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Confidence Gating Invariant (`COPILOT-02.3`)**:
+   - Every proactive goal candidate is evaluated by `IntentConfidenceScorer` across category recognition, active document anchoring, and tool alignment.
+   - Proposals scoring below the strict $0.75$ threshold are discarded immediately, ensuring that speculative, vague, or irrelevant prompts never reach the user.
+2. **Privacy Firewall Pre-Evaluation (Rule 4, `COPILOT-02.4`)**:
+   - All synthesized goal titles, execution prompts, and proposed tool parameters pass through `PrivacyClassifier`.
+   - Suggestions referencing detected PII (Aadhaar, PAN, cards) or private file paths are strictly blocked from cloud routing.
+3. **Sub-250ms Synthesis Latency SLA (`COPILOT-02.4`)**:
+   - Goal candidate evaluation and confidence scoring execute locally with verified latency $< 250\text{ ms}$ (measured $< 10.0\text{ ms}$).
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - If `guardian.is_halted` is engaged, `PredictiveGoalSynthesizer` immediately halts execution and returns `None` in $< 25\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - Every proactive proposal generation, suggestion ID, confidence score, category, and privacy classification is audited to `ActionLog` under tool `goal_synthesizer`.

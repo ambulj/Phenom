@@ -3,13 +3,20 @@
 ## Milestone 61.0: PROACTIVE AUTONOMOUS DESKTOP COPILOT
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026
-- **Status**: **Phase 61-01 COMPLETE & VERIFIED (PASS) — 8/8 OBSERVER & DELTA DETECTOR TESTS PASSED IN 0.36s, CUMULATIVE 49/49 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
+- **Status**: **Phase 61-02 COMPLETE & VERIFIED (PASS) — 8/8 GOAL SYNTHESIZER TESTS PASSED IN 0.75s, CUMULATIVE 57/57 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
 - **Architecture Overview**:
   - `COPILOT-01`: Workspace Context Observation & Semantic Delta Engine (Win32 active window/document observer, classification across coding/finance/browser/doc/terminal, 5-second stabilization debounce, in-RAM privacy invariant). **COMPLETED & VERIFIED (Phase 61-01)**
-  - `COPILOT-02`: Predictive Goal Synthesis & Intent Confidence Scorer (Local 8B suggestion generator, confidence scoring $\ge 0.75$ gate). (Phase 61-02)
+  - `COPILOT-02`: Predictive Goal Synthesis & Intent Confidence Scorer (Local 8B suggestion generator, confidence scoring $\ge 0.75$ gate). **COMPLETED & VERIFIED (Phase 61-02)**
   - `COPILOT-03`: Ambient Suggestion Banner & CyberHUD Proactive Pill (Floating banner in Electron HUD, sub-50ms WebSocket dispatch, 1-click Accept/Dismiss/Mute). (Phase 61-03)
   - `COPILOT-04`: Orchestrator Hand-off & Voice/Hot-key Acceptance (Immediate dispatch to ReActGoalOrchestrator, voice "yes" acceptance, auto Goal Mode opening). (Phase 61-04)
   - `COPILOT-05`: Feedback Learning, Dismissal Dampening & Safety Interlocks (2-strike 24h dismissal dampener, 1hr mute, ActionLog auditing, Guardian SLA < 25ms). (Phase 61-05)
+- **Phase 61-02 Accomplishments (COPILOT-02.1, COPILOT-02.2, COPILOT-02.3, COPILOT-02.4)**:
+  - **Intent Confidence Scorer (`services/backend/copilot/confidence_scorer.py`)**: Multi-factor scoring engine evaluating category recognition (+0.10), document specificity (+0.20), tool alignment (+0.10), and document title reference (+0.05) against vagueness penalties (-0.25). Enforces strict $\ge 0.75$ gate.
+  - **Predictive Goal Synthesizer (`services/backend/copilot/goal_synthesizer.py`)**: Generates high-confidence, domain-specific autonomous goal proposals for Coding, Finance, Document, Browser, and Terminal workflows with polite acoustic cues and sub-250ms synthesis latency (measured $< 10.0\text{ ms}$).
+  - **Privacy Firewall Pre-Evaluation**: Evaluates generated proposals via `PrivacyClassifier`; strictly isolates detected PII from cloud routing.
+  - **ActionLog Auditing**: Audits all generated proposals to `action_log` under `goal_synthesizer` with suggestion ID and confidence score.
+  - **Safety Documentation**: Added Section 140 to `SAFETY.md`.
+  - **Verification**: `services/backend/tests/test_goal_synthesizer.py`: **8/8 PASSED in 0.75s**. Cumulative master test suite: **57/57 PASSED**.
 - **Phase 61-01 Accomplishments (COPILOT-01.1, COPILOT-01.2, COPILOT-01.3, COPILOT-01.4)**:
   - **Copilot Schemas (`services/backend/schemas/copilot_schemas.py`)**: Pydantic models for `WorkspaceContext`, `WorkspaceCategory`, `DeltaType`, `ContextTransitionEvent`, and `ProactiveSuggestion`.
   - **Workspace Observer (`services/backend/copilot/workspace_observer.py`)**: Polling of foreground window, process executable, and active document hints in volatile RAM. Sub-50ms query latency SLA verified (measured $< 5.0\text{ ms}$). Zero disk writes (Rule 4).
