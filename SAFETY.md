@@ -5730,3 +5730,18 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - Raw binary document streams, unencrypted images, and sensitive unredacted text bodies are strictly excluded from audit entries.
 5. **Rule 8 Anti-Checkout Barrier across Workspace Entry Points (Rule 8)**:
    - All workspace queries, document headings, annotation contents, and redaction reasons are filtered for payment, checkout, and credit card keywords, raising `Rule8ViolationError`.
+
+
+## 164. Sovereign 3D Holo-Workspace & Multi-Modal Camera Rig Invariants (Phase 66-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Multi-Modal Camera Rig & Spatial Waypoint Safety (`HOLO-01.1`, `HOLO-01.2`)**:
+   - Camera waypoint shifts and spherical orbit angles are bounded and clamped to physical camera bounds (minimum radius $4.0$, maximum radius $25.0$, polar angle $\phi \in [0.1, \pi - 0.1]$), preventing camera clipping or scene disorientation.
+2. **Smart 3D Billboarding & Depth Hover Readability (`HOLO-01.3`)**:
+   - Cards in the 3D WebGL scene orient toward the perspective camera on hover/focus, ensuring text labels and telemetry are rendered without severe perspective distortion.
+3. **Adaptive GPU/VRAM Dynamic Throttle (`HOLO-01.4`)**:
+   - WebGL render loop dynamically throttles to 15fps or suspends `requestAnimationFrame` when the window is idle ($> 8\text{ seconds}$) or when gaming mode is detected, guaranteeing minimal GPU overhead ($< 50\text{MB}$ VRAM footprint).
+4. **Universal Guardian Stop Interlock (Rule 3)**:
+   - When `guardian.is_halted` is asserted, all 3D canvas transitions, animations, and camera lerps halt immediately in strictly $< 25.0\text{ ms}$ SLA.
+5. **Rule 8 Anti-Checkout Barrier (`HOLO-01.4`, Rule 8)**:
+   - Spatial card titles, metadata, and search queries are filtered through `enforce_anti_checkout`, triggering `Rule8ViolationError` upon encountering payment or checkout directives.
