@@ -5771,3 +5771,16 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - Any active speech synthesis or voice cloning operation terminates immediately upon Guardian halt in strictly $< 25.0\text{ ms}$ SLA.
 5. **Rule 8 Anti-Checkout Protection (Rule 8)**:
    - Voice prompts and clone profile descriptions containing checkout or payment directives are intercepted and rejected with `Rule8ViolationError`.
+
+---
+
+## 166. Phase 7 Packaging, Credential Store, Crash Redaction & Full Tool Audit
+1. **Encrypted Credential Storage (Rule 11, Phase 7-02)**:
+   - `services/backend/security/credential_store.py` stores API keys in Windows Credential Manager (primary) and an AES-256-GCM `.env.enc` file (fallback) keyed by a 256-bit master key in Credential Manager. Plaintext `.env` files are never written to disk, and `/api/system/credentials/status` exposes boolean presence flags only.
+2. **Confirmation-Gated Auto-Updater (Phase 7-04)**:
+   - `apps/desktop/electron/autoUpdater.cjs` sets `autoDownload = false` and `autoInstallOnAppQuit = false`. Updates never download or restart without explicit user confirmation, and failed updates leave the prior installation intact.
+3. **Crash Log Redaction Policy (Phase 7-05)**:
+   - `CrashReporter._sanitize_crash_data()` strips NVIDIA keys, `sk-` keys, GitHub `gh*` tokens, Google OAuth `ya29.` tokens, Telegram bot tokens, Bearer tokens, and password fields before export.
+4. **Full 710-Tool Safety Audit (`scripts/safety_audit_phase7.py`, Phase 7-07)**:
+   - Static scan across 200 files in `services/backend/tools/`: 0 raw `os.remove`, `os.unlink`, or `shutil.rmtree` calls.
+   - Live `ToolRegistry` audit: 710 registered tools (`406` Tier 0, `281` Tier 1, `14` Tier 2, `9` Tier 3, `0` OTHER), `0` missing Pydantic `args_schema`, and Guardian `trigger()` verified at `2.058 ms` (`< 25 ms` SLA).

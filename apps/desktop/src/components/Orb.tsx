@@ -279,9 +279,10 @@ export const Orb: React.FC<OrbProps> = ({
         }
       }
 
-      // Frame rate governor throttling
+      // Frame rate governor throttling (Phase 7-06: cap idle orb at <= 15 fps)
+      const effectiveFps = targetStateRef.current === 'idle' ? Math.min(activeLod.fps, 15) : activeLod.fps;
       const now = performance.now();
-      const targetInterval = 1000 / activeLod.fps;
+      const targetInterval = 1000 / effectiveFps;
       if (now - lastRenderTime < targetInterval - 2) {
         return;
       }

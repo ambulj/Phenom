@@ -207,6 +207,7 @@ export const ParticleOrb: React.FC<ParticleOrbProps> = ({
 
     let animId: number;
     let timeVal = 0;
+    let lastRenderTime = 0;
 
     const animate = () => {
       animId = requestAnimationFrame(animate);
@@ -219,7 +220,17 @@ export const ParticleOrb: React.FC<ParticleOrbProps> = ({
       }
 
       const activeLod = QUALITY_CONFIGS[qualityRef.current] || QUALITY_CONFIGS.high;
-      if (activeLod.particles === 0) return;
+      if (activeLod.particles === 0 || activeLod.fps === 0) return;
+
+      // Phase 7-06: Cap idle orb frame rate to <= 15 fps
+      const effectiveFps = emotionRef.current === 'idle' ? Math.min(activeLod.fps, 15) : activeLod.fps;
+      const now = performance.now();
+      const targetInterval = 1000 / effectiveFps;
+      if (now - lastRenderTime < targetInterval - 2) {
+        return;
+      }
+      lastRenderTime = now;
+
       geometry.setDrawRange(0, activeLod.particles);
 
       const targetTheme = EMOTION_THEMES[emotionRef.current] || EMOTION_THEMES.idle;
