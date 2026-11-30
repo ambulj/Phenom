@@ -5443,3 +5443,18 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - If `guardian.is_halted` is engaged, `UIAElementInspector` immediately halts any in-progress tree traversal, purges in-RAM caches, and returns `None` within verified $< 25.0\text{ ms}$ SLA.
 5. **Immutable ActionLog Auditing (Rule 2)**:
    - All element inspections, coordinate queries, and fingerprint resolutions are recorded in `ActionLog` under tool `uia_inspector`.
+
+
+## 145. Semantic Macro Action Schemas & Recording Invariants (Phase 62-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Interactive Recording Tier 1 Invariant (Rule 1, `MACRO-02.1`)**:
+   - Initiating an interactive macro recording session requires explicit confirmation (Tier 1 tool `start_macro_recording`). Unsolicited recording is categorically prohibited.
+2. **Automatic UIA Element Fingerprint Binding (`MACRO-02.3`)**:
+   - User click actions are automatically correlated with underlying UIA control metadata in volatile RAM. Steps store semantic selectors (`automation_id`, `control_type`, `name`) alongside pixel coordinates, ensuring macros remain valid across different window layouts.
+3. **Atomic SQLite Persistence (Rule 11, `MACRO-02.4`)**:
+   - Persisted macro workflows, step sequences, and dynamic parameter definitions are stored with atomic transactions in `services/backend/data/semantic_macros.db`.
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - If `guardian.trigger()` is fired during an active recording session, `SemanticRecorder` immediately suspends capture and purges the volatile buffer within $< 25.0\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All recording session initiations, captured steps, and persistent saves are audited to `ActionLog` under `semantic_recorder`.

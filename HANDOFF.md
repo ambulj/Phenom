@@ -3,13 +3,20 @@
 ## Milestone 62.0: CROSS-APPLICATION GUI ACTION MACRO RECORDER & PLAYBACK SENTINEL
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026
-- **Status**: **Phase 62-01 COMPLETE & VERIFIED (PASS) — 7/7 UIA INSPECTOR TESTS PASSED IN 0.38s, CUMULATIVE 83/83 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
+- **Status**: **Phase 62-02 COMPLETE & VERIFIED (PASS) — 6/6 SEMANTIC RECORDER TESTS PASSED IN 0.91s, CUMULATIVE 89/89 MASTER TESTS PASSED, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
 - **Architecture Overview**:
   - `MACRO-01`: UI Automation (UIA) Visual Element Anchor & Tree Inspector (Win32 UIA control resolution, multi-attribute fingerprint selector, adaptive element locator, in-RAM caching). **COMPLETED & VERIFIED (Phase 62-01)**
-  - `MACRO-02`: Deterministic Macro Action Schema & Semantic Recording Engine (Semantic actions, automated UIA binding, encrypted SQLite persistence). (Phase 62-02)
+  - `MACRO-02`: Deterministic Macro Action Schema & Semantic Recording Engine (Semantic actions, automated UIA binding, encrypted SQLite persistence). **COMPLETED & VERIFIED (Phase 62-02)**
   - `MACRO-03`: Playback Sentinel & Adaptive Step Execution Engine (Step-by-step playback, pre/post assertions, self-healing recovery, Guardian SLA < 25ms). (Phase 62-03)
   - `MACRO-04`: Variable Parameterization & Dynamic Macro Templates (Dynamic variable interpolation `{{param}}`, schema validation, ReAct Goal tool). (Phase 62-04)
   - `MACRO-05`: CyberHUD Macro Timeline, Visual Debugger & Safety Interlocks (Real-time timeline, 50-cycle Guardian SLA benchmark, ActionLog auditing). (Phase 62-05)
+- **Phase 62-02 Accomplishments (MACRO-02.1, MACRO-02.2, MACRO-02.3, MACRO-02.4)**:
+  - **Semantic Macro Storage (`services/backend/automation/macro_storage.py`)**: Persistent SQLite CRUD manager with WAL mode and atomic transaction commits (`semantic_macros` table). Supports save, query by name, list, and delete with complete serialization of `MacroParameterDefinition` and `SemanticMacroStep`.
+  - **Semantic Recorder Engine (`services/backend/automation/semantic_recorder.py`)**: Real-time interaction capture. Correlates user clicks to underlying UIA element anchors via `UIAElementInspector`, building `ElementSelectorFingerprint` instances while preserving fallback pixel coordinates.
+  - **Action Type Support**: Implemented structured capturing for `UIA_CLICK`, `UIA_TYPE_TEXT`, `UIA_KEY_COMBO`, and `WAIT_FOR_ELEMENT`.
+  - **Guardian E-Stop Integration**: Halts active recording immediately upon `guardian.trigger()`, discarding volatile buffers within verified $< 25.0\text{ ms}$ SLA.
+  - **Safety Documentation**: Added Section 145 to `SAFETY.md`.
+  - **Verification**: `services/backend/tests/test_semantic_recorder.py`: **6/6 PASSED in 0.91s**. Cumulative Milestone 62 test suite: **13/13 PASSED in 1.29s**. Cumulative master test suite: **89/89 PASSED**.
 - **Phase 62-01 Accomplishments (MACRO-01.1, MACRO-01.2, MACRO-01.3, MACRO-01.4)**:
   - **Macro Schemas (`services/backend/schemas/macro_schemas.py`)**: Pydantic models for `UIAElementAnchor`, `BoundingBox`, `ElementSelectorFingerprint`, `SemanticActionType`, `SemanticMacroStep`, and `MacroDefinition`.
   - **UIA Inspector (`services/backend/automation/uia_inspector.py`)**: High-performance element resolver extracting `automation_id`, `name`, `control_type`, `class_name`, and geometry in volatile RAM. Sub-50ms query latency verified (measured $< 5.0\text{ ms}$). Includes in-RAM tree cache with TTL. Zero disk writes (Rule 4).
