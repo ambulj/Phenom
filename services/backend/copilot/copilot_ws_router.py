@@ -16,6 +16,7 @@ from services.backend.schemas.copilot_schemas import ProactiveSuggestion
 from services.backend.voice.tts import tts_engine, TTSEngine
 from services.backend.safety.guardian import guardian
 from services.backend.safety.action_log import action_log
+from services.backend.copilot.dampener import dampener
 
 logger = logging.getLogger(__name__)
 
@@ -88,11 +89,18 @@ async def broadcast_suggestion(
 ) -> bool:
     """
     Broadcasts a proactive proposal to connected Electron HUD clients (< 50ms latency).
-    Suppressed if muted or if Guardian kill switch is active.
+    Suppressed if muted, dampened, or if Guardian kill switch is active.
     """
     global _ACTIVE_SUGGESTION
 
     if is_muted() or guardian.is_halted:
+        return False
+
+    # Check 24-hour dismissal dampening
+    cat_str = suggestion.category.value if hasattr(suggestion.category, "value") else str(suggestion.category)
+    pat_str = suggestion.proposed_tools[0] if suggestion.proposed_tools else suggestion.goal_title
+    if dampener.is_dampened(cat_str, pat_str):
+        logger.debug(f"Suggestion pattern {cat_str}::{pat_str} is currently dampened. Suppressed.")
         return False
 
     payload = suggestion.model_dump()
@@ -116,9 +124,14 @@ async def broadcast_suggestion(
 
 
 async def dismiss_suggestion(suggestion_id: str, reason: str = "user_dismissed") -> bool:
-    """Dismisses active suggestion and broadcasts dismiss event."""
+    """Dismisses active suggestion, triggers dampener tracking if user dismissed, and broadcasts dismiss event."""
     global _ACTIVE_SUGGESTION
     if _ACTIVE_SUGGESTION and _ACTIVE_SUGGESTION.get("suggestion_id") == suggestion_id:
+        if reason in ("user_dismissed", "voice_rejected"):
+            cat_str = str(_ACTIVE_SUGGESTION.get("category", "general"))
+            tools = _ACTIVE_SUGGESTION.get("proposed_tools", [])
+            pat_str = tools[0] if tools else _ACTIVE_SUGGESTION.get("goal_title", "general")
+            dampener.record_dismissal(cat_str, pat_str)
         _ACTIVE_SUGGESTION = None
 
     msg = {

@@ -27,6 +27,7 @@ from services.backend.copilot.copilot_ws_router import (
 )
 from services.backend.safety.guardian import guardian
 from services.backend.safety.action_log import action_log
+from services.backend.copilot.dampener import dampener
 
 logger = logging.getLogger(__name__)
 
@@ -118,7 +119,11 @@ class HandoffManager:
         goal_prompt = sugg_data.goal_prompt or sugg_data.goal_title
         goal_id = f"goal-proactive-{uuid.uuid4().hex[:8]}"
 
-        # 3. Dismiss Active Suggestion Banner and Emit Acceptance Events
+        # 3. Dismiss Active Suggestion Banner, Record Acceptance in Dampener, and Emit Acceptance Events
+        cat_str = sugg_data.category.value if hasattr(sugg_data.category, "value") else str(sugg_data.category)
+        pat_str = sugg_data.proposed_tools[0] if sugg_data.proposed_tools else sugg_data.goal_title
+        dampener.record_acceptance(cat_str, pat_str)
+
         await dismiss_suggestion(suggestion_id=sugg_data.suggestion_id, reason="accepted")
 
         # Broadcast copilot.accepted and goal.open_panel

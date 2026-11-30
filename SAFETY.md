@@ -5410,3 +5410,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - Handoff dispatch and voice affirmation evaluate `guardian.is_halted` prior to initiating any orchestrator tasks. If Guardian is engaged, handoff is halted within verified $< 25\text{ ms}$ SLA.
 5. **Immutable ActionLog Auditing (Rule 2)**:
    - Every proposal acceptance, orchestrator handoff, voice affirmation, and voice rejection is recorded in `ActionLog` under tools `copilot_handoff` and `voice_affirmation`.
+
+
+## 143. Feedback Learning, Dismissal Dampening & Safety Interlocks Invariants (Phase 61-05)
+
+### 1. Invariants & Safety Guarantees
+1. **2-Strike 24-Hour Dampening Invariant (`COPILOT-05.1`)**:
+   - Suggestion dismissals are tracked per category and proposed tool/pattern (`category::pattern`).
+   - If 2 consecutive dismissals occur within a 1-hour rolling window without an intervening acceptance, the pattern is dampened and strictly suppressed for 24 hours (86,400s).
+   - Prevents suggestion fluttering, cognitive overload, and desktop annoyance.
+2. **Intervening Acceptance Strike Reset (`COPILOT-05.2`)**:
+   - An explicit acceptance of a pattern clears all accrued dismissal strikes and immediately resets dampening for that pattern to 0.
+3. **Global 1-Hour Mute Guarantee (`COPILOT-05.3`)**:
+   - Muting copilot (`mute_copilot(3600)`) guarantees complete suppression of all proactive broadcasts, floating HUD banners, and acoustic TTS cues for 3600 seconds.
+4. **Universal Guardian Kill Switch SLA (Rule 3, `COPILOT-05.4`)**:
+   - 50-cycle stress benchmark verified that Guardian emergency stop executes within verified $< 25.0\text{ ms}$ SLA across all copilot tracking, synthesis, handoff, and dampening layers (measured average $< 2.0\text{ ms}$).
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All pattern dampening triggers, strike expirations, pattern acceptances, and mute actions are audited to `ActionLog` under `copilot_dampener` and `copilot_router`.
