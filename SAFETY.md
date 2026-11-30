@@ -5675,6 +5675,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - Sticky note contents, stamp texts, and callout labels are strictly scanned for payment, checkout, or billing instructions, triggering `Rule8ViolationError`.
 
 
+## 161. Spatial Pointer & Dwell Gaze Context Invariants (Phase 65-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-20ms Coordinate Grounding SLA (`SPATIAL-03.1`)**:
+   - Cursor pointer coordinates `(cursor_x, cursor_y)` are resolved to underlying document element boxes in volatile memory within $< 20.0\text{ ms}$ SLA (measured $< 1.0\text{ ms}$).
+2. **Reading Dwell Dwell Time Invariant (`SPATIAL-03.2`)**:
+   - Focus reading state is activated only when cursor dwell duration over a single element reaches or exceeds $1.0\text{ second}$. Navigating across elements resets dwell accumulation to $0.0\text{s}$.
+3. **Ephemeral Volatile RAM Hygiene (`SPATIAL-03.4`, Rule 4)**:
+   - Pointer positions and reading dwell logs are maintained exclusively in volatile RAM (`PointerDwellTracker._dwell_states`) and are purged immediately on window focus changes. Zero gaze or pointer traces are written to disk.
+4. **Universal Guardian Stop Interlock (Rule 3)**:
+   - If `guardian.is_halted`, pointer resolution terminates immediately within $< 25.0\text{ ms}$ SLA.
+
+
+
 
 
 
