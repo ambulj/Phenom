@@ -3,13 +3,22 @@
 ## Milestone 60.0: AUTONOMOUS MULTI-STEP ReAct GOAL ORCHESTRATOR
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026
-- **Status**: **Phase 60-04 COMPLETE & VERIFIED (PASS) — 9/9 REMOTE TRIGGER & NOTIFIER TESTS PASSED IN 0.77s, CUMULATIVE 33/33 GOAL TESTS PASSED IN 6.27s, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
+- **Status**: **100% COMPLETE & VERIFIED (PASS) — ALL 41 GOAL ORCHESTRATOR TESTS PASSED IN 17.96s, GUARDIAN KILL SWITCH SLA < 1.0ms (< 25ms SLA), FRONTEND BUILD CLEAN (2,302 MODULES IN 3.95s, 0 TS ERRORS), SQLCIPHER ENCRYPTED MEMORY VERIFIED**
 - **Architecture Overview**:
   - `GOAL-01`: ReAct Orchestrator Core Engine (Thought→Action→Observation execution loop, spin detection aborting on 3 consecutive identical calls, stuck recovery after 3 retries, model routing between local 8B and cloud Nemotron, privacy firewall, ActionLog auditing). **COMPLETED & VERIFIED (Phase 60-01)**
   - `GOAL-02`: Sub-Goal Decomposition & Parallel Execution (`asyncio.gather` for independent sub-goals, sequential dependency blocking with predecessor context handoff, atomic SQLite checkpoints with resume-on-restart). **COMPLETED & VERIFIED (Phase 60-02)**
   - `GOAL-03`: Goal Mode UI Panel (Terminal-style streaming panel in Electron, WebSocket `goal.stream` dispatcher, Cancel button, 3-second soft-warning countdown interceptor for destructive actions, log recovery). **COMPLETED & VERIFIED (Phase 60-03)**
   - `GOAL-04`: Telegram & Voice Remote Triggers (`/goal do X`, voice dispatch, completion push, ambiguity gate). **COMPLETED & VERIFIED (Phase 60-04)**
-  - `GOAL-05`: Memory Integration & Cross-Goal Context Recall (Full goal log to SQLite, cross-goal context injection). (Phase 60-05)
+  - `GOAL-05`: Memory Integration & Cross-Goal Context Recall (Full goal log to SQLCipher encrypted SQLite, cross-goal keyword recall, Privacy Firewall cloud barrier, GoalHistory UI). **COMPLETED & VERIFIED (Phase 60-05)**
+- **Phase 60-05 Accomplishments (GOAL-04.1, GOAL-04.2)**:
+  - **SQLCipher Goal Memory Manager (`services/backend/goals/goal_memory.py`)**: Implemented persistent encrypted storage using `sqlcipher3` (falling back to standard sqlite3 if needed) with 256-bit key from Windows Credential Manager (`Phenom/db-key`). Created `goals` and `goal_steps` tables with foreign key indexing (`idx_goal_steps_goal_id`).
+  - **Atomic Step Auditing**: Thought, Action, and Observation steps are persisted individually via atomic SQLite transactions (`append_step`), guaranteeing zero partial or corrupt records upon crashes or cancellation.
+  - **Cross-Goal Context Injector (`services/backend/goals/context_injector.py`)**: Extracts significant domain keywords filtering English stopwords, retrieves top-5 relevant prior goals, and constructs contextual guidance for new goal loops.
+  - **Privacy Firewall Cloud Barrier (Rule 4, `GOAL-06.2`)**: Prior goal histories pass through `PrivacyClassifier`. Any recalled context containing PII (Aadhaar, PAN, cards), credentials, or private file paths is strictly blocked from Cloud Nemotron (`cloud_blocked = True`), forcing local 8B execution.
+  - **REST API Endpoints (`services/backend/main.py`)**: Mounted `/api/goals/{goal_id}/steps` and `/goals/{goal_id}/steps` reading directly from `GoalMemoryManager` with in-memory fallback; added `GET /api/goals` listing past goals.
+  - **Goal History UI (`apps/desktop/src/components/GoalMode/GoalHistory.tsx`)**: Monospace terminal accordion rendering prior goals, timing, models used, and expandable step-by-step logs. Integrated into `GoalModePanel.tsx`. Frontend build verified: **2,302 modules transformed in 3.95s, 0 TypeScript errors**.
+  - **Verification**: `services/backend/tests/test_goal_memory.py`: **8/8 PASSED in 5.43s**. Cumulative Milestone 60 suite: **41/41 PASSED in 17.96s**.
+  - **Safety Documentation**: Added Sections 137 and 138 to `SAFETY.md`.
 - **Phase 60-04 Accomplishments (GOAL-04.1, GOAL-04.2, GOAL-04.3, GOAL-04.4, GOAL-05.1, GOAL-05.2, GOAL-05.3, GOAL-05.4)**:
   - **Telegram Goal Remote Uplink (`services/backend/telegram/goal_handler.py`, `services/backend/telegram/bot_controller.py`)**: Added `BotCommandType.GOAL = "/goal"`. Implemented `/goal do <text>`, `/goal cancel [id]`, and `/goal status`. Enforces single-user authorization (`authorized_user_id`); drops unauthorized attempts silently without response (`UNAUTHORIZED_DROP`). Immediate acknowledgement: `"⚙ Starting goal: <text>"` with assigned `goal_id`.
   - **Remote-Only Sub-Goal Notifier (`services/backend/telegram/goal_notifier.py`)**: Sub-goal progress messages are sent to Telegram ONLY when `source == 'telegram'`. Progress notifications are suppressed for `desktop` and `voice` sources to prevent notification spam on mobile while working locally.

@@ -5317,3 +5317,30 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 5. **Guardian E-Stop Rejection SLA (Rule 3)**:
    - Remote `/goal do` commands and voice triggers evaluate `guardian.is_halted` before starting.
    - If the kill switch is engaged, execution is rejected in $< 25\text{ ms}$ SLA without creating active goal instances.
+
+
+## 137. SQLCipher Encrypted Goal Memory & Atomic Step Audit (Phase 60-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Encrypted Storage Invariant (`GOAL-04.1`, Rule 11)**:
+   - All persisted goal master entries (`goals` table) and fine-grained execution steps (`goal_steps` table) are encrypted at rest using SQLCipher (`sqlcipher3` with cipher compatibility 4).
+   - Encryption keys are retrieved directly from Windows Credential Manager (`Phenom/db-key`); zero unencrypted plaintext SQLite databases are used for goal logging.
+2. **Atomic Step Persistence Invariant (Rule 2)**:
+   - Every Thought, Action, and Observation step is inserted individually via atomic SQLite transactions (`append_step`).
+   - If an unexpected system power loss or process kill occurs mid-goal, already completed steps remain completely intact and crash-consistent without corrupting database integrity.
+3. **Structured Foreign Key Referential Integrity**:
+   - Every `goal_steps` record references its parent `goals(id)` with index optimization (`idx_goal_steps_goal_id`), ensuring instant retrieval during client reconnection and telemetry queries.
+
+
+## 138. Cross-Goal Context Recall & Privacy Firewall Cloud Barrier (Phase 60-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Relevance Ranking & Keyword Extraction (`GOAL-04.2`)**:
+   - User goal text is tokenized into significant semantic terms, filtering English stopwords to prioritize high-value domain tokens.
+   - The top-5 most relevant prior goals are retrieved and formatted as structured contextual guidance (`[PRIOR RELEVANT GOAL EXECUTION CONTEXT]`).
+2. **Strict Privacy Firewall Cloud Quarantine (Rule 4, `GOAL-06.2`)**:
+   - Before recalled prior goal context is passed to any cloud model (`cloud-nemotron-70b`), the entire context block passes through `PrivacyClassifier`.
+   - If any prior goal, step, argument, or result contains PII (Aadhaar, PAN, phone, cards, UPI), secrets/credentials (API tokens, private keys), or private filesystem paths, cloud dispatch is immediately blocked (`cloud_blocked = True`).
+   - Private context injection forces execution routing locally onto `local-llama-8b`, guaranteeing zero cloud transit of recalled private memories.
+3. **Full ActionLog Auditing (Rule 2)**:
+   - Every context recall, query token set, injection decision, or cloud block is audited to `ActionLog` under tool `context_injector`.

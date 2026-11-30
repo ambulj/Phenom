@@ -118,4 +118,13 @@ async def broadcast_goal_status(
 
 def get_goal_step_history(goal_id: str) -> List[Dict[str, Any]]:
     """Retrieves full recorded step history for client recovery on reconnect."""
-    return _GOAL_STEP_HISTORIES.get(goal_id, [])
+    if goal_id in _GOAL_STEP_HISTORIES and _GOAL_STEP_HISTORIES[goal_id]:
+        return list(_GOAL_STEP_HISTORIES[goal_id])
+    try:
+        from services.backend.goals.goal_memory import goal_memory_manager
+        db_steps = goal_memory_manager.get_goal_steps(goal_id)
+        if db_steps:
+            return db_steps
+    except Exception:
+        pass
+    return []

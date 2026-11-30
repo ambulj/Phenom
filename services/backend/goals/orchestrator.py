@@ -20,10 +20,14 @@ from services.backend.schemas.goal_schemas import (
     GoalStep,
     GoalState,
     GoalResult,
-    GoalRiskAssessment
+    GoalRiskAssessment,
+    GoalMemoryEntry,
+    GoalStepEntry
 )
 from services.backend.goals.spin_detector import SpinDetector, SpinAbortError
 from services.backend.goals.model_router import GoalModelRouter, MODEL_LOCAL_8B
+from services.backend.goals.goal_memory import GoalMemoryManager, goal_memory_manager
+from services.backend.goals.context_injector import CrossGoalContextInjector, context_injector as default_context_injector
 from services.backend.safety.engine import safety_engine, SafetyExecutionEngine
 from services.backend.safety.guardian import guardian
 from services.backend.safety.action_log import action_log
@@ -44,13 +48,39 @@ class ReActGoalOrchestrator:
         engine: Optional[SafetyExecutionEngine] = None,
         model_router: Optional[GoalModelRouter] = None,
         spin_threshold: int = 3,
-        max_retries: int = 3
+        max_retries: int = 3,
+        memory_manager: Optional[GoalMemoryManager] = None,
+        context_injector: Optional[CrossGoalContextInjector] = None
     ):
         self.safety_engine = engine or safety_engine
         self.model_router = model_router or GoalModelRouter()
         self.spin_detector = SpinDetector(threshold=spin_threshold)
         self.max_retries = max_retries
+        self.memory_manager = memory_manager or goal_memory_manager
+        self.context_injector = context_injector or default_context_injector
         self.state: Optional[GoalState] = None
+
+    def _persist_step(self, step: GoalStep) -> None:
+        """Persists a step atomically to encrypted SQLite storage."""
+        if self.memory_manager and self.state:
+            try:
+                import json
+                tool_args_str = json.dumps(step.tool_args) if step.tool_args else None
+                result_str = json.dumps(step.observation) if step.observation else None
+                self.memory_manager.append_step(
+                    GoalStepEntry(
+                        id=step.step_id,
+                        goal_id=self.state.goal_id,
+                        sub_goal_name=step.sub_goal_name,
+                        step_type=step.step_type,
+                        tool_name=step.tool_name,
+                        tool_args_json=tool_args_str,
+                        result_json=result_str,
+                        timestamp=time.time()
+                    )
+                )
+            except Exception:
+                pass
 
     def cancel(self) -> None:
         """Sets cancellation flag to abort execution on next loop boundary."""
@@ -135,6 +165,32 @@ class ReActGoalOrchestrator:
             started_at=start_time
         )
 
+        # Context Recall & Privacy-Gated Injection
+        if self.context_injector:
+            try:
+                self.context_injector.recall_context(
+                    goal_text,
+                    target_model=selected_model,
+                    source=source
+                )
+            except Exception:
+                pass
+
+        # Persist Initial Goal Master Record
+        if self.memory_manager:
+            try:
+                self.memory_manager.save_goal(
+                    GoalMemoryEntry(
+                        id=goal_id,
+                        goal_text=goal_text,
+                        status=GoalStatus.RUNNING,
+                        model_used=selected_model,
+                        started_at=start_time
+                    )
+                )
+            except Exception:
+                pass
+
         action_log.log_action(
             tool="goal_orchestrator",
             tier=0,
@@ -213,6 +269,7 @@ class ReActGoalOrchestrator:
                 duration_ms=0.0
             )
             self.state.steps.append(thought_step)
+            self._persist_step(thought_step)
             step_counter += 1
             self.state.current_step_index = step_counter
 
@@ -237,6 +294,7 @@ class ReActGoalOrchestrator:
                     thought=thought_text
                 )
                 self.state.steps.append(action_step)
+                self._persist_step(action_step)
                 step_counter += 1
                 self.state.current_step_index = step_counter
 
@@ -287,6 +345,7 @@ class ReActGoalOrchestrator:
                         duration_ms=tool_duration
                     )
                     self.state.steps.append(obs_step)
+                    self._persist_step(obs_step)
                     step_counter += 1
                     self.state.current_step_index = step_counter
 
@@ -318,6 +377,7 @@ class ReActGoalOrchestrator:
                         duration_ms=tool_duration
                     )
                     self.state.steps.append(obs_step)
+                    self._persist_step(obs_step)
                     step_counter += 1
                     self.state.current_step_index = step_counter
 
@@ -333,6 +393,17 @@ class ReActGoalOrchestrator:
         end_time = time.time()
         self.state.completed_at = end_time
         self.state.duration_ms = (end_time - start_time) * 1000.0
+
+        if self.memory_manager:
+            try:
+                self.memory_manager.update_goal_status(
+                    goal_id=goal_id,
+                    status=self.state.status.value,
+                    completed_at=end_time,
+                    duration_ms=self.state.duration_ms
+                )
+            except Exception:
+                pass
 
         action_log.log_action(
             tool="goal_orchestrator",

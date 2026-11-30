@@ -81,3 +81,26 @@ class GoalResult(BaseModel):
     result_summary: Optional[str] = None
     error_message: Optional[str] = None
     steps: List[GoalStep] = Field(default_factory=list)
+
+
+class GoalMemoryEntry(BaseModel):
+    """Represents a persisted goal record in encrypted SQLite storage."""
+    id: str = Field(description="Unique goal identifier")
+    goal_text: str = Field(description="Original user goal prompt")
+    status: GoalStatus = Field(description="Terminal or active execution status")
+    model_used: Optional[str] = Field(default=None, description="Model identifier used for goal loop")
+    started_at: float = Field(description="Epoch timestamp when goal execution began")
+    completed_at: Optional[float] = Field(default=None, description="Epoch timestamp when goal reached terminal state")
+    duration_ms: Optional[float] = Field(default=None, description="Total execution duration in milliseconds")
+
+
+class GoalStepEntry(BaseModel):
+    """Represents a single persisted goal step in encrypted SQLite storage."""
+    id: str = Field(description="Unique step identifier")
+    goal_id: str = Field(description="Parent goal identifier")
+    sub_goal_name: Optional[str] = Field(default=None, description="Sub-goal name if part of a sub-goal plan")
+    step_type: GoalStepType = Field(description="Type of step")
+    tool_name: Optional[str] = Field(default=None, description="Tool name if this was a tool action")
+    tool_args_json: Optional[str] = Field(default=None, description="JSON-serialized tool arguments")
+    result_json: Optional[str] = Field(default=None, description="JSON-serialized observation or error result")
+    timestamp: float = Field(description="Epoch timestamp when step occurred")

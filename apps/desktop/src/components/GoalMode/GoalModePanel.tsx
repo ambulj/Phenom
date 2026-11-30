@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { DismissRegular, StopRegular, ArrowSyncRegular } from '@fluentui/react-icons';
 import styles from './GoalModePanel.module.css';
 import { apiFetch } from '../../utils/api';
+import { GoalHistory } from './GoalHistory';
 
 export interface GoalStepItem {
   step_id: string;
@@ -223,6 +224,8 @@ export const GoalModePanel: React.FC<GoalModePanelProps> = ({
 
         <div ref={terminalEndRef} />
       </div>
+
+      <GoalHistory />
 
       {/* Footer Controls */}
       <div className={styles.footer}>

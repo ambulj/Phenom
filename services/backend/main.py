@@ -3951,9 +3951,19 @@ async def get_logs(limit: int = 50):
     return action_log.list_entries(limit=limit)
 
 @app.get("/api/goals/{goal_id}/steps", dependencies=[Depends(verify_session_token)])
+@app.get("/goals/{goal_id}/steps", dependencies=[Depends(verify_session_token)])
 async def get_goal_steps_endpoint(goal_id: str):
     from services.backend.goals.goal_ws_router import get_goal_step_history
+    from services.backend.goals.goal_memory import goal_memory_manager
+    db_steps = goal_memory_manager.get_goal_steps(goal_id)
+    if db_steps:
+        return db_steps
     return get_goal_step_history(goal_id)
+
+@app.get("/api/goals", dependencies=[Depends(verify_session_token)])
+async def list_goals_endpoint(limit: int = 50):
+    from services.backend.goals.goal_memory import goal_memory_manager
+    return goal_memory_manager.list_goals(limit=limit)
 
 
 
