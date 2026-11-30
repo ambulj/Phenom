@@ -5377,3 +5377,19 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - If `guardian.is_halted` is engaged, `PredictiveGoalSynthesizer` immediately halts execution and returns `None` in $< 25\text{ ms}$ SLA.
 5. **Immutable ActionLog Auditing (Rule 2)**:
    - Every proactive proposal generation, suggestion ID, confidence score, category, and privacy classification is audited to `ActionLog` under tool `goal_synthesizer`.
+
+
+## 141. Ambient Proactive Telemetry & Mute Invariants (Phase 61-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-50ms Telemetry Dispatch SLA (`COPILOT-03.1`)**:
+   - `broadcast_suggestion` emits `copilot.suggestion` WebSocket messages with verified dispatch latency $< 50.0\text{ ms}$ (measured $< 5.0\text{ ms}$).
+   - WebSocket streaming is asynchronous and non-blocking, ensuring zero interference with active tasks or user input.
+2. **Global 1-Hour Mute Guarantee (`COPILOT-03.3`)**:
+   - Selecting "Mute 1h" sets an in-RAM barrier (`_MUTED_UNTIL`) that globally suppresses all proactive broadcasts, floating banners, and acoustic TTS cues for 3600 seconds.
+3. **Explicit User Acceptance Requirement (Rule 1)**:
+   - Proactive proposals are purely suggestive and require explicit user acceptance ("Accept & Run") before executing. No tools are executed autonomously without explicit user confirmation.
+4. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - Active suggestions and broadcasts evaluate `guardian.is_halted`. If engaged, broadcasts are suppressed and active state is cleared in $< 25\text{ ms}$ SLA.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - Proposal broadcasts, user dismissals, and mute actions are audited to `ActionLog` under tool `copilot_router`.

@@ -110,6 +110,7 @@ import { ContextFusionHUD } from './components/CyberHUD/ContextFusionHUD';
 import { AudioEnvironmentHUD } from './components/CyberHUD/AudioEnvironmentHUD';
 import { SystemSentinelHUD } from './components/CyberHUD/SystemSentinelHUD';
 import { GoalModePanel } from './components/GoalMode/GoalModePanel';
+import { ProactiveBanner, ProactiveSuggestionItem } from './components/Copilot/ProactiveBanner';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
 
@@ -301,6 +302,7 @@ export const App: React.FC = () => {
   const [systemSentinelExternalEvent, setSystemSentinelExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showGoalModePanel, setShowGoalModePanel] = useState<boolean>(false);
   const [goalModeExternalEvent, setGoalModeExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [copilotSuggestion, setCopilotSuggestion] = useState<ProactiveSuggestionItem | null>(null);
   const [showAgentSwarmMesh, setShowAgentSwarmMesh] = useState<boolean>(false);
   const [agentSwarmMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTaskAuctionProtocol, setShowTaskAuctionProtocol] = useState<boolean>(false);
@@ -622,6 +624,10 @@ export const App: React.FC = () => {
           } else if (mtype.startsWith('goal.') || mtype === 'GOAL_STREAM') {
             setGoalModeExternalEvent({ type: mtype, payload });
             setShowGoalModePanel(true);
+          } else if (mtype === 'copilot.suggestion') {
+            setCopilotSuggestion(payload as ProactiveSuggestionItem);
+          } else if (mtype === 'copilot.dismissed') {
+            setCopilotSuggestion(null);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
             setWorkflowBatchApprovalExternalEvent({ type: mtype, payload });
             setShowWorkflowBatchApproval(true);
@@ -2132,6 +2138,38 @@ export const App: React.FC = () => {
           />
         </div>
       )}
+
+      {/* Proactive Copilot Suggestion Banner (Phase 61-03) */}
+      <ProactiveBanner
+        suggestion={copilotSuggestion}
+        onAccept={(sug) => {
+          setCopilotSuggestion(null);
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({
+              type: 'copilot.accept',
+              payload: { suggestion: sug }
+            }));
+          }
+        }}
+        onDismiss={(sugId) => {
+          setCopilotSuggestion(null);
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({
+              type: 'copilot.dismiss',
+              payload: { suggestion_id: sugId }
+            }));
+          }
+        }}
+        onMute={() => {
+          setCopilotSuggestion(null);
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify({
+              type: 'copilot.mute',
+              payload: { duration_sec: 3600 }
+            }));
+          }
+        }}
+      />
 
       {/* Dynamic Micro-Sandbox & AST Jail HUD (SEC-04, ENV-02) */}
       {showSandboxExecutionJail && (

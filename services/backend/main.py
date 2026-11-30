@@ -2549,6 +2549,18 @@ async def websocket_endpoint(websocket: WebSocket):
                 }))
                 continue
 
+            if mtype == "copilot.dismiss":
+                from services.backend.copilot.copilot_ws_router import dismiss_suggestion
+                target_sug_id = payload.get("suggestion_id", "")
+                await dismiss_suggestion(target_sug_id)
+                continue
+
+            if mtype == "copilot.mute":
+                from services.backend.copilot.copilot_ws_router import mute_copilot
+                dur = float(payload.get("duration_sec", 3600.0))
+                mute_copilot(dur)
+                continue
+
             if mtype == "chat.send":
 
 
@@ -3964,6 +3976,11 @@ async def get_goal_steps_endpoint(goal_id: str):
 async def list_goals_endpoint(limit: int = 50):
     from services.backend.goals.goal_memory import goal_memory_manager
     return goal_memory_manager.list_goals(limit=limit)
+
+@app.get("/api/copilot/active", dependencies=[Depends(verify_session_token)])
+async def get_active_copilot_suggestion():
+    from services.backend.copilot.copilot_ws_router import get_active_suggestion
+    return get_active_suggestion()
 
 
 
