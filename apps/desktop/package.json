@@ -11,13 +11,20 @@
     "preview": "vite preview",
     "electron:start": "electron .",
     "pack": "electron-builder --dir",
-    "dist": "electron-builder"
+    "dist": "electron-builder",
+    "dist:publish": "electron-builder --publish always"
   },
   "build": {
     "appId": "com.phenom.assistant",
     "productName": "Phenom",
     "npmRebuild": false,
     "artifactName": "${productName}-Setup-${version}.${ext}",
+    "publish": [
+      {
+        "provider": "github",
+        "releaseType": "release"
+      }
+    ],
     "win": {
       "target": [
         "nsis"
@@ -31,7 +38,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Phenom Assistant",
       "runAfterFinish": true,
-      "deleteAppDataOnUninstall": false
+      "deleteAppDataOnUninstall": false,
+      "include": "electron/installer.nsh"
     },
     "extraResources": [
       {
@@ -67,6 +75,7 @@
     "@fluentui/react-components": "^9.56.0",
     "@fluentui/react-icons": "^2.0.260",
     "@stylexjs/stylex": "^0.19.2",
+    "electron-updater": "^6.3.9",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "scheduler": "^0.28.0",
