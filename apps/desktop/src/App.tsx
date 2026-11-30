@@ -109,6 +109,7 @@ import { DesktopVisionHUD } from './components/CyberHUD/DesktopVisionHUD';
 import { ContextFusionHUD } from './components/CyberHUD/ContextFusionHUD';
 import { AudioEnvironmentHUD } from './components/CyberHUD/AudioEnvironmentHUD';
 import { SystemSentinelHUD } from './components/CyberHUD/SystemSentinelHUD';
+import { GoalModePanel } from './components/GoalMode/GoalModePanel';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
 
@@ -298,6 +299,8 @@ export const App: React.FC = () => {
   const [audioEnvironmentExternalEvent, setAudioEnvironmentExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showSystemSentinelHUD, setShowSystemSentinelHUD] = useState<boolean>(true);
   const [systemSentinelExternalEvent, setSystemSentinelExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showGoalModePanel, setShowGoalModePanel] = useState<boolean>(false);
+  const [goalModeExternalEvent, setGoalModeExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showAgentSwarmMesh, setShowAgentSwarmMesh] = useState<boolean>(false);
   const [agentSwarmMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTaskAuctionProtocol, setShowTaskAuctionProtocol] = useState<boolean>(false);
@@ -616,6 +619,9 @@ export const App: React.FC = () => {
           } else if (mtype === 'SYSTEM_SENTINEL_TELEMETRY' || mtype.startsWith('sentinel.') || mtype.startsWith('hardware.')) {
             setSystemSentinelExternalEvent({ type: mtype, payload });
             setShowSystemSentinelHUD(true);
+          } else if (mtype.startsWith('goal.') || mtype === 'GOAL_STREAM') {
+            setGoalModeExternalEvent({ type: mtype, payload });
+            setShowGoalModePanel(true);
           } else if (mtype.startsWith('WORKFLOW_') || mtype.startsWith('workflow_dag.')) {
             setWorkflowBatchApprovalExternalEvent({ type: mtype, payload });
             setShowWorkflowBatchApproval(true);
@@ -2103,6 +2109,24 @@ export const App: React.FC = () => {
             onEmergencyStop={() => {
               if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
                 wsRef.current.send(JSON.stringify({ type: 'guardian_killswitch', reason: 'sentinel_hud_emergency_stop' }));
+              }
+            }}
+          />
+        </div>
+      )}
+
+      {/* ReAct Goal Mode Terminal Panel (Phase 60-03) */}
+      {showGoalModePanel && (
+        <div style={{ position: 'fixed', top: 90, left: 24, zIndex: 135 }}>
+          <GoalModePanel
+            externalEvent={goalModeExternalEvent}
+            onClose={() => setShowGoalModePanel(false)}
+            onCancelGoal={(gId) => {
+              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+                wsRef.current.send(JSON.stringify({
+                  type: 'goal.cancel',
+                  payload: { goal_id: gId }
+                }));
               }
             }}
           />

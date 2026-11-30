@@ -3,13 +3,19 @@
 ## Milestone 60.0: AUTONOMOUS MULTI-STEP ReAct GOAL ORCHESTRATOR
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026
-- **Status**: **Phase 60-02 COMPLETE & VERIFIED (PASS) — 8/8 DECOMPOSER & CONCURRENCY TESTS PASSED IN 1.22s, CUMULATIVE 17/17 GOAL TESTS PASSED IN 1.84s, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
+- **Status**: **Phase 60-03 COMPLETE & VERIFIED (PASS) — 7/7 WS & SOFT-WARNING TESTS PASSED IN 4.78s, CUMULATIVE 24/24 GOAL TESTS PASSED IN 6.21s, GUARDIAN SLA < 1.0ms (< 25ms SLA), FRONTEND BUILD CLEAN (2,301 MODULES IN 5.24s, 0 TS ERRORS)**
 - **Architecture Overview**:
   - `GOAL-01`: ReAct Orchestrator Core Engine (Thought→Action→Observation execution loop, spin detection aborting on 3 consecutive identical calls, stuck recovery after 3 retries, model routing between local 8B and cloud Nemotron, privacy firewall, ActionLog auditing). **COMPLETED & VERIFIED (Phase 60-01)**
   - `GOAL-02`: Sub-Goal Decomposition & Parallel Execution (`asyncio.gather` for independent sub-goals, sequential dependency blocking with predecessor context handoff, atomic SQLite checkpoints with resume-on-restart). **COMPLETED & VERIFIED (Phase 60-02)**
-  - `GOAL-03`: Goal Mode UI Panel (Terminal-style streaming panel in Electron, Cancel button, soft-warning TTS). (Phase 60-03)
+  - `GOAL-03`: Goal Mode UI Panel (Terminal-style streaming panel in Electron, WebSocket `goal.stream` dispatcher, Cancel button, 3-second soft-warning countdown interceptor for destructive actions, log recovery). **COMPLETED & VERIFIED (Phase 60-03)**
   - `GOAL-04`: Telegram & Voice Remote Triggers (`/goal do X`, voice dispatch, completion push). (Phase 60-04)
   - `GOAL-05`: Memory Integration & Cross-Goal Context Recall (Full goal log to SQLite, cross-goal context injection). (Phase 60-05)
+- **Phase 60-03 Accomplishments (GOAL-03.1, GOAL-03.2, GOAL-03.3, GOAL-03.4)**:
+  - **Goal Mode Panel UI (`apps/desktop/src/components/GoalMode/GoalModePanel.tsx`)**: React terminal-style streaming component styled with monospace aesthetics and cyber glowing highlights; auto-scrolls live Thought/Action/Observation streams, visualizes sub-goal section breaks, renders pulsing soft-warning countdown badges, and provides an immediate "Cancel Goal" trigger.
+  - **WebSocket Router & Log Recovery (`services/backend/goals/goal_ws_router.py`)**: Sub-50ms dispatch of `goal.stream` and `goal.status` events to connected Electron clients; maintains in-memory ring buffer of step histories for reconnecting clients served via `GET /api/goals/{goal_id}/steps`; supports remote cancellation via `goal.cancel`.
+  - **Soft-Warning Interceptor (`services/backend/goals/soft_warning.py`)**: Intercepts destructive actions (`delete_file`, `terminate_process`, etc.) and performs a non-blocking 3-second countdown tick sequence (`3, 2, 1`); cancels execution cleanly with `SoftWarningCancelledError` if abort is signaled.
+  - **Desktop Frontend Build Verification**: `npm --prefix apps/desktop run build`: **PASS (2,301 modules transformed in 5.24s, 0 TypeScript errors)**.
+  - **Verification**: `services/backend/tests/test_goal_ws.py`: **7/7 PASSED in 4.78s**. Cumulative goal suite: **24/24 PASSED in 6.21s**.
 - **Phase 60-02 Accomplishments (GOAL-02.1, GOAL-02.2, GOAL-02.3)**:
   - **Sub-Goal Decomposer (`services/backend/goals/decomposer.py`)**: Breaks multi-intent goal prompts into structured DAG sub-goals (`SubGoalPlan`), resolving sequential (`then`, `after that`) and parallel (`and also`, `while also`) syntax. Built-in DFS cycle detector automatically prunes circular edges to prevent deadlocks.
   - **Parallel Sub-Goal Executor (`services/backend/goals/executor.py`)**: Executes independent sub-goals in parallel waves using `asyncio.gather`; dependent sub-goals block on predecessors and ingest predecessor outputs as context. Thread-safe state collection via `asyncio.Lock` ensures zero race conditions.

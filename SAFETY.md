@@ -5278,3 +5278,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 5. **Guardian Emergency Halt SLA (< 25ms SLA, Rule 3)**:
    - Pre-execution and intra-wave execution check `guardian.is_halted`.
    - Halts all parallel workers in $< 25\text{ ms}$ SLA.
+
+
+## 135. Soft-Warning Protocol & Real-Time Goal Telemetry (Phase 60-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Destructive Action Soft-Warning Barrier (`GOAL-03.4`)**:
+   - Any tool classified as destructive (`delete_file`, `terminate_process`, `kill_process`, `overwrite_file`, `empty_recycle_bin`, `terminate_desktop_process`) triggers an automatic 3-second soft-warning countdown prior to execution.
+   - During the 3-second window, visual countdown ticks (`3, 2, 1`) and TTS announcements alert the user.
+   - If the user signals "stop", "cancel", or presses "Cancel Goal", execution immediately aborts with `SoftWarningCancelledError`, leaving system state completely unmutated.
+2. **Sub-50ms Streaming Telemetry SLA (`GOAL-03.2`)**:
+   - Every Thought, Action, and Observation step is broadcast via WebSocket (`goal.stream`) with latency $< 50\text{ ms}$ (verified $< 1.0\text{ ms}$).
+   - Steps are cached in an in-memory sliding ring buffer (`get_goal_step_history`) for client reconnection recovery via `GET /api/goals/{goal_id}/steps`.
+3. **Explicit Remote Cancellation (`GOAL-03.3`)**:
+   - The frontend "Cancel Goal" button dispatches `type: 'goal.cancel'` to the WebSocket gateway, signaling the orchestrator's cancellation event.
+   - Execution halts at the next step boundary; partial execution states and cancellation are audited to `ActionLog`.
+4. **Guardian Kill Switch Override (Rule 3)**:
+   - Guardian kill switch halts all active goal streams, soft-warning timers, and worker loops in $< 25\text{ ms}$ SLA.

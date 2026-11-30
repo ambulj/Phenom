@@ -2538,6 +2538,17 @@ async def websocket_endpoint(websocket: WebSocket):
 
 
 
+            if mtype == "goal.cancel":
+                from services.backend.goals.goal_ws_router import cancel_goal_by_id
+                target_goal_id = payload.get("goal_id", "")
+                cancelled = cancel_goal_by_id(target_goal_id)
+                await websocket.send_text(json.dumps({
+                    "id": msg_id,
+                    "type": "goal.cancel_ack",
+                    "payload": {"goal_id": target_goal_id, "cancelled": cancelled}
+                }))
+                continue
+
             if mtype == "chat.send":
 
 
@@ -3938,6 +3949,11 @@ async def get_logs(limit: int = 50):
 
 
     return action_log.list_entries(limit=limit)
+
+@app.get("/api/goals/{goal_id}/steps", dependencies=[Depends(verify_session_token)])
+async def get_goal_steps_endpoint(goal_id: str):
+    from services.backend.goals.goal_ws_router import get_goal_step_history
+    return get_goal_step_history(goal_id)
 
 
 
