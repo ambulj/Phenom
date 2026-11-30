@@ -196,7 +196,7 @@ def handle_delete_cloned_voice_profile(profile_id: str) -> Dict[str, Any]:
 
 class VoiceStudioSynthesizeArgs(BaseModel):
     text: str = Field(..., description="Text prompt to synthesize via VoiceStudio")
-    voice_id: str = Field("jarvis_butler", description="Voice profile ID or preset")
+    voice_id: str = Field("80227591", description="Voice profile ID or preset")
     speed: float = Field(1.0, ge=0.5, le=2.0, description="Pacing multiplier")
     emotion: str = Field("neutral", description="Emotion style: neutral, witty, tactical, calm")
     pitch_shift_pct: float = Field(0.0, ge=-25.0, le=25.0, description="Pitch shift percentage")
@@ -205,7 +205,7 @@ class VoiceStudioSynthesizeArgs(BaseModel):
 def preview_voicestudio_synthesize(args: Dict[str, Any]) -> str:
     txt = args.get("text", "")
     preview_txt = (txt[:30] + "...") if len(txt) > 30 else txt
-    v_id = args.get("voice_id", "jarvis_butler")
+    v_id = args.get("voice_id", "80227591")
     return f"Synthesize speech via VoiceStudio using '{v_id}': '{preview_txt}'."
 
 
@@ -219,7 +219,7 @@ def preview_voicestudio_synthesize(args: Dict[str, Any]) -> str:
 )
 def handle_voicestudio_synthesize(
     text: str,
-    voice_id: str = "jarvis_butler",
+    voice_id: str = "80227591",
     speed: float = 1.0,
     emotion: str = "neutral",
     pitch_shift_pct: float = 0.0,

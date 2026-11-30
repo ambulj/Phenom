@@ -58,6 +58,7 @@ class VoiceStudioEngine:
         self.base_url = base_url or os.environ.get("VOICESTUDIO_URL", self.DEFAULT_BASE_URL).rstrip("/")
         self.timeout_sec = timeout_sec
         self._cached_voices: List[Dict[str, Any]] = [
+            {"id": "80227591", "name": "Indian Male (Deep)", "gender": "male", "engine": "voicestudio_archetype"},
             {"id": "jarvis_butler", "name": "Jarvis British Butler", "gender": "male", "engine": "voicestudio_builtin"},
             {"id": "tactical_brief", "name": "Tactical Commander", "gender": "male", "engine": "voicestudio_builtin"},
             {"id": "calm_companion", "name": "Calm Sovereign", "gender": "neutral", "engine": "voicestudio_builtin"},
@@ -114,7 +115,7 @@ class VoiceStudioEngine:
     def synthesize(
         self,
         text: str,
-        voice_id: str = "jarvis_butler",
+        voice_id: str = "80227591",
         speed: float = 1.0,
         emotion: str = "neutral",
         pitch_shift_pct: float = 0.0,
