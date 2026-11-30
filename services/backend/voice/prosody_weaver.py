@@ -67,6 +67,13 @@ class ProsodyWeaver:
     def __init__(self, default_state: EmotionState = EmotionState.WITTY_JARVIS):
         self.current_state = default_state
         self.current_config = EMOTION_TARGET_CONFIGS[default_state].model_copy()
+        self.last_urgency = 0.0
+
+    def set_manual_override(self, state: EmotionState, config: ProsodyConfig) -> None:
+        """Sets manual prosody config override without running automatic inference."""
+        self.current_state = state
+        self.current_config = config.model_copy()
+
 
     @staticmethod
     def interpolate_prosody(
@@ -92,7 +99,7 @@ class ProsodyWeaver:
 
     def weave_prosody(
         self,
-        text: str,
+        text: str = "",
         user_acoustic_energy: Optional[float] = None,
         workspace_event: Optional[str] = None,
         explicit_state: Optional[EmotionState] = None,
@@ -137,5 +144,7 @@ class ProsodyWeaver:
         # Update running state
         self.current_state = state
         self.current_config = final_config.model_copy()
+        self.last_urgency = urgency
+        return final_config, state, urgency
 
         return final_config, state, urgency

@@ -37,7 +37,7 @@ interface ClonedProfile {
 }
 
 export const VoiceStudioHUD: React.FC<VoiceStudioHUDProps> = ({
-  externalEvent: _externalEvent,
+  externalEvent,
   sendMessage,
   onClose,
 }) => {
@@ -85,6 +85,44 @@ export const VoiceStudioHUD: React.FC<VoiceStudioHUDProps> = ({
   const [isPlayingPreview, setIsPlayingPreview] = useState<boolean>(false);
   const [guardianHalted, setGuardianHalted] = useState<boolean>(false);
   const [statusMessage, setStatusMessage] = useState<string>('Neural Studio online. Ready.');
+
+  // Listen to external WebSocket telemetry events
+  useEffect(() => {
+    if (!externalEvent) return;
+    if (externalEvent.type === 'voice.prosody_state') {
+      const payload = externalEvent.payload;
+      if (payload?.emotion) {
+        const em = String(payload.emotion).toUpperCase();
+        if (em.includes('WITTY')) setSelectedEmotion('WARM_WIT');
+        else if (em.includes('URGENT')) setSelectedEmotion('TACTICAL_ALERT');
+        else if (em.includes('CALM')) setSelectedEmotion('CALM_REASSURING');
+        else if (em.includes('CONCISE')) setSelectedEmotion('EXECUTIVE_CONCISE');
+        else if (em.includes('WHISPER')) setSelectedEmotion('CONSPIRATORIAL');
+      }
+      if (payload?.prosody?.pitch_shift_hz !== undefined) {
+        setPitchShiftSemitones(payload.prosody.pitch_shift_hz / 5.0);
+      }
+      if (payload?.prosody?.rate_multiplier !== undefined) {
+        setCadenceMultiplier(payload.prosody.rate_multiplier);
+      }
+      if (payload?.prosody?.volume !== undefined) {
+        setEnergyMultiplier(payload.prosody.volume);
+      }
+      if (payload?.playback_status) {
+        setIsPlayingPreview(payload.playback_status === 'playing');
+      }
+      setStatusMessage(`Prosody updated: ${payload?.emotion || 'custom'} (${payload?.profile_name || 'Jarvis'})`);
+    } else if (externalEvent.type === 'voice.playback_status') {
+      const payload = externalEvent.payload;
+      if (payload?.status) {
+        setIsPlayingPreview(payload.status === 'playing');
+      }
+      if (payload?.is_guardian_halted) {
+        setGuardianHalted(true);
+      }
+    }
+  }, [externalEvent]);
+
 
   // Canvas ref for waveform & spectrogram
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -234,6 +272,12 @@ export const VoiceStudioHUD: React.FC<VoiceStudioHUDProps> = ({
         breath_enabled: breathInsertion,
       },
     });
+    sendMessage?.({
+      type: 'voice.set_prosody',
+      pitch_shift_hz: shift * 5.0,
+      rate_multiplier: cadence,
+      volume: energy,
+    });
   };
 
   const handleTogglePreview = () => {
@@ -250,6 +294,14 @@ export const VoiceStudioHUD: React.FC<VoiceStudioHUDProps> = ({
           text: testUtterance,
           envelope: selectedEmotion,
         },
+      });
+      sendMessage?.({
+        type: 'voice.synthesize_preview',
+        text: testUtterance,
+        pitch_shift_hz: pitchShiftSemitones * 5.0,
+        rate_multiplier: cadenceMultiplier,
+        volume: energyMultiplier,
+        emotion: selectedEmotion.toLowerCase(),
       });
       setTimeout(() => {
         setIsPlayingPreview(false);

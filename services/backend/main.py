@@ -23,8 +23,12 @@ Connects the desktop Electron app to the orchestrator, safety layer, router, and
 
 
 import asyncio
-from dotenv import load_dotenv
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
+
 
 
 
@@ -124,7 +128,7 @@ import numpy as np
 
 
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, HTTPException, Security, status, Request
+from fastapi import FastAPI, WebSocket, WebSocketDisconnect, Depends, HTTPException, Security, status, Request, Body
 
 
 
@@ -1792,6 +1796,9 @@ def on_guardian_state_change(new_state: str):
             cognitive_twin_manager.reset()
             subsystem_governance_watchdog.reset()
             local_mesh_peer_discovery.reset()
+            neural_voice_cloner.reset_halt()
+            prosodic_acting_engine.reset_halt()
+            voice_morphing_matrix.reset_halt()
         except Exception:
             pass
 
@@ -1841,7 +1848,11 @@ services.backend.tools.window_tiler.register_broadcaster(broadcast_message)
 services.backend.tools.macro_recorder.register_broadcaster(broadcast_message)
 services.backend.router.dynamic_model_router.register_broadcaster(broadcast_message)
 services.backend.voice.prosody_manager.register_broadcaster(broadcast_message)
-services.backend.ambient.context_fusion.register_broadcaster(broadcast_message)
+try:
+    import services.backend.ambient.context_fusion
+    services.backend.ambient.context_fusion.register_broadcaster(broadcast_message)
+except (ImportError, AttributeError):
+    pass
 
 
 
@@ -2595,6 +2606,19 @@ async def websocket_endpoint(websocket: WebSocket):
                     broadcast_fn=broadcast_message,
                 )
                 res = await clip_router.handle_request(mtype, payload)
+                await websocket.send_text(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": f"{mtype}_response",
+                    "payload": res,
+                }))
+                continue
+
+            if mtype.startswith("voice."):
+                from services.backend.voice.voice_ws_router import VoiceWSRouter
+                voice_router = VoiceWSRouter(
+                    broadcast_fn=broadcast_message,
+                )
+                res = await voice_router.handle_request(mtype, payload)
                 await websocket.send_text(json.dumps({
                     "id": str(uuid.uuid4()),
                     "type": f"{mtype}_response",

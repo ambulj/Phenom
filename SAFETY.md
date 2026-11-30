@@ -5635,6 +5635,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - Under Guardian emergency halt, DSP synthesis aborts immediately within $< 25.0\text{ ms}$ SLA. All tool executions and parameters are recorded in `ActionLog` with duration and latency metadata, while raw audio PCM samples are strictly omitted (Rule 11).
 
 
+## 158. CyberHUD Dynamic Voice Studio & Safety Interlocks Invariants (Phase 64-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-50ms WebSocket Event Dispatch SLA (`VOX-05.1`)**:
+   - `voice.prosody_state` and `voice.playback_status` broadcast real-time acoustic parameters to the CyberHUD overlay within $< 50.0\text{ ms}$ SLA (measured $< 5.0\text{ ms}$).
+2. **Interactive Sovereign CyberHUD Overlay (`VOX-05.2`)**:
+   - The desktop CyberHUD Voice Studio visualizes active emotion radar metrics, real-time waveform spectra, and prosody tuning sliders (pitch shift, rate, volume) with instant feedback and zero cloud dependency.
+3. **50-Cycle Guardian Emergency Audio Kill Switch Benchmark (`VOX-05.3`, Rule 3)**:
+   - Continuous 50-cycle stress benchmarking verifies the Guardian emergency stop halts voice synthesis and router execution within $< 25.0\text{ ms}$ SLA (measured average $< 2.0\text{ ms}$).
+4. **Comprehensive ActionLog Auditing Across Audio Lifecycle (`VOX-05.4`, Rules 2, 11)**:
+   - All voice synthesis preview requests, prosody adjustments, and emergency stops are audited to `ActionLog`. In strict compliance with Rule 11, raw audio PCM samples and audio bytes are never logged or persisted.
+
+
+
 
 
 

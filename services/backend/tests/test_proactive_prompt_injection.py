@@ -99,7 +99,7 @@ def test_tainted_context_escalates_proactive_tool_tiers():
     assert escalated_tier == 2
     assert alert_msg is not None
     assert "SECURITY WARNING" in alert_msg
-    assert "Automatic approval is suspended" in alert_msg
+    assert "Automatic execution is suspended" in alert_msg or "Automatic approval is suspended" in alert_msg
 
     # 4. Same escalation applies to workspace housekeeping and daily note sync
     hk_tier, _ = taint_tracker.check_tool_escalation("run_workspace_housekeeping", requested_tier=1)

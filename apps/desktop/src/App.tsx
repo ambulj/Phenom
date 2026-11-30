@@ -339,6 +339,7 @@ export const App: React.FC = () => {
   const [showToolFoundry, setShowToolFoundry] = useState<boolean>(false);
   const [showSensoryPresence, setShowSensoryPresence] = useState<boolean>(false);
   const [showVoiceStudio, setShowVoiceStudio] = useState<boolean>(false);
+  const [voiceStudioExternalEvent, setVoiceStudioExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showCyberCommandCenter, setShowCyberCommandCenter] = useState<boolean>(false);
   const [associativeMemoryExternalEvent, setAssociativeMemoryExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
 
@@ -561,6 +562,11 @@ export const App: React.FC = () => {
           } else if (mtype.startsWith('clipboard.')) {
             if (mtype === 'clipboard.open_loom' || mtype === 'clipboard.item_captured') {
               setShowClipboardLoom(true);
+            }
+          } else if (mtype.startsWith('voice.')) {
+            setVoiceStudioExternalEvent({ type: mtype, payload });
+            if (mtype === 'voice.open_studio') {
+              setShowVoiceStudio(true);
             }
           } else if (mtype.startsWith('telegram.mesh') || mtype.startsWith('mesh.')) {
             setTelegramMeshExternalEvent({ type: mtype, payload });
@@ -1874,6 +1880,7 @@ export const App: React.FC = () => {
       {/* CyberHUD Voice Acting & Studio Control Room (UI-05.43, CLONE-01, PROSOD-02, MORPH-03) */}
       {showVoiceStudio && (
         <VoiceStudioHUD
+          externalEvent={voiceStudioExternalEvent}
           onClose={() => setShowVoiceStudio(false)}
           sendMessage={(msg) => {
             if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
