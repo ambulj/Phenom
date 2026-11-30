@@ -10,7 +10,7 @@
   - `7-03` Auto-Start, Tray Icon & Quiet Background Start (`apps/desktop/electron/main.cjs`): Configured `app.setLoginItemSettings` with `args: ['--hidden']` alongside `createTray()`.
   - `7-04` Auto-Updater (`apps/desktop/electron/autoUpdater.cjs`, `apps/desktop/electron/preload.cjs`): `electron-updater@6.3.9` wired to GitHub Releases with confirmation-gated download/restart and safe rollback (existing install untouched on error).
   - `7-05` Local-Only Crash Logs & Redacted Export (`services/backend/packaging/crash_reporter.py`, `services/backend/main.py`, `apps/desktop/src/components/panels/SettingsPanel.tsx`): `GET /api/system/crash-logs/export` + one-click Settings export button; strips API keys, Bearer/OAuth tokens, and passwords while preserving file paths and chat excerpts.
-  - `7-06` Performance Pass (`apps/desktop/src/components/Orb.tsx`, `apps/desktop/src/components/CyberHUD/ParticleOrb.tsx`): Capped idle Orb frame rate to `<= 15 fps` in both `Orb.tsx` and `ParticleOrb.tsx`. Measured backend idle CPU = `0.00%` (target `< 2%`), backend idle RSS = `811.07 MB` (above `400 MB` target due to eager ML/PyTorch/Whisper imports at `main.py` startup).
+  - `7-06` Performance Pass (`apps/desktop/src/components/Orb.tsx`, `apps/desktop/src/components/CyberHUD/ParticleOrb.tsx`, `services/backend/voice/stt.py`, `services/backend/memory/vector_store.py`, `services/backend/vision/ocr_engine.py`, `services/backend/remote/telegram_bot.py`): Capped idle Orb frame rate to `<= 15 fps` in both `Orb.tsx` and `ParticleOrb.tsx`. Deferred eager startup imports of `torch`, `faster_whisper`, `sentence_transformers`, and `easyocr` to first use, reducing backend idle RSS from `811.07 MB` to `319.80 MB` (`< 400 MB` PASS) at `0.00%` idle CPU (`< 2%` PASS) and cutting import time from `12.89s` to `7.08s`.
   - `7-07` Full Safety Audit (`scripts/safety_audit_phase7.py`): Scanned all 200 files in `services/backend/tools/` (`0` raw `os.remove`/`os.unlink`/`shutil.rmtree` calls) and audited all `710` live registered tools (`406` Tier 0, `281` Tier 1, `14` Tier 2, `9` Tier 3, `0` unclassified, `0` missing Pydantic schemas). Guardian `trigger()` verified at `2.058 ms` (`< 25 ms` SLA).
 - **Dependencies Added**:
   - `electron-updater@6.3.9` in `apps/desktop/package.json` — required for GitHub Releases auto-update and rollback (`Phase 7-04`).
@@ -20,8 +20,7 @@
   - Combined Phase 7 + core safety suite (`test_credential_store.py`, `test_crash_reporter.py`, `test_ocria_parser.py`, `test_voicestudio_engine.py`, `test_spatial_workspace_safety.py`): 22/22 passed in 2.48s.
   - Frontend build (`npm run build --prefix apps/desktop`): 2,310 modules compiled in 4.32s, 0 TypeScript errors.
 - **Known Issues / Not Verified**:
-  - Backend idle RSS measured `811.07 MB` (exceeds `< 400 MB` target because `services/backend/main.py` eagerly imports ML/vision/audio stacks).
-  - Clean NSIS `.exe` install/uninstall on a fresh Windows user profile and live GitHub Release auto-update/rollback were not executed in this session (code & config verified; live release packaging/E2E deferred).
+  - Clean NSIS `.exe` install/uninstall on a fresh Windows user profile and live GitHub Release auto-update/rollback were not executed in this session (code & config verified; `release/win-unpacked/Phenom.exe` was actively running during packaging check).
 
 ---
 

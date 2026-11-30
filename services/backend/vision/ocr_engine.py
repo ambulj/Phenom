@@ -13,19 +13,14 @@ try:
 except ImportError:
     auto = None
 
-try:
-    import easyocr
-except ImportError:
-    easyocr = None
-
-
 class ScreenOCREngine:
     def __init__(self):
         self._reader = None
 
     def _get_reader(self):
-        if self._reader is None and easyocr:
+        if self._reader is None:
             try:
+                import easyocr
                 self._reader = easyocr.Reader(["en"], gpu=False)
             except Exception:
                 self._reader = None
