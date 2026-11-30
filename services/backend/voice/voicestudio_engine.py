@@ -88,7 +88,7 @@ class VoiceStudioEngine:
         server_info = {}
 
         if self._is_daemon_listening():
-            endpoint = f"{self.base_url}/system/health"
+            endpoint = f"{self.base_url}/health"
             try:
                 req = Request(endpoint, headers={"User-Agent": "Phenom-VoiceStudio-Adapter/1.0"})
                 with urlopen(req, timeout=self.timeout_sec) as response:
@@ -135,20 +135,19 @@ class VoiceStudioEngine:
         speed = max(0.5, min(2.0, float(speed)))
         pitch_shift_pct = max(-25.0, min(25.0, float(pitch_shift_pct)))
 
-        # Attempt synthesis via VoiceStudio HTTP API if daemon is listening
+        # Attempt synthesis via VoiceStudio OpenAI-compatible HTTP API if daemon is listening
         if self._is_daemon_listening():
             try:
                 payload = json.dumps({
-                    "text": text,
-                    "voice_id": voice_id,
+                    "model": "omnivoice",
+                    "input": text,
+                    "voice": voice_id,
                     "speed": speed,
-                    "emotion": emotion,
-                    "pitch": pitch_shift_pct,
-                    "format": "wav",
+                    "response_format": "wav",
                 }).encode("utf-8")
 
                 req = Request(
-                    f"{self.base_url}/generate",
+                    f"{self.base_url}/v1/audio/speech",
                     data=payload,
                     headers={"Content-Type": "application/json", "User-Agent": "Phenom-VoiceStudio-Adapter/1.0"},
                 )
@@ -296,15 +295,18 @@ class VoiceStudioEngine:
         if guardian.is_halted:
             return []
 
-        try:
-            req = Request(f"{self.base_url}/voices", headers={"User-Agent": "Phenom-VoiceStudio-Adapter/1.0"})
-            with urlopen(req, timeout=self.timeout_sec) as response:
-                if response.status == 200:
-                    data = json.loads(response.read().decode("utf-8"))
-                    if isinstance(data, list):
-                        return data
-        except Exception:
-            pass
+        if self._is_daemon_listening():
+            try:
+                req = Request(f"{self.base_url}/v1/audio/voices", headers={"User-Agent": "Phenom-VoiceStudio-Adapter/1.0"})
+                with urlopen(req, timeout=self.timeout_sec) as response:
+                    if response.status == 200:
+                        data = json.loads(response.read().decode("utf-8"))
+                        if isinstance(data, list):
+                            return data
+                        if isinstance(data, dict) and isinstance(data.get("voices"), list):
+                            return data["voices"]
+            except Exception:
+                pass
 
         # Return cached list + internal profiles
         from services.backend.voice.neural_voice_cloner import neural_voice_cloner

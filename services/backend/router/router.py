@@ -75,7 +75,17 @@ class ModelRouter:
                 return cfg_m
         except Exception:
             pass
-        return "phenom-jarvis:latest"
+        return "llama3.1:8b"
+
+    def _is_ollama_available(self) -> bool:
+        """Fast loopback socket probe (<50ms) to check if local Ollama daemon is listening."""
+        import socket
+        try:
+            with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+                s.settimeout(0.05)
+                return s.connect_ex(("127.0.0.1", 11434)) == 0
+        except Exception:
+            return False
 
     def set_cloud_approval_handler(self, handler: CloudApprovalHandler):
         self._cloud_approval_handler = handler
@@ -157,6 +167,17 @@ class ModelRouter:
 
         # Threshold: 3,000 words (~4,000 tokens)
         if word_count <= 3000:
+            # If Ollama is offline/overloaded on a non-private input and approval handler exists,
+            # offer previewed cloud Nemotron fallback before failing back to local.
+            if not self._is_ollama_available() and self._cloud_approval_handler:
+                preview_text = prompt[:500] + (f"\n... [TRUNCATED {len(prompt)-500} chars]" if len(prompt) > 500 else "")
+                req_id = f"ollama-offline-cloud-{os.urandom(4).hex()}"
+                user_approved = await self._cloud_approval_handler(req_id, preview_text, est_tokens)
+                if user_approved:
+                    reason = "Local Ollama offline/overloaded; user approved cloud Nemotron fallback for non-private input."
+                    self._log_decision("cloud", self.cloud_model, reason, metadata)
+                    metadata["routing_reason"] = reason
+                    return self.cloud_model, "cloud", metadata
             reason = f"Shareable input is within local context capacity ({word_count} words <= 3,000). Handled locally on {target_local_model}."
             self._log_decision("local", target_local_model, reason, metadata)
             metadata["routing_reason"] = reason
