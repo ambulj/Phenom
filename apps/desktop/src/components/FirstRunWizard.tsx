@@ -35,6 +35,7 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({ onComplete }) =>
   const [indexDocuments, setIndexDocuments] = useState<boolean>(true);
   const [indexDownloads, setIndexDownloads] = useState<boolean>(true);
   const [indexPhotos, setIndexPhotos] = useState<boolean>(true);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   useEffect(() => {
     // 1. Check Python backend status
@@ -63,8 +64,21 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({ onComplete }) =>
   }, []);
 
   const handleFinish = async () => {
-    // Save credentials to backend
+    setSaveError(null);
+    // Save credentials to backend (Credential Manager + AES-256 .env.enc)
     try {
+      if (nvidiaKey.trim() || telegramToken.trim() || telegramOwnerId.trim() || calendarToken.trim()) {
+        await apiFetch('/api/system/credentials', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nvidia_api_key: nvidiaKey.trim() || undefined,
+            telegram_token: telegramToken.trim() || undefined,
+            telegram_owner_id: telegramOwnerId.trim() || undefined,
+            google_calendar_token: calendarToken.trim() || undefined,
+          })
+        });
+      }
       if (telegramToken && telegramOwnerId) {
         await apiFetch('/api/telegram/config', {
           method: 'POST',
@@ -86,8 +100,18 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({ onComplete }) =>
           body: JSON.stringify({ token: calendarToken })
         });
       }
+      await apiFetch('/api/system/indexed-folders', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          documents: indexDocuments,
+          downloads: indexDownloads,
+          photos: indexPhotos,
+        })
+      });
     } catch (e) {
       console.error('Failed to save wizard config:', e);
+      setSaveError('Could not persist all settings to backend — you can re-enter them in Settings.');
     }
     try {
       await apiFetch('/api/system/complete-setup', { method: 'POST' });
@@ -240,7 +264,7 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({ onComplete }) =>
           {/* STEP 3: API Keys & Credentials */}
           {step === 3 && (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              <div style={{ display: 'center', alignItems: 'center', gap: 8, color: '#a855f7' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, color: '#a855f7' }}>
                 <KeyRegular style={{ fontSize: 18 }} />
                 <h2 style={{ fontSize: 15, fontWeight: 600, margin: 0 }}>API Credentials (Optional)</h2>
               </div>
@@ -391,6 +415,11 @@ export const FirstRunWizard: React.FC<FirstRunWizardProps> = ({ onComplete }) =>
               <div style={{ padding: '10px 14px', background: 'rgba(16, 185, 129, 0.1)', border: '1px solid rgba(16, 185, 129, 0.25)', borderRadius: 8, fontSize: 11, color: '#6ee7b7', lineHeight: '18px' }}>
                 🛡️ <strong>Safety Guarantee:</strong> Private files never leave your NVIDIA GPU. Permanent delete and photo modification are blocked at the code level.
               </div>
+              {saveError && (
+                <div role="alert" style={{ padding: '8px 12px', background: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.3)', borderRadius: 8, fontSize: 12, color: '#fca5a5' }}>
+                  {saveError}
+                </div>
+              )}
             </div>
           )}
         </div>

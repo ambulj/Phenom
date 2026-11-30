@@ -619,10 +619,11 @@ function createOrbWindow() {
 }
 
 app.whenReady().then(async () => {
-  // Configure Windows Auto-Start
+  // Configure Windows Auto-Start (quiet background launch with --hidden)
   app.setLoginItemSettings({
     openAtLogin: true,
     openAsHidden: true,
+    args: ['--hidden'],
     name: 'Phenom Assistant'
   });
 

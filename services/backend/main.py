@@ -5615,6 +5615,75 @@ async def complete_system_setup():
     return {"status": "ok", "first_run_completed": True}
 
 
+from services.backend.security.credential_store import credential_store
+
+
+class SystemCredentialsPayload(BaseModel):
+    nvidia_api_key: Optional[str] = None
+    telegram_token: Optional[str] = None
+    telegram_owner_id: Optional[str] = None
+    google_calendar_token: Optional[str] = None
+
+
+class IndexedFoldersPayload(BaseModel):
+    documents: bool = True
+    downloads: bool = True
+    photos: bool = True
+
+
+@app.post("/api/system/credentials", dependencies=[Depends(verify_session_token)])
+async def save_system_credentials(payload: SystemCredentialsPayload):
+    """Stores API credentials in Windows Credential Manager + AES-256-GCM .env.enc."""
+    saved = []
+    if payload.nvidia_api_key and payload.nvidia_api_key.strip():
+        val = payload.nvidia_api_key.strip()
+        credential_store.set_secret("NVIDIA_API_KEY", val, "Phenom NVIDIA Nemotron API Key")
+        os.environ["NVIDIA_API_KEY"] = val
+        saved.append("NVIDIA_API_KEY")
+    if payload.telegram_token and payload.telegram_token.strip():
+        val = payload.telegram_token.strip()
+        credential_store.set_secret("TELEGRAM_BOT_TOKEN", val, "Phenom Telegram Bot Token")
+        os.environ["TELEGRAM_BOT_TOKEN"] = val
+        saved.append("TELEGRAM_BOT_TOKEN")
+    if payload.telegram_owner_id and payload.telegram_owner_id.strip():
+        val = payload.telegram_owner_id.strip()
+        credential_store.set_secret("TELEGRAM_OWNER_ID", val, "Phenom Telegram Owner ID")
+        os.environ["TELEGRAM_OWNER_ID"] = val
+        saved.append("TELEGRAM_OWNER_ID")
+    if payload.google_calendar_token and payload.google_calendar_token.strip():
+        val = payload.google_calendar_token.strip()
+        credential_store.set_secret("GOOGLE_CALENDAR_TOKEN", val, "Phenom Google Calendar OAuth")
+        saved.append("GOOGLE_CALENDAR_TOKEN")
+    return {"status": "ok", "saved_keys": saved}
+
+
+@app.get("/api/system/credentials/status", dependencies=[Depends(verify_session_token)])
+async def get_system_credentials_status():
+    """Returns boolean presence flags only — never exposes secret values (Rule 11)."""
+    return {
+        "has_nvidia_key": credential_store.has_secret("NVIDIA_API_KEY"),
+        "has_telegram_token": credential_store.has_secret("TELEGRAM_BOT_TOKEN"),
+        "has_telegram_owner_id": credential_store.has_secret("TELEGRAM_OWNER_ID"),
+        "has_calendar_token": credential_store.has_secret("GOOGLE_CALENDAR_TOKEN"),
+    }
+
+
+@app.post("/api/system/indexed-folders", dependencies=[Depends(verify_session_token)])
+async def save_indexed_folders(payload: IndexedFoldersPayload):
+    """Records user-approved indexing boundaries from the First-Run Wizard."""
+    encrypted_db.set_setting("index_documents", "true" if payload.documents else "false")
+    encrypted_db.set_setting("index_downloads", "true" if payload.downloads else "false")
+    encrypted_db.set_setting("index_photos", "true" if payload.photos else "false")
+    return {
+        "status": "ok",
+        "folders": {
+            "documents": payload.documents,
+            "downloads": payload.downloads,
+            "photos": payload.photos,
+        },
+    }
+
+
 
 # ============================================================================
 # Phase 47-01: Mission Orchestrator Endpoints (DAG-01, DAG-02, DAG-03, DAG-04)
