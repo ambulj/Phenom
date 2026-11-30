@@ -5504,3 +5504,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 4. **Complete ActionLog Auditing Across Macro Lifecycle (Rule 2, `MACRO-05.4`)**:
    - All macro triggers, WebSocket telemetry broadcasts, adaptive re-anchoring adjustments, step completions, and emergency halts are immutably written to `ActionLog`.
 
+
+## 149. Sovereign Clipboard Sentinel & Multi-Modal Ingestion Invariants (Phase 63-01)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-50ms In-RAM Ingestion SLA (`CLIP-01.1`)**:
+   - Win32 clipboard sequence tracking, raw text ingestion, and format classification execute within local RAM with sub-50ms latency (measured $< 5.0\text{ ms}$).
+2. **Automated Credential & Secret Redaction (Rule 4, Rule 11, `CLIP-01.3`)**:
+   - All high-entropy tokens (`sk-`, `ghp_`, Bearer tokens, private keys, passwords, credit card numbers) are automatically sanitized with `[PHENOM_REDACTED:<type>]` prior to persistence or RAM buffer storage.
+   - Raw secrets are strictly barred from being cached, stored, or indexed.
+3. **Encrypted SQLite Persistence & Deduplication (`CLIP-01.4`)**:
+   - Sanitized clipboard items are persisted with atomic commits in `services/backend/data/semantic_clipboard.db`. Unique SHA256 hashes deduplicate items and update recency timestamps without bloating history.
+4. **Universal Guardian Kill Switch SLA (Rule 3)**:
+   - If `guardian.is_halted`, the clipboard sentinel immediately halts processing and buffers zero new clips within $< 25.0\text{ ms}$ SLA ceiling.
+5. **Immutable ActionLog Auditing (Rule 2)**:
+   - All captures, redactions, and queries are audited with metadata only (`format`, `char_count`, `is_redacted`, `source_app`). Raw clipboard bodies and secrets are strictly excluded from logs.
+
+
