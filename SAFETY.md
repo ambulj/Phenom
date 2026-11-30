@@ -5534,4 +5534,18 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - In-memory vector capacity is hard-bounded by configurable limits (default 1,000 items), purging oldest records by timestamp to prevent RAM leaks.
 
 
+## 151. Smart Transformation Engine & Semantic Paste Invariants (Phase 63-03)
+
+### 1. Invariants & Safety Guarantees
+1. **Deterministic Zero-Shot Transformation Invariant (`CLIP-03.1`, `CLIP-03.2`, `CLIP-03.3`)**:
+   - Transformations (URL tracking parameter stripping, Markdown table to JSON/CSV, and code block wrapping) operate purely offline via deterministic parsers, ensuring zero data loss and zero network calls.
+2. **Tier 1 Tool Classification & Preview Verification (Rule 1, `CLIP-03.4`)**:
+   - `synthesize_clipboard_transform` is registered as a Tier 1 tool with the Safety Registry, providing human-readable previews of the requested operation and payload length before execution.
+3. **Universal Guardian Emergency Stop SLA (Rule 3)**:
+   - Invoking `synthesize_clipboard_transform` evaluates `guardian.is_halted` before executing transformations, terminating immediately within $< 25.0\text{ ms}$ SLA ceiling if halted.
+4. **Immutable ActionLog Auditing (Rule 2)**:
+   - All transformations, execution latencies, character metrics, and result statuses are audited to `ActionLog` under tool `synthesize_clipboard_transform`.
+
+
+
 
