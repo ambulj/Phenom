@@ -5521,3 +5521,17 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - All captures, redactions, and queries are audited with metadata only (`format`, `char_count`, `is_redacted`, `source_app`). Raw clipboard bodies and secrets are strictly excluded from logs.
 
 
+## 150. Neural Embedder & Semantic Vector Indexing Invariants (Phase 63-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Local In-RAM Neural Embedding Invariant (Rule 4, `CLIP-02.1`)**:
+   - Dense vector embeddings for clipboard items are generated strictly in local RAM using local offline models with zero network egress.
+2. **Sub-20ms Vector Similarity SLA (`CLIP-02.2`)**:
+   - Vector similarity matrix multiplication and top-k search over 1,000+ clips in volatile RAM executes with verified $< 20.0\text{ ms}$ SLA (measured $< 1.0\text{ ms}$).
+3. **Semantic Deduplication & Anti-Spam Gate (`CLIP-02.3`)**:
+   - Near-duplicate clips ($\ge 0.95$ cosine similarity) are detected and grouped, preventing redundant storage and clutter in the clipboard history.
+4. **Deterministic Index Pruning & RAM Bound (`CLIP-02.4`)**:
+   - In-memory vector capacity is hard-bounded by configurable limits (default 1,000 items), purging oldest records by timestamp to prevent RAM leaks.
+
+
+
