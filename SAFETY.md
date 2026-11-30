@@ -5688,6 +5688,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - If `guardian.is_halted`, pointer resolution terminates immediately within $< 25.0\text{ ms}$ SLA.
 
 
+## 162. Tier 0/1 Visual Document Tools & Safety Registry Invariants (Phase 65-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Tier 0 Read-Only Spatial Query Tools (`SPATIAL-04.1`, `SPATIAL-04.2`, Rule 1)**:
+   - `get_document_spatial_layout` and `ground_document_element` are registered as Tier 0 informational tools with bounded read-only inspection of volatile document layout maps.
+2. **Tier 1 Visual Markup & Redaction Tools (`SPATIAL-04.3`, `SPATIAL-04.4`, Rule 1)**:
+   - `annotate_visual_document` and `redact_document_region` are registered as Tier 1 state-modifying tools requiring human preview prior to execution.
+3. **Universal Guardian Kill Switch SLA (Rule 3)**:
+   - Under Guardian emergency halt, all spatial document tools raise `RuntimeError` or return halted indicators within $< 25.0\text{ ms}$ SLA, recording rejections in `ActionLog`.
+4. **ActionLog Auditing Omits Raw Document Payloads (Rule 2, Rule 11)**:
+   - Document ID, page indices, annotation types, and redaction counts are audited in `ActionLog`. Full document body texts and binary streams are strictly barred.
+
+
+
 
 
 
