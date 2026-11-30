@@ -97,6 +97,7 @@ import { WorkflowOrchestratorHUD } from './components/CyberHUD/WorkflowOrchestra
 import { ToolFoundryHUD } from './components/CyberHUD/ToolFoundryHUD';
 import { SensoryPresenceHUD } from './components/CyberHUD/SensoryPresenceHUD';
 import { VoiceStudioHUD } from './components/CyberHUD/VoiceStudioHUD';
+import { SpatialWorkspaceHUD } from './components/CyberHUD/SpatialWorkspaceHUD';
 import { CyberCommandCenterHUD } from './components/CyberHUD/CyberCommandCenterHUD';
 import { WorkflowBatchApprovalCard } from './components/CyberHUD/WorkflowBatchApprovalCard';
 import { DataPipeDiffPreviewCard } from './components/CyberHUD/DataPipeDiffPreviewCard';
@@ -340,6 +341,8 @@ export const App: React.FC = () => {
   const [showSensoryPresence, setShowSensoryPresence] = useState<boolean>(false);
   const [showVoiceStudio, setShowVoiceStudio] = useState<boolean>(false);
   const [voiceStudioExternalEvent, setVoiceStudioExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
+  const [showSpatialWorkspace, setShowSpatialWorkspace] = useState<boolean>(false);
+  const [spatialWorkspaceExternalEvent, setSpatialWorkspaceExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showCyberCommandCenter, setShowCyberCommandCenter] = useState<boolean>(false);
   const [associativeMemoryExternalEvent, setAssociativeMemoryExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
 
@@ -567,6 +570,11 @@ export const App: React.FC = () => {
             setVoiceStudioExternalEvent({ type: mtype, payload });
             if (mtype === 'voice.open_studio') {
               setShowVoiceStudio(true);
+            }
+          } else if (mtype.startsWith('spatial_workspace.')) {
+            setSpatialWorkspaceExternalEvent({ type: mtype, payload });
+            if (mtype === 'spatial_workspace.open' || mtype === 'spatial_workspace.delta') {
+              setShowSpatialWorkspace(true);
             }
           } else if (mtype.startsWith('telegram.mesh') || mtype.startsWith('mesh.')) {
             setTelegramMeshExternalEvent({ type: mtype, payload });
@@ -1882,6 +1890,19 @@ export const App: React.FC = () => {
         <VoiceStudioHUD
           externalEvent={voiceStudioExternalEvent}
           onClose={() => setShowVoiceStudio(false)}
+          sendMessage={(msg) => {
+            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+              wsRef.current.send(JSON.stringify(msg));
+            }
+          }}
+        />
+      )}
+
+      {/* CyberHUD Spatial Screen Workspace & Visual Document Annotation Sentinel (SPATIAL-05) */}
+      {showSpatialWorkspace && (
+        <SpatialWorkspaceHUD
+          externalEvent={spatialWorkspaceExternalEvent}
+          onClose={() => setShowSpatialWorkspace(false)}
           sendMessage={(msg) => {
             if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
               wsRef.current.send(JSON.stringify(msg));

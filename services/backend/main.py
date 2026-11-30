@@ -519,6 +519,7 @@ import services.backend.tools.process_inspector_tools
 import services.backend.tools.process_governor_tools
 import services.backend.tools.memory_compactor_tools
 import services.backend.tools.system_sentinel_telemetry_tools
+import services.backend.tools.spatial_document_tools
 
 
 
@@ -2619,6 +2620,19 @@ async def websocket_endpoint(websocket: WebSocket):
                     broadcast_fn=broadcast_message,
                 )
                 res = await voice_router.handle_request(mtype, payload)
+                await websocket.send_text(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": f"{mtype}_response",
+                    "payload": res,
+                }))
+                continue
+
+            if mtype.startswith("spatial_workspace."):
+                from services.backend.spatial.spatial_workspace_ws_router import SpatialWorkspaceWSRouter
+                spatial_router = SpatialWorkspaceWSRouter(
+                    broadcast_fn=broadcast_message,
+                )
+                res = await spatial_router.handle_request(mtype, payload)
                 await websocket.send_text(json.dumps({
                     "id": str(uuid.uuid4()),
                     "type": f"{mtype}_response",

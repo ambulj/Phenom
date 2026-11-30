@@ -5714,3 +5714,19 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 
 
 
+
+
+## 163. CyberHUD Spatial Workspace Studio & Guardian Safety Interlocks (Phase 65-05)
+
+### 1. Invariants & Safety Guarantees
+1. **Sub-50ms Telemetry Broadcast SLA (`SPATIAL-05.1`)**:
+   - Layout deltas (`spatial_workspace.delta`), visual markup events (`spatial_workspace.annotation`), and pointer dwell state frames (`spatial_workspace.dwell`) are serialized and broadcast to the connected Electron CyberHUD overlay in strictly $< 50.0\text{ ms}$ SLA (measured $< 2.0\text{ ms}$).
+2. **Real-Time Visual Grounding & Focus Overlay (`SPATIAL-05.2`)**:
+   - CyberHUD renders normalized bounding boxes with semantic element categories (heading, paragraph, table, figure, signature block) and displays active reading focus indicators when cursor dwell exceeds $1.0\text{ second}$.
+3. **50-Cycle Guardian Emergency Kill Switch SLA (`SPATIAL-05.3`, Rule 3)**:
+   - Evaluated across 50 continuous stress cycles, Guardian emergency stop halts spatial workspace routing and rejects inbound WebSocket requests in strictly $< 25.0\text{ ms}$ SLA (measured average $< 2.0\text{ ms}$).
+4. **ActionLog Auditing & Rule 11 Privacy Invariant (Rule 2, Rule 11)**:
+   - All spatial document mutations (annotations, redactions, layout parsing) are audited to `ActionLogManager`.
+   - Raw binary document streams, unencrypted images, and sensitive unredacted text bodies are strictly excluded from audit entries.
+5. **Rule 8 Anti-Checkout Barrier across Workspace Entry Points (Rule 8)**:
+   - All workspace queries, document headings, annotation contents, and redaction reasons are filtered for payment, checkout, and credit card keywords, raising `Rule8ViolationError`.
