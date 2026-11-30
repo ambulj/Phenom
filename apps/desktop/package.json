@@ -61,10 +61,15 @@
     ]
   },
   "dependencies": {
+    "@astryxdesign/cli": "^0.7.17",
+    "@astryxdesign/core": "^0.7.17",
+    "@astryxdesign/theme-neutral": "^0.7.17",
     "@fluentui/react-components": "^9.56.0",
     "@fluentui/react-icons": "^2.0.260",
+    "@stylexjs/stylex": "^0.19.2",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "scheduler": "^0.28.0",
     "three": "^0.170.0"
   },
   "devDependencies": {

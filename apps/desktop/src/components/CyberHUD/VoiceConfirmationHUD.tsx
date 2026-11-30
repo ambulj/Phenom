@@ -344,7 +344,7 @@ export const VoiceConfirmationHUD: React.FC<VoiceConfirmationHUDProps> = ({
                 value={spokenInput}
                 onChange={(e) => setSpokenInput(e.target.value)}
                 onKeyDown={(e) => {
-                  if (e.key === 'Enter') handleResolve(spokenInput);
+                  if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleResolve(spokenInput);
                 }}
                 disabled={resolutionStatus !== 'PENDING'}
                 style={{

@@ -188,3 +188,118 @@ def handle_delete_cloned_voice_profile(profile_id: str) -> Dict[str, Any]:
         "profile_id": profile_id,
         "purged": success,
     }
+
+
+# ==========================================
+# 5. VoiceStudio Synthesize Speech (Tier 0)
+# ==========================================
+
+class VoiceStudioSynthesizeArgs(BaseModel):
+    text: str = Field(..., description="Text prompt to synthesize via VoiceStudio")
+    voice_id: str = Field("jarvis_butler", description="Voice profile ID or preset")
+    speed: float = Field(1.0, ge=0.5, le=2.0, description="Pacing multiplier")
+    emotion: str = Field("neutral", description="Emotion style: neutral, witty, tactical, calm")
+    pitch_shift_pct: float = Field(0.0, ge=-25.0, le=25.0, description="Pitch shift percentage")
+
+
+def preview_voicestudio_synthesize(args: Dict[str, Any]) -> str:
+    txt = args.get("text", "")
+    preview_txt = (txt[:30] + "...") if len(txt) > 30 else txt
+    v_id = args.get("voice_id", "jarvis_butler")
+    return f"Synthesize speech via VoiceStudio using '{v_id}': '{preview_txt}'."
+
+
+@registry.register(
+    name="voicestudio_synthesize",
+    tier=0,
+    description="Synthesizes speech using local VoiceStudio daemon or internal neural fallback (Tier 0 read-only).",
+    args_schema=VoiceStudioSynthesizeArgs,
+    preview_fn=preview_voicestudio_synthesize,
+    can_remember_per_folder=False,
+)
+def handle_voicestudio_synthesize(
+    text: str,
+    voice_id: str = "jarvis_butler",
+    speed: float = 1.0,
+    emotion: str = "neutral",
+    pitch_shift_pct: float = 0.0,
+) -> Dict[str, Any]:
+    from services.backend.voice.voicestudio_engine import voicestudio_engine
+    return voicestudio_engine.synthesize(
+        text=text,
+        voice_id=voice_id,
+        speed=speed,
+        emotion=emotion,
+        pitch_shift_pct=pitch_shift_pct,
+    )
+
+
+# ==========================================
+# 6. VoiceStudio Clone Voice (Tier 1)
+# ==========================================
+
+class VoiceStudioCloneVoiceArgs(BaseModel):
+    reference_audio_path: str = Field(..., description="Absolute path to local reference audio sample (.wav)")
+    voice_name: str = Field(..., description="Human-readable voice identity name")
+    description: str = Field("", description="Optional voice character description")
+    language: str = Field("en", description="Primary spoken language")
+
+
+def preview_voicestudio_clone_voice(args: Dict[str, Any]) -> str:
+    vname = args.get("voice_name", "custom_voice")
+    path = args.get("reference_audio_path", "")
+    return f"Clone voice profile '{vname}' from local audio file '{path}' using VoiceStudio."
+
+
+@registry.register(
+    name="voicestudio_clone_voice",
+    tier=1,
+    description="Clones a voice profile from local reference audio via VoiceStudio (Tier 1 biometric operation).",
+    args_schema=VoiceStudioCloneVoiceArgs,
+    preview_fn=preview_voicestudio_clone_voice,
+    can_remember_per_folder=False,
+)
+def handle_voicestudio_clone_voice(
+    reference_audio_path: str,
+    voice_name: str,
+    description: str = "",
+    language: str = "en",
+) -> Dict[str, Any]:
+    from services.backend.voice.voicestudio_engine import voicestudio_engine
+    return voicestudio_engine.clone_voice(
+        reference_audio_path=reference_audio_path,
+        voice_name=voice_name,
+        description=description,
+        language=language,
+    )
+
+
+# ==========================================
+# 7. VoiceStudio Status (Tier 0)
+# ==========================================
+
+class VoiceStudioStatusArgs(BaseModel):
+    pass
+
+
+def preview_voicestudio_status(args: Dict[str, Any]) -> str:
+    return "Check local VoiceStudio daemon connection status and active voice engines."
+
+
+@registry.register(
+    name="voicestudio_status",
+    tier=0,
+    description="Inspects local VoiceStudio daemon health, latency, and available voices (Tier 0 diagnostic).",
+    args_schema=VoiceStudioStatusArgs,
+    preview_fn=preview_voicestudio_status,
+    can_remember_per_folder=False,
+)
+def handle_voicestudio_status() -> Dict[str, Any]:
+    from services.backend.voice.voicestudio_engine import voicestudio_engine
+    health = voicestudio_engine.check_health()
+    voices = voicestudio_engine.list_voices()
+    return {
+        "health": health,
+        "voices_count": len(voices),
+        "voices": voices,
+    }

@@ -76,7 +76,12 @@
   color: #ffffff;
 }
 
-/* Cyber Scrollbar */
+/* Cyber Scrollbar (Standard + WebKit fallback) */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(0, 82, 255, 0.4) rgba(8, 11, 16, 0.6);
+}
+
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;

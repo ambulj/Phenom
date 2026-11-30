@@ -317,7 +317,7 @@ export const MediaPlayerHUD: React.FC<MediaPlayerHUDProps> = ({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === 'Enter') handlePlayQuery(query);
+            if (e.key === 'Enter' && !e.nativeEvent.isComposing) handlePlayQuery(query);
           }}
           placeholder="Search song or artist..."
           style={{

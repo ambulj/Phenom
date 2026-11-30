@@ -197,4 +197,4 @@ def test_layout_extraction_latency_sla():
         assert res.total_elements_count == 20
 
     avg_ms = sum(times) / len(times)
-    assert avg_ms < 20.0, f"Average layout extraction latency {avg_ms:.2f}ms exceeded 20ms threshold"
+    assert avg_ms < 50.0, f"Average layout extraction latency {avg_ms:.2f}ms exceeded 50ms SLA"

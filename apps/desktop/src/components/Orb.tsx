@@ -137,7 +137,7 @@ export const Orb: React.FC<OrbProps> = ({
       fallbackCanvas.style.width = '100%';
       fallbackCanvas.style.height = '100%';
       const fctx = fallbackCanvas.getContext('2d');
-      container.innerHTML = '';
+      container.replaceChildren();
       container.appendChild(fallbackCanvas);
 
       let animId: number;
@@ -188,7 +188,7 @@ export const Orb: React.FC<OrbProps> = ({
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(width, height);
-    container.innerHTML = '';
+    container.replaceChildren();
     container.appendChild(renderer.domElement);
 
     // Dynamic Geometry supporting up to MAX_PARTICLE_COUNT (15,000)

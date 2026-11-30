@@ -5745,3 +5745,29 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - When `guardian.is_halted` is asserted, all 3D canvas transitions, animations, and camera lerps halt immediately in strictly $< 25.0\text{ ms}$ SLA.
 5. **Rule 8 Anti-Checkout Barrier (`HOLO-01.4`, Rule 8)**:
    - Spatial card titles, metadata, and search queries are filtered through `enforce_anti_checkout`, triggering `Rule8ViolationError` upon encountering payment or checkout directives.
+
+
+## 165. OCRia-nano-1 Optical Layout Analysis & VoiceStudio Voice Runtime (Phase 66-01 Extension)
+
+### 1. OCRia-nano-1 In-RAM Layout Parser Invariants
+1. **Zero-Persistence In-RAM Parsing (Rule 4)**:
+   - LiteParse with `ocria-nano-1` operates strictly in volatile CPU RAM without writing intermediate raster images or OCR coordinate dumps to disk.
+2. **Rule 8 Anti-Checkout Barrier (Rule 8)**:
+   - Scanned text, document titles, and OCR extraction streams are filtered for checkout, billing, credit card, and payment directives via `enforce_anti_checkout`, raising `Rule8ViolationError`.
+3. **Guardian Emergency Kill Switch SLA (Rule 3)**:
+   - Parsing and layout operations immediately abort when `guardian.is_halted` is set, satisfying the $< 25.0\text{ ms}$ SLA (measured $< 5.0\text{ ms}$).
+4. **ActionLog Redaction & Privacy (Rule 2, Rule 11)**:
+   - Only document IDs, page counts, element counts, and execution metrics are logged in `ActionLog`. Full document texts and raw byte streams are never audited.
+
+### 2. VoiceStudio Engine & Voice Cloning Invariants
+1. **Loopback-Only Local Communication (`VOX-66.1`, Rule 4)**:
+   - VoiceStudio adapter communicates exclusively over `127.0.0.1:3900` without cloud authentication tokens, external gateways, or internet telemetry.
+2. **Tier Classification & Biometric Consent (Rule 1)**:
+   - `voicestudio_synthesize` and `voicestudio_status` are Tier 0 (read-only audio generation and diagnostics).
+   - `voicestudio_clone_voice` is Tier 1 (requires user confirmation and biometric consent token before creating any new cloned voice profile).
+3. **Graceful Offline Fallback (`VOX-66.2`)**:
+   - If the local VoiceStudio daemon is unreachable, speech generation seamlessly routes to Phenom's internal `AdaptiveTTSEngine` and `neural_voice_cloner`.
+4. **Universal Acoustic Guardian Kill Switch (Rule 3)**:
+   - Any active speech synthesis or voice cloning operation terminates immediately upon Guardian halt in strictly $< 25.0\text{ ms}$ SLA.
+5. **Rule 8 Anti-Checkout Protection (Rule 8)**:
+   - Voice prompts and clone profile descriptions containing checkout or payment directives are intercepted and rejected with `Rule8ViolationError`.

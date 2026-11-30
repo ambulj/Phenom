@@ -135,7 +135,7 @@ export const ParticleOrb: React.FC<ParticleOrbProps> = ({
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.setSize(actualWidth, actualHeight);
-    container.innerHTML = '';
+    container.replaceChildren();
     container.appendChild(renderer.domElement);
 
     // Particle Geometry (15,000 points)

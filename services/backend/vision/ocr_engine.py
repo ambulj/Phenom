@@ -91,8 +91,20 @@ class ScreenOCREngine:
 
     def extract_text_via_ocr(self, img: Image.Image) -> List[Dict[str, Any]]:
         """
-        Extracts words and bounding boxes from an in-memory PIL image using easyocr.
+        Extracts words and bounding boxes from an in-memory PIL image using OCRia-nano-1,
+        falling back to easyocr if unavailable.
         """
+        # 1. Prioritize OCRia-nano-1 CPU model
+        try:
+            from services.backend.vision.ocria_parser import ocria_parser
+            if ocria_parser.is_available:
+                elements = ocria_parser.extract_image_elements(img)
+                if elements:
+                    return elements
+        except Exception:
+            pass
+
+        # 2. Fallback to easyocr
         results: List[Dict[str, Any]] = []
         reader = self._get_reader()
         if not reader:

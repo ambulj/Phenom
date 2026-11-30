@@ -49,6 +49,26 @@ class DocumentLayoutExtractor:
     """Extracts geometric layout maps and element bounding boxes in volatile RAM."""
 
     @classmethod
+    def extract_from_bytes_via_ocria(
+        cls,
+        document_id: str,
+        title: str,
+        file_bytes: bytes,
+        doc_format: str = "pdf",
+    ) -> DocumentSpatialMap:
+        """
+        Extracts spatial layout and bounding boxes directly from raw PDF/document bytes
+        using OCRia-nano-1 via LiteParse in volatile RAM.
+        """
+        from services.backend.vision.ocria_parser import ocria_parser
+        return ocria_parser.parse_document_bytes(
+            file_bytes=file_bytes,
+            document_id=document_id,
+            title=title,
+            doc_format=doc_format,
+        )
+
+    @classmethod
     def extract_from_structured_content(
         cls,
         document_id: str,
