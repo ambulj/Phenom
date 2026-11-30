@@ -2572,6 +2572,19 @@ async def websocket_endpoint(websocket: WebSocket):
                 mute_copilot(dur)
                 continue
 
+            if mtype == "macro.play":
+                from services.backend.automation.macro_ws_router import handle_play_request
+                target_macro = payload.get("name", "")
+                spd = float(payload.get("speed", 1.0))
+                pms = payload.get("params", {})
+                res = await handle_play_request(target_macro, speed=spd, params=pms)
+                await websocket.send_text(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": "macro.play_response",
+                    "payload": res.model_dump()
+                }))
+                continue
+
             if mtype == "chat.send":
 
 
@@ -3999,6 +4012,28 @@ async def accept_copilot_suggestion_endpoint(body: Dict[str, Any] = Body(...)):
     from services.backend.copilot.handoff_manager import handoff_manager
     target_sug_id = body.get("suggestion_id", "")
     res = await handoff_manager.accept_suggestion(target_sug_id)
+    return res.model_dump()
+
+@app.get("/api/macros", dependencies=[Depends(verify_session_token)])
+async def list_semantic_macros_endpoint():
+    from services.backend.automation.macro_storage import macro_storage
+    return macro_storage.list_macros()
+
+@app.get("/api/macros/{name}", dependencies=[Depends(verify_session_token)])
+async def get_semantic_macro_endpoint(name: str):
+    from services.backend.automation.macro_storage import macro_storage
+    m = macro_storage.get_macro_by_name(name)
+    if not m:
+        raise HTTPException(status_code=404, detail=f"Macro '{name}' not found")
+    return m.model_dump()
+
+@app.post("/api/macros/play", dependencies=[Depends(verify_session_token)])
+async def play_semantic_macro_endpoint(body: Dict[str, Any] = Body(...)):
+    from services.backend.automation.macro_ws_router import handle_play_request
+    name = body.get("name", "")
+    speed = float(body.get("speed", 1.0))
+    params = body.get("params")
+    res = await handle_play_request(name, speed=speed, params=params)
     return res.model_dump()
 
 
