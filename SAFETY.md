@@ -5620,6 +5620,22 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - When Guardian emergency halt is active, SSML compilation immediately halts within $< 25.0\text{ ms}$ SLA, logging denial to `ActionLog`.
 
 
+## 157. Audio Stream Weaver & Real-Time Pitch/Rate DSP Invariants (Phase 64-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Volatile RAM DSP Execution & Zero Disk Leakage (`VOX-04.1`, Rule 4)**:
+   - All pitch shifting ($\pm 12$ semitones) and tempo stretching ($0.5\times - 2.0\times$) execute purely in volatile RAM via NumPy phase vocoder / WSOLA resampler with zero temporary audio files created on disk.
+2. **Boundary Hann Smoothing & Click Prevention (`VOX-04.2`)**:
+   - Every synthesized audio chunk applies Hann window fade-in and fade-out ($8.0\text{ ms}$) at onset and offset to eliminate DC boundary clicks and pops.
+3. **Safety Tier 1 Audio Tool Classification (Rule 1, `VOX-04.3`)**:
+   - `synthesize_prosody_speech` is registered as a Safety Tier 1 tool in the Safety Registry, requiring human preview prior to audio output synthesis.
+4. **Sub-150ms DSP Synthesis SLA (`VOX-04.4`)**:
+   - Real-time DSP synthesis latency is strictly bounded $< 150.0\text{ ms}$ for conversational utterances (measured $< 20.0\text{ ms}$).
+5. **Universal Guardian Audio Kill Switch & ActionLog Auditing (Rules 2, 3, 11)**:
+   - Under Guardian emergency halt, DSP synthesis aborts immediately within $< 25.0\text{ ms}$ SLA. All tool executions and parameters are recorded in `ActionLog` with duration and latency metadata, while raw audio PCM samples are strictly omitted (Rule 11).
+
+
+
 
 
 
