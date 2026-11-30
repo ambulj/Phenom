@@ -45,6 +45,11 @@ def cancel_goal_by_id(goal_id: str) -> bool:
     return False
 
 
+def get_active_goals() -> Dict[str, Any]:
+    """Returns a snapshot of currently active goal orchestrator/executor instances."""
+    return dict(_ACTIVE_GOAL_INSTANCES)
+
+
 async def emit_message(msg_dict: Dict[str, Any]) -> None:
     """Broadcasts a typed message to all connected frontend clients."""
     broadcaster = _BROADCASTER

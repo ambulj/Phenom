@@ -5295,3 +5295,25 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - Execution halts at the next step boundary; partial execution states and cancellation are audited to `ActionLog`.
 4. **Guardian Kill Switch Override (Rule 3)**:
    - Guardian kill switch halts all active goal streams, soft-warning timers, and worker loops in $< 25\text{ ms}$ SLA.
+
+
+## 136. Remote Goal Invocations, Privacy & Dual-Channel Notifications (Phase 60-04)
+
+### 1. Invariants & Safety Guarantees
+1. **Remote Telegram Uplink Invariant (`GOAL-05.1`, Rule 4)**:
+   - Only the authenticated single owner (`authorized_user_id`) can execute remote goal commands (`/goal do <text>`, `/goal cancel`, `/goal status`).
+   - Unauthorized attempts from unwhitelisted user IDs are dropped silently without returning any diagnostic responses or outbound messages, defeating probe attempts.
+2. **Progress Update Source Filtering (`GOAL-05.2`)**:
+   - Intermediate sub-goal progress messages are transmitted to Telegram exclusively for remote sessions (`source == "telegram"`).
+   - Goals originating from local desktop HUD or voice interactions suppress intermediate Telegram progress messages, eliminating push notification clutter while the user is actively working at the workstation.
+3. **Voice Ambiguity & Low-Confidence Gating (`GOAL-05.3`)**:
+   - Spoken goal transcriptions pass through confidence and semantic vagueness filtering prior to initiating any ReAct or sub-goal tool loops.
+   - Any voice input with confidence $< 0.60$ or lacking clear semantic intent (e.g., "do that", "fix it", "handle something") triggers an immediate verbal clarification request via TTS, preventing unintended or harmful execution loops.
+4. **Dual-Channel Universal Notification Routing (`GOAL-05.4`)**:
+   - Upon terminal goal status (`COMPLETED`, `FAILED`, `STUCK`, `CANCELLED`), `GoalUnifiedNotifier` routes outcome alerts to both:
+     - Local Voice TTS (immediate acoustic feedback in the room).
+     - Telegram Bot Uplink (durable mobile log with steps, execution duration, and blocker description).
+   - Both channels are alerted regardless of whether the goal originated via desktop, voice, or Telegram.
+5. **Guardian E-Stop Rejection SLA (Rule 3)**:
+   - Remote `/goal do` commands and voice triggers evaluate `guardian.is_halted` before starting.
+   - If the kill switch is engaged, execution is rejected in $< 25\text{ ms}$ SLA without creating active goal instances.

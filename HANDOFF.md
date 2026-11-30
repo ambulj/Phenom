@@ -3,13 +3,20 @@
 ## Milestone 60.0: AUTONOMOUS MULTI-STEP ReAct GOAL ORCHESTRATOR
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026
-- **Status**: **Phase 60-03 COMPLETE & VERIFIED (PASS) — 7/7 WS & SOFT-WARNING TESTS PASSED IN 4.78s, CUMULATIVE 24/24 GOAL TESTS PASSED IN 6.21s, GUARDIAN SLA < 1.0ms (< 25ms SLA), FRONTEND BUILD CLEAN (2,301 MODULES IN 5.24s, 0 TS ERRORS)**
+- **Status**: **Phase 60-04 COMPLETE & VERIFIED (PASS) — 9/9 REMOTE TRIGGER & NOTIFIER TESTS PASSED IN 0.77s, CUMULATIVE 33/33 GOAL TESTS PASSED IN 6.27s, GUARDIAN SLA < 1.0ms (< 25ms SLA)**
 - **Architecture Overview**:
   - `GOAL-01`: ReAct Orchestrator Core Engine (Thought→Action→Observation execution loop, spin detection aborting on 3 consecutive identical calls, stuck recovery after 3 retries, model routing between local 8B and cloud Nemotron, privacy firewall, ActionLog auditing). **COMPLETED & VERIFIED (Phase 60-01)**
   - `GOAL-02`: Sub-Goal Decomposition & Parallel Execution (`asyncio.gather` for independent sub-goals, sequential dependency blocking with predecessor context handoff, atomic SQLite checkpoints with resume-on-restart). **COMPLETED & VERIFIED (Phase 60-02)**
   - `GOAL-03`: Goal Mode UI Panel (Terminal-style streaming panel in Electron, WebSocket `goal.stream` dispatcher, Cancel button, 3-second soft-warning countdown interceptor for destructive actions, log recovery). **COMPLETED & VERIFIED (Phase 60-03)**
-  - `GOAL-04`: Telegram & Voice Remote Triggers (`/goal do X`, voice dispatch, completion push). (Phase 60-04)
+  - `GOAL-04`: Telegram & Voice Remote Triggers (`/goal do X`, voice dispatch, completion push, ambiguity gate). **COMPLETED & VERIFIED (Phase 60-04)**
   - `GOAL-05`: Memory Integration & Cross-Goal Context Recall (Full goal log to SQLite, cross-goal context injection). (Phase 60-05)
+- **Phase 60-04 Accomplishments (GOAL-04.1, GOAL-04.2, GOAL-04.3, GOAL-04.4, GOAL-05.1, GOAL-05.2, GOAL-05.3, GOAL-05.4)**:
+  - **Telegram Goal Remote Uplink (`services/backend/telegram/goal_handler.py`, `services/backend/telegram/bot_controller.py`)**: Added `BotCommandType.GOAL = "/goal"`. Implemented `/goal do <text>`, `/goal cancel [id]`, and `/goal status`. Enforces single-user authorization (`authorized_user_id`); drops unauthorized attempts silently without response (`UNAUTHORIZED_DROP`). Immediate acknowledgement: `"⚙ Starting goal: <text>"` with assigned `goal_id`.
+  - **Remote-Only Sub-Goal Notifier (`services/backend/telegram/goal_notifier.py`)**: Sub-goal progress messages are sent to Telegram ONLY when `source == 'telegram'`. Progress notifications are suppressed for `desktop` and `voice` sources to prevent notification spam on mobile while working locally.
+  - **Voice Goal Trigger & Ambiguity Gate (`services/backend/voice/goal_voice_trigger.py`)**: Dispatches spoken goals from Whisper transcriptions with `source = "voice"`. Evaluates confidence score and semantic vagueness: prompts with confidence $< 0.60$ or vague commands trigger an immediate TTS clarifying question before tool execution. Confident goals prompt verbal confirmation and launch execution.
+  - **Unified Dual-Channel Notification Dispatcher (`services/backend/goals/notifier.py`)**: Broadcasts terminal goal outcomes (`COMPLETED`, `FAILED`, `STUCK`, `CANCELLED`) to both local voice TTS and remote Telegram companion regardless of trigger source.
+  - **Safety Documentation**: Added Section 136 to `SAFETY.md`.
+  - **Verification**: `services/backend/tests/test_goal_triggers.py`: **9/9 PASSED in 0.77s**. Cumulative milestone suite: **33/33 PASSED in 6.27s**. Guardian E-Stop SLA verified $< 1.0\text{ ms}$ ($< 25\text{ ms}$ SLA).
 - **Phase 60-03 Accomplishments (GOAL-03.1, GOAL-03.2, GOAL-03.3, GOAL-03.4)**:
   - **Goal Mode Panel UI (`apps/desktop/src/components/GoalMode/GoalModePanel.tsx`)**: React terminal-style streaming component styled with monospace aesthetics and cyber glowing highlights; auto-scrolls live Thought/Action/Observation streams, visualizes sub-goal section breaks, renders pulsing soft-warning countdown badges, and provides an immediate "Cancel Goal" trigger.
   - **WebSocket Router & Log Recovery (`services/backend/goals/goal_ws_router.py`)**: Sub-50ms dispatch of `goal.stream` and `goal.status` events to connected Electron clients; maintains in-memory ring buffer of step histories for reconnecting clients served via `GET /api/goals/{goal_id}/steps`; supports remote cancellation via `goal.cancel`.

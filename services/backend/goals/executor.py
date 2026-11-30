@@ -38,7 +38,8 @@ class ParallelSubGoalExecutor:
         self,
         state: GoalState,
         sub_goal_runner: Callable[[SubGoalPlan, Dict[str, Any]], Awaitable[str]],
-        source: str = "desktop"
+        source: str = "desktop",
+        on_subgoal_completed: Optional[Callable[[SubGoalPlan, GoalStep], Awaitable[None]]] = None
     ) -> GoalResult:
         """
         Executes all sub-goals in state.sub_goals according to their dependency graph.
@@ -167,6 +168,12 @@ class ParallelSubGoalExecutor:
                         )
                         state.steps.append(step_item)
                         state.current_step_index += 1
+
+                    if on_subgoal_completed:
+                        try:
+                            await on_subgoal_completed(sg, step_item)
+                        except Exception:
+                            pass
 
                 except Exception as ex:
                     sg.status = GoalStatus.FAILED
