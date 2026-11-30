@@ -5592,6 +5592,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - Profile creation and deletion events are recorded with duration and frequency metadata; raw audio PCM bytes are strictly barred from logs.
 
 
+## 155. Conversational Urgency & Contextual Emotion Prosody Invariants (Phase 64-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Multi-Factor Urgency Estimation Invariant (`VOX-02.1`, `VOX-02.2`)**:
+   - Urgency $[0.0, 1.0]$ and emotion classification (`WITTY_JARVIS`, `URGENT_CRITICAL`, `CALM_REASSURING`, `EXCITED_TRIUMPH`, `CONCISE_FOCUSED`, `WHISPER_STEALTH`) are computed deterministically from linguistic patterns, acoustic energy, and workspace events.
+2. **Dynamic Prosody Clamping Limits (`VOX-02.3`)**:
+   - Dynamic prosody pitch shifts are hard-bounded within $[-50.0\text{ Hz}, +60.0\text{ Hz}]$, speaking rate within $[0.75\times, 1.50\times]$, and volume within $[0.2, 1.0]$ to prevent clipping or synthetic audio degradation.
+3. **Smooth Transition Invariant (`VOX-02.4`)**:
+   - Consecutive conversational turns apply exponential parameter smoothing ($\alpha \approx 0.70$), preventing abrupt acoustic discontinuities or frequency jumps.
+4. **Signature Jarvis Demeanor Guarantee (AGENTS.md Section 1)**:
+   - In the absence of critical emergencies or explicit style overrides, Phenom defaults to `WITTY_JARVIS` (confident, playful, male baritone cadence).
+
+
+
 
 
 
