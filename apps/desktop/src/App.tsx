@@ -51,6 +51,7 @@ import { WorkspaceCodeHUD } from './components/CyberHUD/WorkspaceCodeHUD';
 import { KnowledgeCanvasHUD } from './components/CyberHUD/KnowledgeCanvasHUD';
 import { MultimodalFusionHUD } from './components/CyberHUD/MultimodalFusionHUD';
 import { MacroWorkflowHUD } from './components/CyberHUD/MacroWorkflowHUD';
+import { ClipboardLoomHUD } from './components/CyberHUD/ClipboardLoomHUD';
 import { TelegramMeshHUD } from './components/CyberHUD/TelegramMeshHUD';
 import { AdaptiveVoicePersonaHUD } from './components/CyberHUD/AdaptiveVoicePersonaHUD';
 import { SwarmOrchestratorHUD } from './components/CyberHUD/SwarmOrchestratorHUD';
@@ -231,6 +232,7 @@ export const App: React.FC = () => {
   const [showMultimodalFusion, setShowMultimodalFusion] = useState<boolean>(false);
   const [multimodalFusionExternalEvent, setMultimodalFusionExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showMacroWorkflow, setShowMacroWorkflow] = useState<boolean>(false);
+  const [showClipboardLoom, setShowClipboardLoom] = useState<boolean>(false);
   const [macroWorkflowExternalEvent, setMacroWorkflowExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showTelegramMesh, setShowTelegramMesh] = useState<boolean>(false);
   const [telegramMeshExternalEvent, setTelegramMeshExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
@@ -556,6 +558,10 @@ export const App: React.FC = () => {
             setMultimodalFusionExternalEvent({ type: mtype, payload });
           } else if (mtype.startsWith('workflow.') || mtype.startsWith('macro.')) {
             setMacroWorkflowExternalEvent({ type: mtype, payload });
+          } else if (mtype.startsWith('clipboard.')) {
+            if (mtype === 'clipboard.open_loom' || mtype === 'clipboard.item_captured') {
+              setShowClipboardLoom(true);
+            }
           } else if (mtype.startsWith('telegram.mesh') || mtype.startsWith('mesh.')) {
             setTelegramMeshExternalEvent({ type: mtype, payload });
           } else if (mtype.startsWith('voice.adaptive') || mtype.startsWith('persona.')) {
@@ -1328,6 +1334,14 @@ export const App: React.FC = () => {
             }}
           />
         </div>
+      )}
+
+      {/* Sovereign Semantic Clipboard Loom HUD (CLIP-05) */}
+      {showClipboardLoom && (
+        <ClipboardLoomHUD
+          isOpen={showClipboardLoom}
+          onClose={() => setShowClipboardLoom(false)}
+        />
       )}
 
       {/* Advanced Bi-Directional Telegram Mobile Command Mesh HUD (TEL-04, REM-02) */}

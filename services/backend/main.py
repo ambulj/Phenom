@@ -2585,6 +2585,23 @@ async def websocket_endpoint(websocket: WebSocket):
                 }))
                 continue
 
+            if mtype.startswith("clipboard."):
+                from services.backend.tools.clipboard_tools import get_shared_sentinel, get_shared_storage, get_shared_recommender
+                from services.backend.clipboard.clipboard_ws_router import ClipboardWSRouter
+                clip_router = ClipboardWSRouter(
+                    sentinel=get_shared_sentinel(),
+                    storage=get_shared_storage(),
+                    recommender=get_shared_recommender(),
+                    broadcast_fn=broadcast_message,
+                )
+                res = await clip_router.handle_request(mtype, payload)
+                await websocket.send_text(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": f"{mtype}_response",
+                    "payload": res,
+                }))
+                continue
+
             if mtype == "chat.send":
 
 
@@ -4035,6 +4052,38 @@ async def play_semantic_macro_endpoint(body: Dict[str, Any] = Body(...)):
     params = body.get("params")
     res = await handle_play_request(name, speed=speed, params=params)
     return res.model_dump()
+
+
+@app.get("/api/clipboard/recent", dependencies=[Depends(verify_session_token)])
+async def get_recent_clipboard_endpoint(limit: int = 20, format: Optional[str] = None):
+    from services.backend.tools.clipboard_tools import get_shared_storage
+    from services.backend.schemas.clipboard_schemas import ClipboardFormat
+    storage = get_shared_storage()
+    fmt = None
+    if format:
+        try:
+            fmt = ClipboardFormat(format.strip().lower())
+        except Exception:
+            pass
+    items = storage.list_items(limit=limit, format_filter=fmt)
+    return [it.model_dump() for it in items]
+
+
+@app.get("/api/clipboard/search", dependencies=[Depends(verify_session_token)])
+async def search_clipboard_endpoint(q: str, limit: int = 20):
+    from services.backend.tools.clipboard_tools import get_shared_storage
+    storage = get_shared_storage()
+    matches = storage.search_items_text(q, limit=limit)
+    return [m.model_dump() for m in matches]
+
+
+@app.post("/api/clipboard/transform", dependencies=[Depends(verify_session_token)])
+async def transform_clipboard_endpoint(body: Dict[str, Any] = Body(...)):
+    from services.backend.tools.clipboard_transform_tool import synthesize_clipboard_transform
+    op = body.get("operation", "")
+    content = body.get("content", "")
+    lang = body.get("language", "python")
+    return await synthesize_clipboard_transform(op, content, language=lang)
 
 
 
