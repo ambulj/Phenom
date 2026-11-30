@@ -5662,6 +5662,20 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
    - Layout extraction operations are logged with document format, page count, and element count metadata; raw document body text and full paragraphs are strictly omitted from `ActionLog` records.
 
 
+## 160. Visual Document Annotation, Stamp & Redaction Invariants (Phase 65-02)
+
+### 1. Invariants & Safety Guarantees
+1. **Non-Destructive Atomic File Backup Invariant (`SPATIAL-02.2`, Rule 7)**:
+   - Any document file modification on disk is preceded by an atomic `.bak` copy creation via `create_atomic_backup`. Permanent file deletion is strictly forbidden (Rule 7).
+2. **Permanent Redaction & Metadata Wipe Guarantee (`SPATIAL-02.3`, Rule 11)**:
+   - Applying a blackout redaction (`#000000`) mask over document bounding boxes permanently overwrites underlying element text to `[REDACTED]` in volatile memory, guaranteeing sensitive tokens are unrecoverable from exported spatial structures.
+3. **Universal Guardian Emergency Annotation Cutoff (Rule 3)**:
+   - Under Guardian emergency halt, all annotation and markup routines abort immediately within $< 25.0\text{ ms}$ SLA.
+4. **Rule 8 Anti-Checkout Enforcement on Annotations (`SPATIAL-02.1`, Rule 8)**:
+   - Sticky note contents, stamp texts, and callout labels are strictly scanned for payment, checkout, or billing instructions, triggering `Rule8ViolationError`.
+
+
+
 
 
 
