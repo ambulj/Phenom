@@ -32,6 +32,7 @@ import { FirstRunWizard } from './components/FirstRunWizard';
 import { ScreenBorderOverlay, ScreenOverlayState, ClickTarget, TickerItem, HudAnnotationItem, AmbientAlertItem } from './components/ScreenBorderOverlay';
 import { GoalDAGVisualizer3D, GoalDAGData } from './components/CyberHUD/GoalDAGVisualizer3D';
 import { tacticalAudioFX } from './utils/tacticalAudioFX';
+import { SystemSentinelStrip } from './components/CyberHUD/SystemSentinelStrip';
 
 import { OrbState, ConfirmRequestPayload, LearnedRuleItem } from './types/protocol';
 import { OrbWindow } from './components/OrbWindow';
@@ -1253,6 +1254,8 @@ export const App: React.FC = () => {
         workspaceState={workspaceState}
 
       />
+
+      <SystemSentinelStrip />
 
       {/* Task-Aware Dynamic Model Indicator (MOD-01) */}
       <div style={{ position: 'absolute', top: 12, right: 300, zIndex: 110 }}>

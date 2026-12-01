@@ -5685,6 +5685,43 @@ async def get_active_biome(process_name: str = "", window_title: str = ""):
     return biome_engine.resolve_biome(process_name=process_name, window_title=window_title).model_dump()
 
 
+from services.backend.ui.cyber_widgets import (
+    WidgetLayoutItem,
+    get_system_sentinel_vitals,
+    widget_layout_store,
+)
+
+
+class WidgetLayoutSavePayload(BaseModel):
+    monitor_id: str = "primary"
+    widgets: List[WidgetLayoutItem]
+
+
+@app.get("/api/ui/widgets", dependencies=[Depends(verify_session_token)])
+async def get_cyber_widgets(monitor_id: str = "primary"):
+    """Loads persisted Cyber-Widget grid layout (Phase 66-05)."""
+    try:
+        return {"monitor_id": monitor_id, "widgets": [w.model_dump() for w in widget_layout_store.load_layout(monitor_id)]}
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+
+@app.post("/api/ui/widgets", dependencies=[Depends(verify_session_token)])
+async def save_cyber_widgets(payload: WidgetLayoutSavePayload):
+    """Saves Cyber-Widget grid layout with 16px snap & .bak backup (Phase 66-05)."""
+    try:
+        saved = widget_layout_store.save_layout(payload.monitor_id, payload.widgets)
+        return {"status": "ok", "widgets": [w.model_dump() for w in saved]}
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+
+@app.get("/api/system/sentinel-strip", dependencies=[Depends(verify_session_token)])
+async def get_sentinel_strip():
+    """Returns live CPU%, RAM, VRAM, and Ollama/VoiceStudio/Telegram readiness (Phase 66-05)."""
+    return get_system_sentinel_vitals().model_dump()
+
+
 class SystemCredentialsPayload(BaseModel):
     nvidia_api_key: Optional[str] = None
     telegram_token: Optional[str] = None

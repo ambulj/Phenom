@@ -84,7 +84,8 @@ def test_desktop_ui_renders_and_passes_e2e_checks(dist_server_url: str):
             page.get_by_role("button", name="Close spotlight").click()
             page.wait_for_timeout(200)
 
-            # 2c. 1-click Audio FX mute toggle (Phase 66-04)
+            # 2c. 1-click Audio FX mute toggle (Phase 66-04) & System Sentinel Strip (Phase 66-05)
+            assert page.get_by_test_id("system-sentinel-strip").is_visible()
             fx_btn = page.get_by_role("button", name="FX On")
             assert fx_btn.count() >= 1
             fx_btn.first.click()
