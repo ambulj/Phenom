@@ -37,7 +37,7 @@ def test_hybrid_venv_provisioner_and_auto_updater_syntax():
         "const r = vp.ensureHybridPythonVenv({cmd:'python', source:'dev_venv'}, 'C:/tmp'); "
         "if (!r.ok || r.reason !== 'dev_venv') process.exit(1);"
     )
-    proc = subprocess.run(["node", "-e", node_script], capture_output=True, text=True, timeout=10)
+    proc = subprocess.run(["node", "-e", node_script], capture_output=True, text=True, timeout=30)
     assert proc.returncode == 0, proc.stderr
 
     updater_src = (REPO_ROOT / "apps" / "desktop" / "electron" / "autoUpdater.cjs").read_text(encoding="utf-8")

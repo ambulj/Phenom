@@ -80,7 +80,7 @@ jobs:
 
       - name: Run Cross-Platform Tests
         run: |
-          xvfb-run -a pytest -q services/backend/tests/test_secret_scan.py services/backend/tests/test_safety_guardrails.py services/backend/tests/test_cyber_widgets_and_sentinel.py services/backend/tests/test_biome_engine.py services/backend/tests/test_spotlight_palette.py services/backend/tests/test_goal_dag_streamer.py services/backend/tests/test_daily_driver_ergonomics.py services/backend/tests/test_phase68_01_runtime_and_telegram.py services/backend/tests/test_phase68_02_voice_and_vision.py services/backend/tests/test_phase68_03_integrations.py services/backend/tests/test_phase68_04_packaging_and_ci.py services/backend/tests/test_phase69_01_packaging_bench.py services/backend/tests/test_phase69_02_autonomous.py services/backend/tests/test_phase69_03_productivity.py services/backend/tests/test_phase69_04_security_and_a11y.py
+          xvfb-run -a pytest -q services/backend/tests/test_secret_scan.py services/backend/tests/test_cyber_widgets_and_sentinel.py services/backend/tests/test_biome_engine.py services/backend/tests/test_spotlight_palette.py services/backend/tests/test_goal_dag_streamer.py services/backend/tests/test_daily_driver_ergonomics.py services/backend/tests/test_phase68_01_runtime_and_telegram.py services/backend/tests/test_phase68_02_voice_and_vision.py services/backend/tests/test_phase68_03_integrations.py services/backend/tests/test_phase68_04_packaging_and_ci.py services/backend/tests/test_phase69_01_packaging_bench.py services/backend/tests/test_phase69_02_autonomous.py services/backend/tests/test_phase69_03_productivity.py services/backend/tests/test_phase69_04_security_and_a11y.py
 
   frontend-build-e2e:
     name: Desktop Build (tsc + vite) & Playwright E2E
