@@ -48,6 +48,8 @@ interface HeaderBarProps {
   onToggleVoiceStudio?: () => void;
   showGoalDAG?: boolean;
   onToggleGoalDAG?: () => void;
+  audioFxMuted?: boolean;
+  onToggleAudioFx?: () => void;
   onOpenPalette?: () => void;
   onToggleConsole?: () => void;
   workspaceState?: DeveloperWorkspaceState | null;
@@ -70,6 +72,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   onToggleVoiceStudio,
   showGoalDAG = false,
   onToggleGoalDAG,
+  audioFxMuted = false,
+  onToggleAudioFx,
   onOpenPalette,
   onToggleConsole,
   workspaceState
@@ -338,6 +342,16 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 DAG
               </Button>
             )}
+            {onToggleAudioFx && (
+              <Button
+                appearance="subtle"
+                onClick={onToggleAudioFx}
+                title="Toggle Procedural Web Audio FX (Phase 66-04)"
+                style={{ color: audioFxMuted ? '#64748b' : '#22d3ee', fontSize: 11 }}
+              >
+                {audioFxMuted ? 'FX Off' : 'FX On'}
+              </Button>
+            )}
             {onOpenPalette && (
               <Button
                 appearance="subtle"
@@ -522,6 +536,16 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 style={{ color: showGoalDAG ? '#ffffff' : '#38bdf8' }}
               >
                 DAG
+              </Button>
+            )}
+            {onToggleAudioFx && (
+              <Button
+                appearance="subtle"
+                onClick={onToggleAudioFx}
+                title="Toggle Procedural Web Audio FX (Phase 66-04)"
+                style={{ color: audioFxMuted ? '#64748b' : '#22d3ee', fontSize: 11 }}
+              >
+                {audioFxMuted ? 'FX Off' : 'FX On'}
               </Button>
             )}
             {onOpenPalette && (

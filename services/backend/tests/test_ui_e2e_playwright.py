@@ -84,6 +84,13 @@ def test_desktop_ui_renders_and_passes_e2e_checks(dist_server_url: str):
             page.get_by_role("button", name="Close spotlight").click()
             page.wait_for_timeout(200)
 
+            # 2c. 1-click Audio FX mute toggle (Phase 66-04)
+            fx_btn = page.get_by_role("button", name="FX On")
+            assert fx_btn.count() >= 1
+            fx_btn.first.click()
+            page.wait_for_timeout(150)
+            assert page.get_by_role("button", name="FX Off").count() >= 1
+
             # 3. Mobile viewport check (390x844) -> zero horizontal overflow
             page.set_viewport_size({"width": 390, "height": 844})
             page.wait_for_timeout(300)

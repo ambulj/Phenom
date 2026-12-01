@@ -31,6 +31,7 @@ import { FirstRunWizard } from './components/FirstRunWizard';
 
 import { ScreenBorderOverlay, ScreenOverlayState, ClickTarget, TickerItem, HudAnnotationItem, AmbientAlertItem } from './components/ScreenBorderOverlay';
 import { GoalDAGVisualizer3D, GoalDAGData } from './components/CyberHUD/GoalDAGVisualizer3D';
+import { tacticalAudioFX } from './utils/tacticalAudioFX';
 
 import { OrbState, ConfirmRequestPayload, LearnedRuleItem } from './types/protocol';
 import { OrbWindow } from './components/OrbWindow';
@@ -355,6 +356,7 @@ export const App: React.FC = () => {
   const [showVoiceStudio, setShowVoiceStudio] = useState<boolean>(false);
   const [showGoalDAG, setShowGoalDAG] = useState<boolean>(false);
   const [activeGoalDAG, setActiveGoalDAG] = useState<GoalDAGData | null>(null);
+  const [audioFxMuted, setAudioFxMuted] = useState<boolean>(() => tacticalAudioFX.isMuted());
   const [voiceStudioExternalEvent, setVoiceStudioExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showSpatialWorkspace, setShowSpatialWorkspace] = useState<boolean>(false);
   const [spatialWorkspaceExternalEvent, setSpatialWorkspaceExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
@@ -590,6 +592,11 @@ export const App: React.FC = () => {
           } else if (mtype === 'holo_workspace.node_event') {
             setActiveGoalDAG(msg as GoalDAGData);
             setShowGoalDAG(true);
+            tacticalAudioFX.playNodeChirp();
+          } else if (mtype === 'holo_workspace.theme_biome') {
+            const bid = (msg as any)?.biome_id || 'sovereign_default';
+            document.documentElement.setAttribute('data-biome', bid);
+            if ((msg as any)?.suppress_audio_fx) tacticalAudioFX.setMuted(true);
           } else if (mtype.startsWith('spatial_workspace.')) {
             setSpatialWorkspaceExternalEvent({ type: mtype, payload });
             if (mtype === 'spatial_workspace.open' || mtype === 'spatial_workspace.delta') {
@@ -1235,6 +1242,13 @@ export const App: React.FC = () => {
         onToggleVoiceStudio={() => setShowVoiceStudio((prev) => !prev)}
         showGoalDAG={showGoalDAG}
         onToggleGoalDAG={() => setShowGoalDAG((prev) => !prev)}
+        audioFxMuted={audioFxMuted}
+        onToggleAudioFx={() => {
+          const next = !audioFxMuted;
+          tacticalAudioFX.setMuted(next);
+          setAudioFxMuted(next);
+          if (!next) tacticalAudioFX.playConfirmThud();
+        }}
         onOpenPalette={() => setShowSpotlightSearch(true)}
         workspaceState={workspaceState}
 

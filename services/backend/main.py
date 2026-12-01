@@ -5676,6 +5676,15 @@ async def spotlight_execute_endpoint(payload: SpotlightExecutePayload):
         raise HTTPException(status_code=503, detail=str(exc))
 
 
+from services.backend.ui.biome_engine import biome_engine
+
+
+@app.get("/api/ui/biome", dependencies=[Depends(verify_session_token)])
+async def get_active_biome(process_name: str = "", window_title: str = ""):
+    """Resolves active CyberHUD biome theme for foreground context (Phase 66-04)."""
+    return biome_engine.resolve_biome(process_name=process_name, window_title=window_title).model_dump()
+
+
 class SystemCredentialsPayload(BaseModel):
     nvidia_api_key: Optional[str] = None
     telegram_token: Optional[str] = None

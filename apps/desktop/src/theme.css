@@ -124,3 +124,26 @@ img, video, canvas, svg {
   }
 }
 
+/* Phase 66-04: Adaptive Biome Theme Variables */
+:root,
+[data-biome="sovereign_default"] {
+  --phenom-biome-accent: #0052ff;
+  --phenom-biome-bg: rgba(11, 15, 25, 0.92);
+}
+[data-biome="code_cyan"] {
+  --phenom-biome-accent: #00d4ff;
+  --phenom-biome-bg: rgba(8, 14, 26, 0.92);
+}
+[data-biome="gaming_stealth"] {
+  --phenom-biome-accent: #475569;
+  --phenom-biome-bg: rgba(6, 8, 12, 0.96);
+}
+[data-biome="writing_slate"] {
+  --phenom-biome-accent: #a78bfa;
+  --phenom-biome-bg: rgba(17, 20, 30, 0.92);
+}
+[data-biome="halted_crimson"] {
+  --phenom-biome-accent: #ef4444;
+  --phenom-biome-bg: rgba(24, 8, 12, 0.95);
+}
+
