@@ -3,7 +3,9 @@ Pytest configuration and custom marker hooks for Phenom backend tests.
 Handles automatic skipping for Windows-only and audio-hardware dependent tests.
 """
 
+import os
 import sys
+import types
 import pytest
 
 def has_working_audio() -> bool:
@@ -16,6 +18,20 @@ def has_working_audio() -> bool:
 
 AUDIO_AVAILABLE = has_working_audio()
 IS_WINDOWS = sys.platform == "win32"
+
+if not AUDIO_AVAILABLE and os.environ.get("CI") == "true":
+    class _PortAudioStubError(Exception):
+        pass
+
+    _sd_stub = types.SimpleNamespace(
+        PortAudioError=_PortAudioStubError,
+        query_devices=lambda *a, **kw: [],
+        InputStream=object,
+        OutputStream=object,
+        play=lambda *a, **kw: None,
+        stop=lambda *a, **kw: None,
+    )
+    sys.modules["sounddevice"] = _sd_stub
 
 def pytest_configure(config):
     config.addinivalue_line(

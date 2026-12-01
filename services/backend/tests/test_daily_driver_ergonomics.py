@@ -198,6 +198,7 @@ def test_50_cycle_guardian_halt_sla_for_ergonomics(tmp_path: Path):
     scorer = HeyPhenomONNXScorer(HeyPhenomConfig(model_path=str(onnx_path)))
     indexer = IdleRAGIndexer(db_path=tmp_path / "rag.db")
     emb = np.zeros((EMBEDDING_FRAMES, EMBEDDING_DIM), dtype=np.float32)
+    guardian.clear_callbacks()
 
     for _ in range(50):
         t0 = time.perf_counter()
