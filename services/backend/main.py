@@ -5744,6 +5744,36 @@ async def get_runtime_profile():
     return profile_runtime().model_dump()
 
 
+class WakeWordCalibratePayload(BaseModel):
+    samples: List[List[float]]
+
+
+@app.post("/api/voice/wake-word/calibrate", dependencies=[Depends(verify_session_token)])
+async def calibrate_wake_word_endpoint(payload: WakeWordCalibratePayload):
+    """Fine-tunes local hey_phenom.onnx from 5+ mic samples (Phase 68-02)."""
+    from services.backend.voice.wake_word_hey_phenom import calibrate_hey_phenom_from_samples
+
+    return calibrate_hey_phenom_from_samples(payload.samples)
+
+
+class ScreenQAPayload(BaseModel):
+    question: str
+    ocr_text: Optional[str] = None
+    active_window: Optional[str] = None
+
+
+@app.post("/api/vision/screen-qa", dependencies=[Depends(verify_session_token)])
+async def screen_qa_endpoint(payload: ScreenQAPayload):
+    """100% local screen OCR/VLM Q&A endpoint (Phase 68-02)."""
+    from services.backend.voice.voice_vision_pipeline import answer_screen_question
+
+    return answer_screen_question(
+        question=payload.question,
+        ocr_text=payload.ocr_text,
+        active_window=payload.active_window,
+    )
+
+
 @app.post("/api/ergonomics/retention/purge", dependencies=[Depends(verify_session_token)])
 async def run_ergonomics_retention_purge(days: int = 7):
     """Enforces 7-day SQLCipher clipboard and visual OCR retention purge (Phase 67-02)."""

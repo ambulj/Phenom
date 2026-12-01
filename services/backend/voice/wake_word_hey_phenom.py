@@ -175,6 +175,74 @@ def ensure_hey_phenom_onnx(model_path: Optional[str | Path] = None) -> Path:
     return target
 
 
+def calibrate_hey_phenom_from_samples(
+    samples: List[List[float]],
+    output_path: Optional[str | Path] = None,
+    epochs: int = 40,
+) -> Dict[str, Any]:
+    """
+    Fine-tunes `hey_phenom.onnx` locally from 5+ user mic samples (zero network egress).
+    Each sample is mapped deterministically to an openWakeWord-shaped (16, 96) embedding.
+    """
+    if guardian.is_halted:
+        return {"calibrated": False, "halted": True, "sample_count": 0}
+    if len(samples) < 5:
+        raise ValueError(f"At least 5 voice samples required for calibration, got {len(samples)}")
+
+    target = Path(output_path) if output_path else DEFAULT_MODEL_PATH
+    target.parent.mkdir(parents=True, exist_ok=True)
+
+    pos_list: List[np.ndarray] = []
+    for raw in samples:
+        vec = np.asarray(raw, dtype=np.float32).flatten()
+        if vec.size == 0:
+            raise ValueError("Calibration sample cannot be empty")
+        tiled = np.resize(vec, FLAT_DIM).astype(np.float32)
+        norm = float(np.linalg.norm(tiled))
+        if norm > 1e-6:
+            tiled = tiled / norm * 4.0
+        pos_list.append(tiled.reshape(EMBEDDING_FRAMES, EMBEDDING_DIM))
+
+    rng = np.random.default_rng(7)
+    pos_arr = np.stack(pos_list, axis=0)
+    # Augment with small jitter around user samples + ambient negatives
+    aug_pos = np.concatenate(
+        [pos_arr + 0.05 * rng.standard_normal(pos_arr.shape).astype(np.float32) for _ in range(8)],
+        axis=0,
+    )
+    neg = 0.20 * rng.standard_normal((len(aug_pos), EMBEDDING_FRAMES, EMBEDDING_DIM)).astype(np.float32)
+
+    x_train = np.concatenate([aug_pos, neg], axis=0).reshape(2 * len(aug_pos), FLAT_DIM)
+    y_train = np.concatenate(
+        [np.ones((len(aug_pos), 1)), np.zeros((len(aug_pos), 1))], axis=0
+    ).astype(np.float32)
+
+    weights = np.zeros((FLAT_DIM, 1), dtype=np.float32)
+    bias = np.zeros((1,), dtype=np.float32)
+    lr = 0.08
+    for _ in range(epochs):
+        logits = x_train @ weights + bias
+        preds = 1.0 / (1.0 + np.exp(-np.clip(logits, -30.0, 30.0)))
+        err = preds - y_train
+        weights -= lr * (x_train.T @ err) / len(x_train)
+        bias -= lr * np.mean(err, axis=0)
+
+    target.write_bytes(_serialize_wake_word_onnx(weights, bias))
+    action_log.log_action(
+        tool="wake_word.calibrate_hey_phenom",
+        tier=1,
+        args={"sample_count": len(samples), "model_path": str(target)},
+        decision="auto",
+        result_status="success",
+    )
+    return {
+        "calibrated": True,
+        "halted": False,
+        "sample_count": len(samples),
+        "model_path": str(target),
+    }
+
+
 class HeyPhenomONNXScorer:
     """Runs local ONNX Runtime inference for the custom 'Hey Phenom' wake word."""
 

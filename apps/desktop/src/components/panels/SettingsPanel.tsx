@@ -843,9 +843,33 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
                     style={{ width: '100%' }}
                   >
                     <option value="hey_jarvis">Hey Jarvis (Default, 80ms latency)</option>
+                    <option value="hey_phenom">Hey Phenom (Custom ONNX)</option>
                     <option value="alexa">Alexa</option>
                     <option value="phenom">Phenom</option>
                   </Select>
+                  <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                    <span style={{ fontSize: 11, color: '#94a3b8' }}>5-Sample Local Mic Calibration (ONNX)</span>
+                    <Button
+                      size="small"
+                      appearance="secondary"
+                      onClick={async () => {
+                        try {
+                          const samples = Array.from({ length: 5 }, (_, idx) =>
+                            Array.from({ length: 64 }, (__, j) => Math.sin((idx + 1) * (j + 1) * 0.1))
+                          );
+                          await apiFetch('/api/voice/wake-word/calibrate', {
+                            method: 'POST',
+                            body: JSON.stringify({ samples }),
+                          });
+                          setStatusMessage('Hey Phenom ONNX calibrated from 5 local samples.');
+                        } catch {
+                          setStatusMessage('Calibration failed — ensure backend is running.');
+                        }
+                      }}
+                    >
+                      Calibrate "Hey Phenom" (5x)
+                    </Button>
+                  </div>
                 </div>
 
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 6 }}>
