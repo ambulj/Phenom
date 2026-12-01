@@ -5736,6 +5736,14 @@ async def get_ergonomics_status(active_process: Optional[str] = None):
     }
 
 
+@app.get("/api/runtime/profile", dependencies=[Depends(verify_session_token)])
+async def get_runtime_profile():
+    """Returns live CPU, RAM, GPU VRAM, and budget compliance (Phase 68-01)."""
+    from services.backend.runtime.profiler import profile_runtime
+
+    return profile_runtime().model_dump()
+
+
 @app.post("/api/ergonomics/retention/purge", dependencies=[Depends(verify_session_token)])
 async def run_ergonomics_retention_purge(days: int = 7):
     """Enforces 7-day SQLCipher clipboard and visual OCR retention purge (Phase 67-02)."""
