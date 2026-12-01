@@ -5821,6 +5821,14 @@ async def vault_sync_endpoint(payload: VaultSyncPayload):
     return sync_vault_note_with_backup(payload.note_rel_path, payload.content).model_dump()
 
 
+@app.get("/api/system/onboarding-readiness", dependencies=[Depends(verify_session_token)])
+async def onboarding_readiness_endpoint():
+    """Returns GPU, Ollama, Telegram, and Gmail readiness for first-run wizard (Phase 68-04)."""
+    from services.backend.packaging.onboarding_readiness import check_onboarding_readiness
+
+    return check_onboarding_readiness().model_dump()
+
+
 @app.post("/api/ergonomics/retention/purge", dependencies=[Depends(verify_session_token)])
 async def run_ergonomics_retention_purge(days: int = 7):
     """Enforces 7-day SQLCipher clipboard and visual OCR retention purge (Phase 67-02)."""

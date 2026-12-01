@@ -46,19 +46,17 @@
     },
     "extraResources": [
       {
-        "from": "../../services",
-        "to": "services",
-        "filter": [
-          "**/*",
-          "!**/__pycache__/**"
-        ]
-      },
-      {
         "from": "../../services/backend",
         "to": "backend",
         "filter": [
           "**/*",
-          "!**/__pycache__/**"
+          "!**/__pycache__/**",
+          "!tests/**",
+          "!data/training/**",
+          "!**/*.db",
+          "!**/*.db-wal",
+          "!**/*.db-shm",
+          "!.pytest_cache/**"
         ]
       }
     ],
