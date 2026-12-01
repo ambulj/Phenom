@@ -5845,6 +5845,28 @@ async def hardware_benchmark_endpoint():
     return run_rtx3050_benchmark().model_dump()
 
 
+@app.post("/api/workflows/dream-consolidate", dependencies=[Depends(verify_session_token)])
+async def dream_consolidate_endpoint(force: bool = False):
+    """Runs idle + quiet-hours DreamEngine consolidation with .db.bak backup (Phase 69-02)."""
+    from services.backend.orchestrator.autonomous_workflows import IdleDreamConsolidator
+    from services.backend.memory.visual_store import visual_store
+
+    return IdleDreamConsolidator.run_consolidation(
+        db_path=visual_store.db_path,
+        force=force,
+        prune_fn=lambda: visual_store.prune_older_than(days=7),
+    ).model_dump()
+
+
+@app.post("/api/workflows/repo-poll", dependencies=[Depends(verify_session_token)])
+async def repo_poll_endpoint():
+    """Runs a 5-min quiet-hours-aware Git/CI watcher poll (Phase 69-02)."""
+    from services.backend.orchestrator.autonomous_workflows import RepoCIWatcher
+
+    watcher = RepoCIWatcher()
+    return (await watcher.poll_once(repo_path=Path(__file__).resolve().parents[2])).model_dump()
+
+
 @app.post("/api/ergonomics/retention/purge", dependencies=[Depends(verify_session_token)])
 async def run_ergonomics_retention_purge(days: int = 7):
     """Enforces 7-day SQLCipher clipboard and visual OCR retention purge (Phase 67-02)."""
