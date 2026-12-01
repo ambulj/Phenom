@@ -5774,6 +5774,53 @@ async def screen_qa_endpoint(payload: ScreenQAPayload):
     )
 
 
+class IntegrationPreviewPayload(BaseModel):
+    kind: str  # "gmail_draft" | "calendar_event"
+    to_addr: Optional[str] = None
+    subject: Optional[str] = None
+    body: Optional[str] = ""
+    title: Optional[str] = None
+    start_iso: Optional[str] = None
+    end_iso: Optional[str] = None
+    confirmed: bool = False
+
+
+@app.post("/api/integrations/preview-card", dependencies=[Depends(verify_session_token)])
+async def integration_preview_card(payload: IntegrationPreviewPayload):
+    """Builds a Rule 9 preview card for Gmail draft or Calendar event creation (Phase 68-03)."""
+    from services.backend.integrations.hardened_integrations import (
+        build_calendar_create_preview,
+        build_gmail_draft_preview,
+    )
+
+    if payload.kind == "gmail_draft":
+        return build_gmail_draft_preview(
+            to_addr=payload.to_addr or "",
+            subject=payload.subject or "",
+            body=payload.body or "",
+            confirmed=payload.confirmed,
+        ).model_dump()
+    return build_calendar_create_preview(
+        title=payload.title or "",
+        start_iso=payload.start_iso or "",
+        end_iso=payload.end_iso or "",
+        confirmed=payload.confirmed,
+    ).model_dump()
+
+
+class VaultSyncPayload(BaseModel):
+    note_rel_path: str
+    content: str
+
+
+@app.post("/api/integrations/vault/sync", dependencies=[Depends(verify_session_token)])
+async def vault_sync_endpoint(payload: VaultSyncPayload):
+    """Writes a vault/ note with atomic .bak backup (Phase 68-03)."""
+    from services.backend.integrations.hardened_integrations import sync_vault_note_with_backup
+
+    return sync_vault_note_with_backup(payload.note_rel_path, payload.content).model_dump()
+
+
 @app.post("/api/ergonomics/retention/purge", dependencies=[Depends(verify_session_token)])
 async def run_ergonomics_retention_purge(days: int = 7):
     """Enforces 7-day SQLCipher clipboard and visual OCR retention purge (Phase 67-02)."""
