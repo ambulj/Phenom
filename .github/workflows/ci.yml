@@ -26,6 +26,7 @@ jobs:
           # In CI, install lightweight CPU torch to avoid 2.5GB CUDA download
           pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r services/backend/requirements-dev.txt
+          python -m playwright install chromium
 
       - name: Audit Imports
         run: |
@@ -55,7 +56,8 @@ jobs:
       - name: Install system audio & virtual display libs
         run: |
           sudo apt-get update
-          sudo apt-get install -y libportaudio2 xvfb
+          sudo apt-get install -y libportaudio2 pulseaudio xvfb
+          pulseaudio --start --exit-idle-time=-1 || true
 
       - name: Install cross-platform dependencies
         run: |

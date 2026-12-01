@@ -88,6 +88,7 @@ def test_local_screen_qa_and_50_cycle_guardian_sla():
     assert hi_ans["language"] == "hinglish"
     assert "Terminal pytest" in hi_ans["answer"]
 
+    guardian.clear_callbacks()
     for _ in range(50):
         t0 = time.perf_counter()
         guardian.trigger("phase68_02_sla")
