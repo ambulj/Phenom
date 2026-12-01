@@ -46,9 +46,11 @@ def check_sqlcipher_and_credential_health() -> KeyHealthReport:
     backend_name = "env_fallback"
     if platform.system() == "Windows":
         try:
-            _ = ctypes.WinDLL("advapi32")
-            cred_ok = True
-            backend_name = "WindowsCredentialManager(advapi32)"
+            win_dll = getattr(ctypes, "WinDLL", None)
+            if win_dll is not None:
+                _ = win_dll("advapi32")
+                cred_ok = True
+                backend_name = "WindowsCredentialManager(advapi32)"
         except Exception:
             cred_ok = False
 
