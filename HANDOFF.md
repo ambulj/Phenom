@@ -14,6 +14,7 @@
   - `7-07` Full Safety Audit (`scripts/safety_audit_phase7.py`): Scanned all 200 files in `services/backend/tools/` (`0` raw `os.remove`/`os.unlink`/`shutil.rmtree` calls) and audited all `710` live registered tools (`406` Tier 0, `281` Tier 1, `14` Tier 2, `9` Tier 3, `0` unclassified, `0` missing Pydantic schemas). Guardian `trigger()` verified at `2.058 ms` (`< 25 ms` SLA).
 - **Dependencies Added**:
   - `electron-updater@6.3.9` in `apps/desktop/package.json` — required for GitHub Releases auto-update and rollback (`Phase 7-04`).
+  - `liteparse==2.21.4`, `networkx==3.6.1`, `nvidia-ml-py==13.610.43`, `pyperclip==1.11.0`, `python-dotenv==1.1.0` pinned in `services/backend/requirements.txt` (`audit_imports.py` 0 missing dependencies).
 - **Test Evidence**:
   - `services/backend/tests/test_credential_store.py`: 3/3 passed.
   - `services/backend/tests/test_crash_reporter.py`: 1/1 passed.

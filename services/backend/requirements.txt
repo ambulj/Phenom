@@ -38,5 +38,10 @@ pyyaml==6.0.3
 cryptography==43.0.3
 qrcode==8.0
 pyserial==3.5
+liteparse==2.21.4
+networkx==3.6.1
+nvidia-ml-py==13.610.43
+pyperclip==1.11.0
+python-dotenv==1.1.0
 
 

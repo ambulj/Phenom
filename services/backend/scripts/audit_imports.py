@@ -28,6 +28,10 @@ IMPORT_TO_PYPI: Dict[str, str] = {
     "win32con": "pywin32",
     "win32gui": "pywin32",
     "win32process": "pywin32",
+    "win32clipboard": "pywin32",
+    "win32ui": "pywin32",
+    "dotenv": "python-dotenv",
+    "pynvml": "nvidia-ml-py",
     "nest_asyncio": "nest-asyncio",
     "starlette": "fastapi",  # starlette is bundled/required by fastapi
     "yaml": "pyyaml",
