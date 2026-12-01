@@ -83,8 +83,12 @@ class WakeWordDetector:
     def set_wake_phrase(self, phrase: str):
         with self._lock:
             self.wake_phrase = phrase
+            model_arg = phrase
+            if phrase.lower().strip() in ("hey phenom", "hey_phenom"):
+                from services.backend.voice.wake_word_hey_phenom import ensure_hey_phenom_onnx
+                model_arg = str(ensure_hey_phenom_onnx())
             try:
-                self._model = Model(wakeword_models=[self.wake_phrase], inference_framework="onnx")
+                self._model = Model(wakeword_models=[model_arg], inference_framework="onnx")
             except Exception:
                 self._model = Model(inference_framework="onnx")
 

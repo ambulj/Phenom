@@ -346,6 +346,87 @@ function startBackend() {
   });
 }
 
+// Phase 67-02: Auto-detect & launch local VoiceStudio --hidden
+let voiceStudioProcess = null;
+
+function findVoiceStudioCandidate() {
+  const envBin = (process.env.VOICESTUDIO_BIN || '').trim();
+  const candidates = [
+    envBin,
+    'C:\\VoiceStudio\\VoiceStudio.exe',
+    path.join(process.env.LOCALAPPDATA || '', 'VoiceStudio', 'VoiceStudio.exe'),
+    path.join(process.env.USERPROFILE || '', 'VoiceStudio', 'VoiceStudio.exe'),
+    'C:\\VoiceStudio\\main.py',
+    'C:\\VoiceStudio\\server.py',
+  ].filter(Boolean);
+
+  for (const candidate of candidates) {
+    try {
+      if (fs.existsSync(candidate)) {
+        return candidate;
+      }
+    } catch (e) {}
+  }
+  return null;
+}
+
+function startVoiceStudioHidden() {
+  if (isQuitting || voiceStudioProcess) return;
+  const candidate = findVoiceStudioCandidate();
+  if (!candidate) {
+    console.log('[Phenom VoiceStudio] No local VoiceStudio binary found; using internal AdaptiveTTSEngine fallback.');
+    return;
+  }
+
+  let probed = false;
+  const probe = http.get('http://127.0.0.1:3900/health', (res) => {
+    probed = true;
+    console.log('[Phenom VoiceStudio] Already active on port 3900 (Status: ' + res.statusCode + ')');
+  });
+  const launch = () => {
+    if (isQuitting || voiceStudioProcess) return;
+    try {
+      if (candidate.endsWith('.py')) {
+        const pythonTarget = detectPythonCommand();
+        if (!pythonTarget) return;
+        voiceStudioProcess = spawn(
+          pythonTarget.cmd,
+          [...pythonTarget.execArgs, candidate, '--hidden'],
+          { cwd: path.dirname(candidate), stdio: 'ignore', windowsHide: true, detached: false }
+        );
+      } else {
+        voiceStudioProcess = spawn(
+          candidate,
+          ['--hidden'],
+          { cwd: path.dirname(candidate), stdio: 'ignore', windowsHide: true, detached: false }
+        );
+      }
+      voiceStudioProcess.on('exit', () => { voiceStudioProcess = null; });
+      voiceStudioProcess.on('error', (err) => {
+        console.warn('[Phenom VoiceStudio] Launch failed:', err?.message || err);
+        voiceStudioProcess = null;
+      });
+      console.log('[Phenom VoiceStudio] Launched --hidden:', candidate);
+    } catch (err) {
+      console.warn('[Phenom VoiceStudio] Exception spawning VoiceStudio:', err?.message || err);
+      voiceStudioProcess = null;
+    }
+  };
+  probe.on('error', () => {
+    if (!probed) {
+      probed = true;
+      launch();
+    }
+  });
+  probe.setTimeout(1200, () => {
+    if (!probed) {
+      probed = true;
+      try { probe.destroy(); } catch (e) {}
+      launch();
+    }
+  });
+}
+
 // Check if quiet background start requested
 const isHiddenStart = process.argv.includes('--hidden') || process.argv.includes('--quiet');
 
@@ -629,6 +710,7 @@ app.whenReady().then(async () => {
 
   createTray();
   startBackend();
+  startVoiceStudioHidden();
   createWindow();
   createOrbWindow();
   checkPrerequisites();
@@ -748,6 +830,14 @@ app.on('before-quit', () => {
       // ignore
     }
     backendProcess = null;
+  }
+  if (voiceStudioProcess) {
+    try {
+      voiceStudioProcess.kill();
+    } catch (e) {
+      // ignore
+    }
+    voiceStudioProcess = null;
   }
 });
 

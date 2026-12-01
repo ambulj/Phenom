@@ -5722,6 +5722,30 @@ async def get_sentinel_strip():
     return get_system_sentinel_vitals().model_dump()
 
 
+@app.get("/api/ergonomics/status", dependencies=[Depends(verify_session_token)])
+async def get_ergonomics_status(active_process: Optional[str] = None):
+    """Returns quiet hours status and custom Hey Phenom wake-word readiness (Phase 67-02)."""
+    from services.backend.ergonomics.daily_driver import QuietHoursPolicy
+    from services.backend.voice.wake_word_hey_phenom import DEFAULT_MODEL_PATH
+
+    quiet = QuietHoursPolicy().evaluate(active_process=active_process)
+    return {
+        "quiet_hours": quiet.model_dump(),
+        "hey_phenom_onnx_ready": DEFAULT_MODEL_PATH.exists(),
+        "hey_phenom_onnx_path": str(DEFAULT_MODEL_PATH),
+    }
+
+
+@app.post("/api/ergonomics/retention/purge", dependencies=[Depends(verify_session_token)])
+async def run_ergonomics_retention_purge(days: int = 7):
+    """Enforces 7-day SQLCipher clipboard and visual OCR retention purge (Phase 67-02)."""
+    from services.backend.clipboard.clipboard_storage import ClipboardStorage
+    from services.backend.memory.visual_store import visual_store
+    from services.backend.ergonomics.daily_driver import enforce_7_day_retention
+
+    return enforce_7_day_retention(ClipboardStorage(), visual_store, days=days).model_dump()
+
+
 class SystemCredentialsPayload(BaseModel):
     nvidia_api_key: Optional[str] = None
     telegram_token: Optional[str] = None

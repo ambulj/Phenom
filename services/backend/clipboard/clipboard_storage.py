@@ -216,6 +216,18 @@ class ClipboardStorage:
             conn.commit()
             return cursor.rowcount
 
+    def prune_older_than(self, days: int = 7) -> int:
+        """Purges clipboard items older than `days` days (default 7-day retention)."""
+        import time
+        cutoff_ts = time.time() - (days * 86400.0)
+        with self._get_connection() as conn:
+            cursor = conn.execute(
+                "DELETE FROM semantic_clipboard_items WHERE timestamp < ?",
+                (cutoff_ts,),
+            )
+            conn.commit()
+            return cursor.rowcount
+
     def count_items(self) -> int:
         with self._get_connection() as conn:
             cursor = conn.execute("SELECT COUNT(*) FROM semantic_clipboard_items")
