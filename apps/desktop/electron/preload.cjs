@@ -103,5 +103,10 @@ contextBridge.exposeInMainWorld('phenom', {
     } catch {
       return Promise.resolve({ ok: false, error: 'IPC unavailable' });
     }
+  },
+  onSpotlightToggle: (callback) => {
+    ipcRenderer.on('spotlight:toggle', () => {
+      if (typeof callback === 'function') callback();
+    });
   }
 });

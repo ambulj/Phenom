@@ -77,6 +77,13 @@ def test_desktop_ui_renders_and_passes_e2e_checks(dist_server_url: str):
             page.get_by_role("button", name="Close Goal DAG").click()
             page.wait_for_timeout(200)
 
+            # 2b. Alt+Space summons Spotlight Command Palette (Phase 66-03)
+            page.keyboard.press("Alt+Space")
+            page.wait_for_timeout(300)
+            assert page.get_by_role("tab", name="Tools").is_visible()
+            page.get_by_role("button", name="Close spotlight").click()
+            page.wait_for_timeout(200)
+
             # 3. Mobile viewport check (390x844) -> zero horizontal overflow
             page.set_viewport_size({"width": 390, "height": 844})
             page.wait_for_timeout(300)

@@ -1170,21 +1170,24 @@ export const App: React.FC = () => {
 
     const handleGlobalKeyDown = (e: KeyboardEvent) => {
 
-      // Ctrl+Shift+F triggers Spotlight Deep Search Modal (Milestone 54)
-      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f') {
+      // Phase 66-03: Alt+Space or Ctrl+Shift+F triggers Spotlight Command Palette
+      if ((e.altKey && (e.code === 'Space' || e.key === ' ')) || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f')) {
         e.preventDefault();
         setShowSpotlightSearch((prev) => !prev);
         return;
       }
 
-      // Alt+Space or Ctrl+Space triggers Voice push-to-talk (Task 6E.10)
-      if ((e.altKey && (e.code === 'Space' || e.key === ' ')) || (e.ctrlKey && (e.code === 'Space' || e.key === ' '))) {
+      // Ctrl+Space triggers Voice push-to-talk
+      if (e.ctrlKey && (e.code === 'Space' || e.key === ' ')) {
         e.preventDefault();
         handleTriggerVoice();
       }
     };
 
     window.addEventListener('keydown', handleGlobalKeyDown);
+    (window as any).phenom?.onSpotlightToggle?.(() => {
+      setShowSpotlightSearch((prev) => !prev);
+    });
 
     return () => window.removeEventListener('keydown', handleGlobalKeyDown);
 
@@ -1232,6 +1235,7 @@ export const App: React.FC = () => {
         onToggleVoiceStudio={() => setShowVoiceStudio((prev) => !prev)}
         showGoalDAG={showGoalDAG}
         onToggleGoalDAG={() => setShowGoalDAG((prev) => !prev)}
+        onOpenPalette={() => setShowSpotlightSearch(true)}
         workspaceState={workspaceState}
 
       />

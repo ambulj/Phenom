@@ -699,11 +699,11 @@ app.whenReady().then(async () => {
   registerMediaKey('MediaPreviousTrack', 'prev');
   registerMediaKey('MediaStop', 'stop');
 
-  registerKillHotkey('CommandOrControl+Alt+P');
   registerKillHotkey('CommandOrControl+Alt+Escape');
 
+  // Phase 66-03: Ctrl+Alt+P toggles Main Window; Alt+Space summons Spotlight
   try {
-    globalShortcut.register('Alt+Space', () => {
+    globalShortcut.register('CommandOrControl+Alt+P', () => {
       if (mainWindow) {
         if (mainWindow.isVisible() && mainWindow.isFocused()) {
           mainWindow.hide();
@@ -713,7 +713,19 @@ app.whenReady().then(async () => {
         }
       }
     });
-    console.log('[Phenom] Registered Alt+Space global summon hotkey.');
+  } catch (err) {
+    console.warn('[Phenom] Could not register CommandOrControl+Alt+P:', err);
+  }
+
+  try {
+    globalShortcut.register('Alt+Space', () => {
+      if (mainWindow) {
+        if (!mainWindow.isVisible()) mainWindow.show();
+        mainWindow.focus();
+        mainWindow.webContents.send('spotlight:toggle');
+      }
+    });
+    console.log('[Phenom] Registered Alt+Space global Spotlight hotkey.');
   } catch (err) {
     console.warn('[Phenom] Could not register Alt+Space:', err);
   }

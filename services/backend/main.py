@@ -5635,6 +5635,47 @@ async def export_sanitized_crash_logs():
     return crash_reporter.export_sanitized_report()
 
 
+from services.backend.orchestrator.spotlight_palette import spotlight_palette
+
+
+class SpotlightSearchPayload(BaseModel):
+    query: str = ""
+    limit: int = 12
+
+
+class SpotlightExecutePayload(BaseModel):
+    item_id: str
+    approved_tier1: bool = False
+    args: Optional[Dict[str, Any]] = None
+
+
+@app.post("/api/spotlight/search", dependencies=[Depends(verify_session_token)])
+async def spotlight_search_endpoint(payload: SpotlightSearchPayload):
+    """Sub-15ms fuzzy search across ToolRegistry tools for Spotlight (Phase 66-03)."""
+    try:
+        return spotlight_palette.search(payload.query, limit=payload.limit).model_dump()
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+
+@app.post("/api/spotlight/execute", dependencies=[Depends(verify_session_token)])
+async def spotlight_execute_endpoint(payload: SpotlightExecutePayload):
+    """Dispatches a Spotlight action with Tier 1 approval or Tier 2/3 Telegram sync (Phase 66-03)."""
+    try:
+        res = await spotlight_palette.dispatch_action(
+            item_id=payload.item_id,
+            approved_tier1=payload.approved_tier1,
+            args=payload.args,
+        )
+        return res.model_dump()
+    except PermissionError as exc:
+        raise HTTPException(status_code=403, detail=str(exc))
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail=str(exc))
+
+
 class SystemCredentialsPayload(BaseModel):
     nvidia_api_key: Optional[str] = None
     telegram_token: Optional[str] = None

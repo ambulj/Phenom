@@ -20,14 +20,18 @@ import {
   FolderOpenRegular,
   CopyRegular,
   ShieldRegular,
+  WrenchRegular,
+  CheckmarkCircleRegular,
 } from '@fluentui/react-icons';
+import { apiFetch } from '../../utils/api';
 
 export interface SearchResultItemPayload {
   doc_id: string;
   path: string;
   title: string;
-  doc_type: 'CODE' | 'NOTE' | 'DOCUMENT' | 'CONFIG' | 'PHOTO' | 'UNKNOWN';
+  doc_type: 'CODE' | 'NOTE' | 'DOCUMENT' | 'CONFIG' | 'PHOTO' | 'TOOL' | 'UNKNOWN';
   score: number;
+  tier?: number;
   bm25_rank?: number | null;
   vector_rank?: number | null;
   snippet: string;
@@ -208,7 +212,7 @@ export const SpotlightSearchModal: React.FC<SpotlightSearchModalProps> = ({
     }
   }, [externalEvent]);
 
-  // Handle query change with live debounced dispatch
+  // Handle query change with live debounced dispatch + REST tool palette lookup
   const handleQueryChange = (val: string) => {
     setQuery(val);
     if (!val.trim()) {
@@ -225,6 +229,29 @@ export const SpotlightSearchModal: React.FC<SpotlightSearchModalProps> = ({
         },
       });
     }
+
+    apiFetch('/api/spotlight/search', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ query: val, limit: 8 }),
+    })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (!data || !Array.isArray(data.items)) return;
+        const toolResults: SearchResultItemPayload[] = data.items.map((it: any) => ({
+          doc_id: `tool:${it.item_id}`,
+          path: it.item_id,
+          title: it.title,
+          doc_type: 'TOOL',
+          score: it.score || 1.0,
+          tier: typeof it.tier === 'number' ? it.tier : 0,
+          snippet: it.preview_summary || it.description || '',
+          match_highlights: [],
+        }));
+        if (typeof data.elapsed_ms === 'number') setLatencyMs(data.elapsed_ms);
+        setResults((prev) => [...toolResults, ...prev.filter((p) => p.doc_type !== 'TOOL')]);
+      })
+      .catch(() => {});
   };
 
   const filteredResults = results.filter((r) => {
@@ -240,6 +267,7 @@ export const SpotlightSearchModal: React.FC<SpotlightSearchModalProps> = ({
       case 'NOTE': return <NoteRegular style={{ color: '#a78bfa' }} />;
       case 'PHOTO': return <ImageRegular style={{ color: '#34d399' }} />;
       case 'CONFIG': return <SettingsRegular style={{ color: '#fbbf24' }} />;
+      case 'TOOL': return <WrenchRegular style={{ color: '#38bdf8' }} />;
       default: return <DocumentRegular style={{ color: '#94a3b8' }} />;
     }
   };
@@ -278,6 +306,7 @@ export const SpotlightSearchModal: React.FC<SpotlightSearchModalProps> = ({
             <Tab value="NOTE">Notes</Tab>
             <Tab value="PHOTO">Photos</Tab>
             <Tab value="DOCUMENT">Documents</Tab>
+            <Tab value="TOOL">Tools</Tab>
             <Tab value="CONFIG">Config</Tab>
           </TabList>
           <Badge appearance="outline" color={latencyMs < 50 ? 'success' : 'warning'}>
@@ -363,7 +392,37 @@ export const SpotlightSearchModal: React.FC<SpotlightSearchModalProps> = ({
                   </div>
                 )}
 
-                <div style={{ display: 'flex', gap: '8px', marginTop: 'auto' }}>
+                <div style={{ display: 'flex', gap: '8px', marginTop: 'auto', flexWrap: 'wrap' }}>
+                  {selectedItem.doc_type === 'TOOL' && (
+                    <Button
+                      size="small"
+                      appearance="primary"
+                      icon={<CheckmarkCircleRegular />}
+                      onClick={async () => {
+                        const tierVal = selectedItem.tier ?? 0;
+                        try {
+                          const res = await apiFetch('/api/spotlight/execute', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                              item_id: selectedItem.path,
+                              approved_tier1: tierVal === 1,
+                            }),
+                          });
+                          const data = await res.json();
+                          setExplanation(data.message || data.status || 'Dispatched');
+                        } catch {
+                          setExplanation('Spotlight dispatch failed');
+                        }
+                      }}
+                    >
+                      {(selectedItem.tier ?? 0) === 1
+                        ? 'Approve Tier 1 & Run'
+                        : (selectedItem.tier ?? 0) >= 2
+                          ? `Sync Tier ${selectedItem.tier} to Telegram`
+                          : 'Run Tier 0'}
+                    </Button>
+                  )}
                   <Button
                     size="small"
                     icon={<FolderOpenRegular />}
