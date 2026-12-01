@@ -271,6 +271,8 @@ export const SpatialAudioHUD: React.FC<SpatialAudioHUDProps> = ({
             <Button
               size="small"
               appearance="subtle"
+              aria-label="Close Spatial Audio HUD"
+              title="Close Spatial Audio HUD"
               icon={<DismissRegular />}
               onClick={onClose}
               style={{ minWidth: '24px', padding: '2px 6px', color: '#94a3b8' }}

@@ -294,6 +294,8 @@ export const SwarmRefactorHUD: React.FC<SwarmRefactorHUDProps> = ({
         </div>
         <Button
           appearance="subtle"
+          aria-label="Close Swarm Co-Pilot"
+          title="Close Swarm Co-Pilot"
           icon={<DismissRegular />}
           size="small"
           onClick={onClose}

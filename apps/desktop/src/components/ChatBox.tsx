@@ -390,6 +390,8 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
           <Button
             type="submit"
             appearance="subtle"
+            aria-label="Send message"
+            title="Send message"
             icon={<SendRegular style={{ color: inputText.trim() ? '#00e5ff' : '#64748b' }} />}
             disabled={!inputText.trim() || orbState === 'halted'}
           />

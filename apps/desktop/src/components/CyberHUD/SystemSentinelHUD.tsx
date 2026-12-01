@@ -344,6 +344,8 @@ export const SystemSentinelHUD: React.FC<SystemSentinelHUDProps> = ({
           {onClose && (
             <Button
               appearance="subtle"
+              aria-label="Close System Sentinel"
+              title="Close System Sentinel"
               icon={<DismissRegular />}
               size="small"
               onClick={onClose}
@@ -454,6 +456,8 @@ export const SystemSentinelHUD: React.FC<SystemSentinelHUDProps> = ({
                     <Button
                       size="small"
                       appearance="subtle"
+                      aria-label={`Terminate ${proc.name}`}
+                      title={`Terminate ${proc.name}`}
                       icon={<DeleteRegular />}
                       onClick={() => onTerminateProcess(proc.pid, proc.name)}
                     />

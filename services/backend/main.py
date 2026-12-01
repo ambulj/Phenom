@@ -5909,6 +5909,14 @@ async def region_ocr_endpoint(payload: RegionOCRPayload):
     return analyze_screen_region_ocr(payload.ocr_text, payload.region, payload.target_lang)
 
 
+@app.get("/api/system/security-health", dependencies=[Depends(verify_session_token)])
+async def security_health_endpoint():
+    """Returns SQLCipher + Credential Manager health without exposing secrets (Phase 69-04)."""
+    from services.backend.safety.red_team_audit import check_sqlcipher_and_credential_health
+
+    return check_sqlcipher_and_credential_health().model_dump()
+
+
 @app.post("/api/ergonomics/retention/purge", dependencies=[Depends(verify_session_token)])
 async def run_ergonomics_retention_purge(days: int = 7):
     """Enforces 7-day SQLCipher clipboard and visual OCR retention purge (Phase 67-02)."""

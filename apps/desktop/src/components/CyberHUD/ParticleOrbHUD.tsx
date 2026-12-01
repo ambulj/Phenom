@@ -214,6 +214,8 @@ export const ParticleOrbHUD: React.FC<ParticleOrbHUDProps> = ({ onClose, onSendI
           {onClose && (
             <Button
               appearance="subtle"
+              aria-label="Close Particle Orb HUD"
+              title="Close Particle Orb HUD"
               icon={<DismissRegular />}
               size="small"
               onClick={onClose}
