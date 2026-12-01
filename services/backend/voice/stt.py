@@ -90,6 +90,7 @@ class STTEngine:
             audio_float = audio_data.astype(np.float32)
 
         # English-only models (.en) must use "en"
+        selected_language: Optional[str]
         if self.model_size.endswith(".en"):
             selected_language = "en"
             prompt = initial_prompt
@@ -97,6 +98,7 @@ class STTEngine:
             selected_language = language or self.language
             prompt = initial_prompt or DEFAULT_HINGLISH_PROMPT
 
+        assert self._model is not None
         start_time = time.perf_counter()
         segments, info = self._model.transcribe(
             audio_float,

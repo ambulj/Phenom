@@ -17,7 +17,7 @@ import re
 import time
 import json
 import logging
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List, Optional, Literal
 from urllib.request import Request, urlopen
 from urllib.error import URLError, HTTPError
 
@@ -163,7 +163,7 @@ class VoiceStudioEngine:
                             tool="voicestudio_engine",
                             tier=0,
                             args={"voice_id": voice_id, "speed": speed, "emotion": emotion, "backend": "voicestudio_local"},
-                            decision="allowed",
+                            decision="auto",
                             result_status="SUCCESS",
                             source="voicestudio",
                         )
@@ -182,7 +182,7 @@ class VoiceStudioEngine:
         # Free online Hinglish/Indian fallback via edge-tts (strictly non-private inputs only, Rule 4)
         try:
             from services.backend.router.privacy import privacy_classifier
-            override = "shareable" if allow_online_fallback else None
+            override: Optional[Literal["private", "shareable"]] = "shareable" if allow_online_fallback else None
             priv_label, _ = privacy_classifier.classify(text, [], override)
             if priv_label != "private":
                 edge_audio = self._synthesize_edge_tts_sync(text, voice_id, speed)
@@ -193,7 +193,7 @@ class VoiceStudioEngine:
                         tool="voicestudio_engine",
                         tier=0,
                         args={"voice_id": voice_id, "speed": speed, "emotion": emotion, "backend": "edge_tts_online"},
-                        decision="allowed",
+                        decision="auto",
                         result_status="SUCCESS",
                         source="voicestudio",
                     )
@@ -223,7 +223,7 @@ class VoiceStudioEngine:
             tool="voicestudio_engine",
             tier=0,
             args={"voice_id": voice_id, "active_profile": target_pid, "speed": speed, "emotion": emotion, "backend": "phenom_internal_fallback"},
-            decision="allowed",
+            decision="auto",
             result_status="SUCCESS",
             source="voicestudio",
         )

@@ -23,10 +23,10 @@ try:
     LITEPARSE_AVAILABLE = True
 except ImportError:
     LiteParse = None
-    ParseResult = Any
-    ParsedPage = Any
-    TextItem = Any
-    LayoutBlock = Any
+    ParseResult = Any  # type: ignore[misc, assignment]
+    ParsedPage = Any  # type: ignore[misc, assignment]
+    TextItem = Any  # type: ignore[misc, assignment]
+    LayoutBlock = Any  # type: ignore[misc, assignment]
     LITEPARSE_AVAILABLE = False
 
 from services.backend.schemas.spatial_workspace_schemas import (
@@ -171,7 +171,7 @@ class OCRiaParser:
             tool="ocria_parser",
             tier=0,
             args={"document_id": document_id, "title": title, "pages_count": len(pages), "elements": total_elements},
-            decision="allowed",
+            decision="auto",
             result_status="SUCCESS",
             source="ocria_parser",
         )
