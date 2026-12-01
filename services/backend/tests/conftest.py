@@ -8,6 +8,8 @@ import sys
 import types
 import pytest
 
+os.environ.setdefault("PHENOM_DISABLE_MIC_STREAM", "1")
+
 def has_working_audio() -> bool:
     try:
         import sounddevice as sd

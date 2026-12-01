@@ -32,6 +32,7 @@ import { FirstRunWizard } from './components/FirstRunWizard';
 import { ScreenBorderOverlay, ScreenOverlayState, ClickTarget, TickerItem, HudAnnotationItem, AmbientAlertItem } from './components/ScreenBorderOverlay';
 import { GoalDAGVisualizer3D, GoalDAGData } from './components/CyberHUD/GoalDAGVisualizer3D';
 import { tacticalAudioFX } from './utils/tacticalAudioFX';
+import { useSpotlightHotkey } from './hooks/useSpotlightHotkey';
 import { SystemSentinelStrip } from './components/CyberHUD/SystemSentinelStrip';
 
 import { OrbState, ConfirmRequestPayload, LearnedRuleItem } from './types/protocol';
@@ -1174,32 +1175,10 @@ export const App: React.FC = () => {
 
 
 
-  useEffect(() => {
-
-    const handleGlobalKeyDown = (e: KeyboardEvent) => {
-
-      // Phase 66-03: Alt+Space or Ctrl+Shift+F triggers Spotlight Command Palette
-      if ((e.altKey && (e.code === 'Space' || e.key === ' ')) || (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === 'f')) {
-        e.preventDefault();
-        setShowSpotlightSearch((prev) => !prev);
-        return;
-      }
-
-      // Ctrl+Space triggers Voice push-to-talk
-      if (e.ctrlKey && (e.code === 'Space' || e.key === ' ')) {
-        e.preventDefault();
-        handleTriggerVoice();
-      }
-    };
-
-    window.addEventListener('keydown', handleGlobalKeyDown);
-    (window as any).phenom?.onSpotlightToggle?.(() => {
-      setShowSpotlightSearch((prev) => !prev);
-    });
-
-    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
-
-  }, []);
+  useSpotlightHotkey(
+    () => setShowSpotlightSearch((prev) => !prev),
+    handleTriggerVoice
+  );
 
 
 

@@ -117,6 +117,9 @@ class WakeWordDetector:
 
     def start(self):
         """Starts background continuous listening stream."""
+        import os
+        if os.environ.get("PHENOM_DISABLE_MIC_STREAM") == "1":
+            return
         if self._thread and self._thread.is_alive():
             return
         self._stop_event.clear()
