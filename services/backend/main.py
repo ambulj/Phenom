@@ -5829,6 +5829,22 @@ async def onboarding_readiness_endpoint():
     return check_onboarding_readiness().model_dump()
 
 
+@app.post("/api/system/diagnostics/export", dependencies=[Depends(verify_session_token)])
+async def export_diagnostics_endpoint():
+    """Exports a Rule 11-redacted diagnostics zip to Documents/PhenomDiagnostics (Phase 69-01)."""
+    from services.backend.packaging.diagnostics_bundle import export_redacted_diagnostics_zip
+
+    return export_redacted_diagnostics_zip().model_dump()
+
+
+@app.get("/api/system/hardware-benchmark", dependencies=[Depends(verify_session_token)])
+async def hardware_benchmark_endpoint():
+    """Benchmarks installed CUDA, Ollama, and VoiceStudio without auto-pulling (Phase 69-01)."""
+    from services.backend.packaging.diagnostics_bundle import run_rtx3050_benchmark
+
+    return run_rtx3050_benchmark().model_dump()
+
+
 @app.post("/api/ergonomics/retention/purge", dependencies=[Depends(verify_session_token)])
 async def run_ergonomics_retention_purge(days: int = 7):
     """Enforces 7-day SQLCipher clipboard and visual OCR retention purge (Phase 67-02)."""
