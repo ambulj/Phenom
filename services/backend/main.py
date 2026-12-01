@@ -645,6 +645,8 @@ async def lifespan(app: FastAPI):
             }), main_loop)
 
     tts_engine.set_amplitude_callback(on_tts_amplitude)
+    from services.backend.orchestrator.goal_dag_streamer import goal_dag_streamer
+    goal_dag_streamer.set_broadcaster(broadcast_message)
 
 
 

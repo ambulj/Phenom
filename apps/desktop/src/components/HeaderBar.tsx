@@ -18,6 +18,7 @@ import {
   WindowAppsRegular,
   SearchRegular,
   CodeRegular,
+  BranchForkRegular,
   BotRegular,
   BrainCircuitRegular,
   NavigationRegular,
@@ -45,6 +46,8 @@ interface HeaderBarProps {
   onToggleMiniOverlay?: () => void;
   showVoiceStudio?: boolean;
   onToggleVoiceStudio?: () => void;
+  showGoalDAG?: boolean;
+  onToggleGoalDAG?: () => void;
   onOpenPalette?: () => void;
   onToggleConsole?: () => void;
   workspaceState?: DeveloperWorkspaceState | null;
@@ -65,6 +68,8 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
   onToggleMiniOverlay,
   showVoiceStudio = false,
   onToggleVoiceStudio,
+  showGoalDAG = false,
+  onToggleGoalDAG,
   onOpenPalette,
   onToggleConsole,
   workspaceState
@@ -322,6 +327,17 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 Studio
               </Button>
             )}
+            {onToggleGoalDAG && (
+              <Button
+                appearance={showGoalDAG ? 'primary' : 'subtle'}
+                icon={<BranchForkRegular />}
+                onClick={onToggleGoalDAG}
+                title="Open Visual Goal DAG (Phase 66-02)"
+                style={{ color: showGoalDAG ? '#ffffff' : '#38bdf8' }}
+              >
+                DAG
+              </Button>
+            )}
             {onOpenPalette && (
               <Button
                 appearance="subtle"
@@ -495,6 +511,17 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
                 style={{ color: showVoiceStudio ? '#ffffff' : '#38bdf8' }}
               >
                 Studio
+              </Button>
+            )}
+            {onToggleGoalDAG && (
+              <Button
+                appearance={showGoalDAG ? 'primary' : 'subtle'}
+                icon={<BranchForkRegular />}
+                onClick={onToggleGoalDAG}
+                title="Open Visual Goal DAG (Phase 66-02)"
+                style={{ color: showGoalDAG ? '#ffffff' : '#38bdf8' }}
+              >
+                DAG
               </Button>
             )}
             {onOpenPalette && (

@@ -30,6 +30,7 @@ import { MiniOverlay } from './components/MiniOverlay';
 import { FirstRunWizard } from './components/FirstRunWizard';
 
 import { ScreenBorderOverlay, ScreenOverlayState, ClickTarget, TickerItem, HudAnnotationItem, AmbientAlertItem } from './components/ScreenBorderOverlay';
+import { GoalDAGVisualizer3D, GoalDAGData } from './components/CyberHUD/GoalDAGVisualizer3D';
 
 import { OrbState, ConfirmRequestPayload, LearnedRuleItem } from './types/protocol';
 import { OrbWindow } from './components/OrbWindow';
@@ -352,6 +353,8 @@ export const App: React.FC = () => {
   const [showToolFoundry, setShowToolFoundry] = useState<boolean>(false);
   const [showSensoryPresence, setShowSensoryPresence] = useState<boolean>(false);
   const [showVoiceStudio, setShowVoiceStudio] = useState<boolean>(false);
+  const [showGoalDAG, setShowGoalDAG] = useState<boolean>(false);
+  const [activeGoalDAG, setActiveGoalDAG] = useState<GoalDAGData | null>(null);
   const [voiceStudioExternalEvent, setVoiceStudioExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showSpatialWorkspace, setShowSpatialWorkspace] = useState<boolean>(false);
   const [spatialWorkspaceExternalEvent, setSpatialWorkspaceExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
@@ -584,6 +587,9 @@ export const App: React.FC = () => {
             if (mtype === 'voice.open_studio') {
               setShowVoiceStudio(true);
             }
+          } else if (mtype === 'holo_workspace.node_event') {
+            setActiveGoalDAG(msg as GoalDAGData);
+            setShowGoalDAG(true);
           } else if (mtype.startsWith('spatial_workspace.')) {
             setSpatialWorkspaceExternalEvent({ type: mtype, payload });
             if (mtype === 'spatial_workspace.open' || mtype === 'spatial_workspace.delta') {
@@ -1224,6 +1230,8 @@ export const App: React.FC = () => {
         onToggleMiniOverlay={() => setShowMiniOverlay((prev) => !prev)}
         showVoiceStudio={showVoiceStudio}
         onToggleVoiceStudio={() => setShowVoiceStudio((prev) => !prev)}
+        showGoalDAG={showGoalDAG}
+        onToggleGoalDAG={() => setShowGoalDAG((prev) => !prev)}
         workspaceState={workspaceState}
 
       />
@@ -1924,6 +1932,15 @@ export const App: React.FC = () => {
               wsRef.current.send(JSON.stringify(msg));
             }
           }}
+        />
+      )}
+
+      {/* Phase 66-02: Interactive Visual Goal DAG (Tree + 3D Force) */}
+      {showGoalDAG && (
+        <GoalDAGVisualizer3D
+          dag={activeGoalDAG}
+          isHalted={orbState === 'halted'}
+          onClose={() => setShowGoalDAG(false)}
         />
       )}
 

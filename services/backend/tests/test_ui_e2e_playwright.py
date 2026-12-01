@@ -62,9 +62,20 @@ def test_desktop_ui_renders_and_passes_e2e_checks(dist_server_url: str):
             )
             assert overflow_desktop is False
 
-            # 2. HeaderBar + Studio button present
+            # 2. HeaderBar + Studio & DAG buttons present
             studio_btn = page.get_by_role("button", name="Studio")
             assert studio_btn.count() >= 1
+
+            dag_btn = page.get_by_role("button", name="DAG")
+            assert dag_btn.count() >= 1
+            dag_btn.first.click()
+            page.wait_for_timeout(300)
+            assert page.get_by_text("Visual Goal DAG (Phase 66-02)").is_visible()
+            page.get_by_role("button", name="3D Force").click()
+            page.wait_for_timeout(200)
+            page.get_by_role("button", name="Tree", exact=True).click()
+            page.get_by_role("button", name="Close Goal DAG").click()
+            page.wait_for_timeout(200)
 
             # 3. Mobile viewport check (390x844) -> zero horizontal overflow
             page.set_viewport_size({"width": 390, "height": 844})
