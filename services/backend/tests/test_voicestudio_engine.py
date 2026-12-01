@@ -39,8 +39,9 @@ def test_voicestudio_health_check():
 
 
 def test_voicestudio_synthesize_offline_fallback(monkeypatch):
-    """Verify speech synthesis returns valid audio metadata via fallback."""
+    """Verify speech synthesis returns valid audio metadata via local fallback."""
     monkeypatch.setattr(voicestudio_engine, "_is_daemon_listening", lambda: False)
+    monkeypatch.setattr(voicestudio_engine, "_synthesize_edge_tts_sync", lambda *a, **kw: None)
     res = voicestudio_engine.synthesize(
         text="All systems operational and ready for deployment.",
         voice_id="jarvis_butler",
@@ -55,6 +56,29 @@ def test_voicestudio_synthesize_offline_fallback(monkeypatch):
     assert res["audio_bytes_length"] > 0
     assert res["sample_rate"] == 24000
     assert res["latency_ms"] < 250.0
+
+
+def test_voicestudio_edge_tts_hinglish_respects_privacy(monkeypatch):
+    """Verify edge-tts online Hinglish fallback runs for non-private text and never for private text."""
+    monkeypatch.setattr(voicestudio_engine, "_is_daemon_listening", lambda: False)
+    monkeypatch.setattr(voicestudio_engine, "_synthesize_edge_tts_sync", lambda *a, **kw: b"ID3FAKEAUDIOBYTES")
+
+    res_pub = voicestudio_engine.synthesize(
+        text="Namaste, aaj weather kaisa hai?",
+        voice_id="80227591",
+        allow_online_fallback=True,
+    )
+    assert res_pub["status"] == "SUCCESS"
+    assert res_pub["backend"] == "edge_tts_online"
+    assert res_pub["audio_bytes_length"] == len(b"ID3FAKEAUDIOBYTES")
+
+    res_priv = voicestudio_engine.synthesize(
+        text="Here is my private Aadhaar password and bank pin.",
+        voice_id="80227591",
+        allow_online_fallback=True,
+    )
+    assert res_priv["status"] == "SUCCESS"
+    assert res_priv["backend"] == "phenom_internal_fallback"
 
 
 def test_voicestudio_rule8_anti_checkout_synthesis():

@@ -119,6 +119,7 @@ class VoiceStudioEngine:
         speed: float = 1.0,
         emotion: str = "neutral",
         pitch_shift_pct: float = 0.0,
+        allow_online_fallback: bool = False,
     ) -> Dict[str, Any]:
         """
         Synthesizes speech using VoiceStudio local daemon or internal offline fallback.
@@ -178,7 +179,37 @@ class VoiceStudioEngine:
             except Exception as e:
                 logger.info("VoiceStudio daemon unavailable (%s); routing to internal neural voice cloner fallback", e)
 
-        # Fallback to internal neural cloner
+        # Free online Hinglish/Indian fallback via edge-tts (strictly non-private inputs only, Rule 4)
+        try:
+            from services.backend.router.privacy import privacy_classifier
+            override = "shareable" if allow_online_fallback else None
+            priv_label, _ = privacy_classifier.classify(text, [], override)
+            if priv_label != "private":
+                edge_audio = self._synthesize_edge_tts_sync(text, voice_id, speed)
+                if edge_audio:
+                    elapsed_ms = (time.perf_counter() - t_start) * 1000.0
+                    duration_sec = len(text) * 0.065 / speed
+                    action_log.log_action(
+                        tool="voicestudio_engine",
+                        tier=0,
+                        args={"voice_id": voice_id, "speed": speed, "emotion": emotion, "backend": "edge_tts_online"},
+                        decision="allowed",
+                        result_status="SUCCESS",
+                        source="voicestudio",
+                    )
+                    return {
+                        "status": "SUCCESS",
+                        "backend": "edge_tts_online",
+                        "voice_id": voice_id,
+                        "duration_sec": round(duration_sec, 2),
+                        "latency_ms": round(elapsed_ms, 2),
+                        "audio_bytes_length": len(edge_audio),
+                        "sample_rate": 24000,
+                    }
+        except Exception as e:
+            logger.info("edge-tts online fallback unavailable (%s); routing to internal neural cloner", e)
+
+        # Fallback to internal neural cloner (100% local, private-safe)
         from services.backend.voice.neural_voice_cloner import neural_voice_cloner
         target_pid = voice_id if voice_id in neural_voice_cloner._profiles else "jarvis_base"
         fallback_res = neural_voice_cloner.synthesize_preview_speech(
@@ -207,6 +238,41 @@ class VoiceStudioEngine:
             "sample_rate": 24000,
             "details": fallback_res,
         }
+
+    def _synthesize_edge_tts_sync(self, text: str, voice_id: str, speed: float) -> Optional[bytes]:
+        """Synthesizes non-private Hinglish/English speech via free online edge-tts in RAM."""
+        import asyncio
+        import edge_tts
+
+        voice_map = {
+            "80227591": "en-IN-PrabhatNeural",
+            "indian_male": "en-IN-PrabhatNeural",
+            "hi_male": "hi-IN-MadhurNeural",
+            "jarvis_butler": "en-GB-RyanNeural",
+            "tactical_brief": "en-US-AndrewNeural",
+        }
+        edge_voice = voice_map.get(voice_id, "en-IN-PrabhatNeural")
+        pct = int(round((speed - 1.0) * 100))
+        rate_str = f"{pct:+d}%"
+
+        async def _run() -> bytes:
+            comm = edge_tts.Communicate(text, edge_voice, rate=rate_str)
+            buf = bytearray()
+            async for chunk in comm.stream():
+                if chunk.get("type") == "audio":
+                    buf.extend(chunk["data"])
+            return bytes(buf)
+
+        try:
+            loop = asyncio.get_running_loop()
+        except RuntimeError:
+            loop = None
+
+        if loop and loop.is_running():
+            import concurrent.futures
+            with concurrent.futures.ThreadPoolExecutor(max_workers=1) as pool:
+                return pool.submit(lambda: asyncio.run(_run())).result(timeout=8.0)
+        return asyncio.run(_run())
 
     def clone_voice(
         self,

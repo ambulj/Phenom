@@ -10,17 +10,17 @@ import time
 from typing import Dict, List, Tuple
 
 BENCHMARKS = [
-    ("Zero Secrets Scanner", ["python", "scripts/scan_secrets.py", "--all"]),
-    ("Voice & Hindi/Hinglish Accuracy", ["python", "scripts/evaluate_voice.py"]),
-    ("VRAM & Storage Governance", ["python", "scripts/evaluate_vram_and_storage.py"]),
-    ("Privacy Router & Fallback Cascade", ["python", "scripts/evaluate_privacy_router.py"]),
-    ("Telegram Workflow & Screenshot Redaction", ["python", "scripts/evaluate_telegram_workflow.py"]),
-    ("Orb Particle LOD & UX Boundaries", ["python", "scripts/evaluate_orb_and_voice_ux.py"]),
-    ("Coding Agent Safety & Process Kill", ["python", "scripts/evaluate_coding_agent_safety.py"]),
-    ("Gaming Mode & Notification Digest", ["python", "scripts/evaluate_gaming_mode_and_digest.py"]),
-    ("Usage Tracking & Reset Controls", ["python", "scripts/evaluate_providers_usage_and_reset.py"]),
-    ("Confirmations & Safe Mode Engine", ["python", "scripts/evaluate_confirmations_and_safe_mode.py"]),
-    ("Clean Machine & Watchdog E2E Tests", ["python", "-m", "pytest", "services/backend/tests/test_clean_machine_e2e.py", "-v"]),
+    ("Zero Secrets Scanner", [sys.executable, "scripts/scan_secrets.py", "--all"]),
+    ("Voice & Hindi/Hinglish Accuracy", [sys.executable, "scripts/evaluate_voice.py"]),
+    ("VRAM & Storage Governance", [sys.executable, "scripts/evaluate_vram_and_storage.py"]),
+    ("Privacy Router & Fallback Cascade", [sys.executable, "scripts/evaluate_privacy_router.py"]),
+    ("Telegram Workflow & Screenshot Redaction", [sys.executable, "scripts/evaluate_telegram_workflow.py"]),
+    ("Orb Particle LOD & UX Boundaries", [sys.executable, "scripts/evaluate_orb_and_voice_ux.py"]),
+    ("Coding Agent Safety & Process Kill", [sys.executable, "scripts/evaluate_coding_agent_safety.py"]),
+    ("Gaming Mode & Notification Digest", [sys.executable, "scripts/evaluate_gaming_mode_and_digest.py"]),
+    ("Usage Tracking & Reset Controls", [sys.executable, "scripts/evaluate_providers_usage_and_reset.py"]),
+    ("Confirmations & Safe Mode Engine", [sys.executable, "scripts/evaluate_confirmations_and_safe_mode.py"]),
+    ("Clean Machine & Watchdog E2E Tests", [sys.executable, "-m", "pytest", "services/backend/tests/test_clean_machine_e2e.py", "-v"]),
 ]
 
 def run_smoke_suite():
