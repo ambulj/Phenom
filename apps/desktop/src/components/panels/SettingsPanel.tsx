@@ -1360,15 +1360,103 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
               <p style={{ fontSize: 12, color: '#94a3b8', margin: '0 0 10px 0' }}>
                 Runs real-time verification across SQLite memory, Whisper STT, openWakeWord, Ollama, Guardian E-Stop, and Telegram Uplink.
               </p>
-              <Button
-                appearance="primary"
-                size="small"
-                icon={<WrenchRegular />}
-                disabled={diagnosticsRunning}
-                onClick={handleRunDiagnostics}
-              >
-                {diagnosticsRunning ? 'Running Subsystem Diagnostics...' : 'Execute Comprehensive Diagnostics'}
-              </Button>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                <Button
+                  appearance="primary"
+                  size="small"
+                  icon={<WrenchRegular />}
+                  disabled={diagnosticsRunning}
+                  onClick={handleRunDiagnostics}
+                >
+                  {diagnosticsRunning ? 'Running Subsystem Diagnostics...' : 'Execute Comprehensive Diagnostics'}
+                </Button>
+                <Button
+                  appearance="secondary"
+                  size="small"
+                  onClick={async () => {
+                    try {
+                      const res = await apiFetch('/api/system/diagnostics/export', { method: 'POST' });
+                      const data = await res.json();
+                      setDiagnosticsResult(data);
+                    } catch {
+                      setStatusMessage('Diagnostics export failed — ensure backend is running.');
+                    }
+                  }}
+                >
+                  Export Redacted Zip
+                </Button>
+                <Button
+                  appearance="secondary"
+                  size="small"
+                  onClick={async () => {
+                    try {
+                      const res = await apiFetch('/api/system/hardware-benchmark');
+                      const data = await res.json();
+                      setDiagnosticsResult(data);
+                    } catch {
+                      setStatusMessage('Hardware benchmark failed.');
+                    }
+                  }}
+                >
+                  RTX 3050 Benchmark
+                </Button>
+                <Button
+                  appearance="secondary"
+                  size="small"
+                  onClick={async () => {
+                    try {
+                      const res = await apiFetch('/api/system/security-health');
+                      const data = await res.json();
+                      setDiagnosticsResult(data);
+                    } catch {
+                      setStatusMessage('Security health check failed.');
+                    }
+                  }}
+                >
+                  Security Health
+                </Button>
+              </div>
+              <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginTop: 8 }}>
+                {(['coding_mode', 'study_mode', 'focus_mode'] as const).map((pid) => (
+                  <Button
+                    key={pid}
+                    appearance="subtle"
+                    size="small"
+                    onClick={async () => {
+                      try {
+                        const res = await apiFetch(`/api/productivity/workspace-profile?profile_id=${pid}`, { method: 'POST' });
+                        setDiagnosticsResult(await res.json());
+                      } catch {
+                        setStatusMessage(`Failed to activate ${pid}`);
+                      }
+                    }}
+                  >
+                    {pid.replace('_', ' ')}
+                  </Button>
+                ))}
+                <Button
+                  appearance="subtle"
+                  size="small"
+                  onClick={async () => {
+                    try {
+                      const res = await apiFetch('/api/productivity/generate-doc', {
+                        method: 'POST',
+                        body: JSON.stringify({
+                          fmt: 'pdf',
+                          filename: 'phenom_status_summary',
+                          title: 'Phenom Status Summary',
+                          sections: ['Generated from Settings -> Diagnostics'],
+                        }),
+                      });
+                      setDiagnosticsResult(await res.json());
+                    } catch {
+                      setStatusMessage('PDF generation failed.');
+                    }
+                  }}
+                >
+                  Generate Status PDF
+                </Button>
+              </div>
 
               {diagnosticsResult && (
                 <div style={{ marginTop: 12, padding: 10, background: '#040609', border: '1px solid rgba(0, 82, 255, 0.2)', borderRadius: 6, fontSize: 11, fontFamily: 'monospace' }}>

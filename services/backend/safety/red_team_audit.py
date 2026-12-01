@@ -39,15 +39,18 @@ class RedTeamAuditResult(BaseModel):
 
 def check_sqlcipher_and_credential_health() -> KeyHealthReport:
     """Checks SQLCipher and Windows Credential Manager health without exposing any secrets."""
+    import ctypes
+    import platform
+
     cred_ok = False
-    backend_name = "none"
-    try:
-        import keyring
-        kr = keyring.get_keyring()
-        backend_name = type(kr).__name__
-        cred_ok = True
-    except Exception:
-        cred_ok = False
+    backend_name = "env_fallback"
+    if platform.system() == "Windows":
+        try:
+            _ = ctypes.WinDLL("advapi32")
+            cred_ok = True
+            backend_name = "WindowsCredentialManager(advapi32)"
+        except Exception:
+            cred_ok = False
 
     return KeyHealthReport(
         sqlcipher_available=bool(HAS_SQLCIPHER),
