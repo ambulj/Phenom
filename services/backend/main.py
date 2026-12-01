@@ -5867,6 +5867,48 @@ async def repo_poll_endpoint():
     return (await watcher.poll_once(repo_path=Path(__file__).resolve().parents[2])).model_dump()
 
 
+class GenerateDocPayload(BaseModel):
+    fmt: str
+    filename: str
+    title: str
+    sections: List[str] = []
+
+
+@app.post("/api/productivity/generate-doc", dependencies=[Depends(verify_session_token)])
+async def generate_doc_endpoint(payload: GenerateDocPayload):
+    """Generates .docx/.xlsx/.pptx/.pdf into Documents/PhenomOutputs (Phase 69-03)."""
+    from services.backend.productivity.suite import generate_document
+
+    return generate_document(
+        fmt=payload.fmt,  # type: ignore[arg-type]
+        filename=payload.filename,
+        title=payload.title,
+        sections=payload.sections,
+    ).model_dump()
+
+
+@app.post("/api/productivity/workspace-profile", dependencies=[Depends(verify_session_token)])
+async def workspace_profile_endpoint(profile_id: str):
+    """Activates Coding/Study/Focus Windows 11 workspace profile (Phase 69-03)."""
+    from services.backend.productivity.suite import activate_workspace_profile
+
+    return activate_workspace_profile(profile_id)
+
+
+class RegionOCRPayload(BaseModel):
+    ocr_text: str
+    region: Dict[str, int]
+    target_lang: Optional[str] = None
+
+
+@app.post("/api/productivity/region-ocr", dependencies=[Depends(verify_session_token)])
+async def region_ocr_endpoint(payload: RegionOCRPayload):
+    """100% local screen-region OCR + explanation overlay (Phase 69-03)."""
+    from services.backend.productivity.suite import analyze_screen_region_ocr
+
+    return analyze_screen_region_ocr(payload.ocr_text, payload.region, payload.target_lang)
+
+
 @app.post("/api/ergonomics/retention/purge", dependencies=[Depends(verify_session_token)])
 async def run_ergonomics_retention_purge(days: int = 7):
     """Enforces 7-day SQLCipher clipboard and visual OCR retention purge (Phase 67-02)."""
