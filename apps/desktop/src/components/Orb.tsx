@@ -387,7 +387,7 @@ export const Orb: React.FC<OrbProps> = ({
           ? {
               position: 'relative',
               width: '100%',
-              height: isShrunk ? 180 : 250,
+              height: 180,
               transition: 'all 0.45s cubic-bezier(0.4, 0, 0.2, 1)',
             }
           : {

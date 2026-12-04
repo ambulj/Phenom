@@ -202,11 +202,11 @@ export const phenomObsidianTheme = {
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
-    "--radius-inner": "0.375rem",
-    "--radius-element": "0.625rem",
-    "--radius-container": "0.75rem",
-    "--radius-page": "1.75rem",
-    "--radius-chat": "28px",
+    "--radius-inner": "0px",
+    "--radius-element": "0px",
+    "--radius-container": "0px",
+    "--radius-page": "0px",
+    "--radius-chat": "var(--radius-container)",
     "--radius-full": "9999px",
     "--shadow-low": "0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%))",
     "--shadow-med": "0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 35%)), 0 4px 12px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 50%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 12%))",
@@ -217,7 +217,25 @@ export const phenomObsidianTheme = {
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
     "--color-background-inverted": "light-dark(#141b2d, #eff1f4)",
-    "--focus-outline-color": "light-dark(#558e98, #00e5ff)"
+    "--focus-outline-color": "light-dark(#558e98, #00e5ff)",
+    "--spacing-0": "0rem",
+    "--spacing-0-5": "0.094rem",
+    "--spacing-1": "0.188rem",
+    "--spacing-1-5": "0.281rem",
+    "--spacing-2": "0.375rem",
+    "--spacing-3": "0.563rem",
+    "--spacing-4": "0.75rem",
+    "--spacing-5": "0.938rem",
+    "--spacing-6": "1.125rem",
+    "--spacing-7": "1.313rem",
+    "--spacing-8": "1.5rem",
+    "--spacing-9": "1.688rem",
+    "--spacing-10": "1.875rem",
+    "--spacing-11": "2.063rem",
+    "--spacing-12": "2.25rem",
+    "--size-element-sm": "24px",
+    "--size-element-md": "27px",
+    "--size-element-lg": "30px"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
@@ -346,6 +364,12 @@ export const phenomObsidianTheme = {
       "variant:destructive": {
         "backgroundColor": "var(--color-error-muted)",
         "color": "var(--color-on-error-muted)"
+      },
+      "variant:primary": {
+        ":is(:disabled,[aria-disabled=\"true\"])": {
+          "backgroundColor": "var(--color-neutral)",
+          "color": "var(--color-text-primary)"
+        }
       }
     },
     "badge": {
@@ -469,6 +493,29 @@ export const phenomObsidianTheme = {
     "section": {
       "base": {
         "padding": "var(--spacing-3)"
+      }
+    },
+    "side-nav-item": {
+      "selected": {
+        "backgroundColor": "var(--color-accent-muted)"
+      }
+    },
+    "top-nav-item": {
+      "selected": {
+        "backgroundColor": "var(--color-accent-muted)"
+      }
+    },
+    "pagination-item": {
+      "selected": {
+        "backgroundColor": "var(--color-accent-muted)"
+      }
+    },
+    "tooltip": {
+      "base": {
+        "@dark": {
+          "--color-background-inverted": "#1f2637",
+          "--color-background-surface": "#ffffff"
+        }
       }
     }
   },

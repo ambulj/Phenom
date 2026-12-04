@@ -178,6 +178,44 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
         </div>
       )}
 
+      {/* Zero-State Quick-Start Suggestion Chips */}
+      {!hasHistory && (
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            gap: 8,
+            justifyContent: 'center',
+            padding: '4px 0',
+          }}
+        >
+          {[
+            'Check system & VRAM status',
+            'Write a Python helper function',
+            'Summarize today’s priorities',
+            'Bhai, quick status check!',
+          ].map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              onClick={() => onSendMessage(chip)}
+              style={{
+                background: 'var(--color-background-surface)',
+                border: '1px solid var(--color-border)',
+                color: 'var(--color-text-secondary)',
+                borderRadius: 'var(--radius-element)',
+                padding: '6px 12px',
+                fontSize: 12,
+                cursor: 'pointer',
+                transition: 'all 0.15s ease',
+              }}
+            >
+              {chip}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Scrollable Conversation Stream HUD */}
       {hasHistory && (
         <div

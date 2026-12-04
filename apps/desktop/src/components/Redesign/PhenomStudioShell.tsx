@@ -362,9 +362,9 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
       <Layout
         height="fill"
         header={
-          <LayoutHeader padding={3}>
+          <LayoutHeader padding={4}>
             <VStack gap={2}>
-              <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap">
+              <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap" style={{ width: '100%' }}>
                 <HStack vAlign="center" gap={2}>
                   <StatusDot
                     variant={isConnected ? 'success' : 'warning'}
