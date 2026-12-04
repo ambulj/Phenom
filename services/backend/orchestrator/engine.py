@@ -26,7 +26,7 @@ from services.backend.safety.action_log import action_log
 from services.backend.memory.db import encrypted_db
 from services.backend.memory.rules import learned_rules
 from services.backend.modes.mode_manager import mode_manager
-from services.backend.conversation.stream_sanitizer import stream_sanitizer
+from services.backend.conversation.stream_sanitizer import prompt_needs_tools, stream_sanitizer
 from services.backend.conversation.adaptive_persona import adaptive_persona_engine
 
 OLLAMA_CHAT_URL = "http://localhost:11434/api/chat"
@@ -642,27 +642,28 @@ class Orchestrator:
         full_reply = ""
         tool_was_executed = False
 
-        tools_payload = get_ollama_tools()
+        tools_payload = get_ollama_tools() if self._prompt_needs_tools(prompt) else []
 
         try:
             if backend_type == "local":
                 # Step 1: Native Structured Tool Calling with Ollama
+                ollama_req: Dict[str, Any] = {
+                    "model": model_name,
+                    "messages": chat_messages,
+                    "stream": False,
+                    "keep_alive": -1,
+                    "options": {
+                        "temperature": 0.2,
+                        "num_predict": 512,
+                        "num_ctx": 16384,
+                    },
+                }
+                if tools_payload:
+                    ollama_req["tools"] = tools_payload
+                if "qwen3.5" in model_name.lower() or "tinyopsec" in model_name.lower():
+                    ollama_req["think"] = False
                 async with httpx.AsyncClient(timeout=180.0) as client:
-                    resp = await client.post(
-                        OLLAMA_CHAT_URL,
-                        json={
-                            "model": model_name,
-                            "messages": chat_messages,
-                            "tools": tools_payload,
-                            "stream": False,
-                            "keep_alive": -1,
-                            "options": {
-                                "temperature": 0.2,
-                                "num_predict": 512,
-                                "num_ctx": 16384,
-                            }
-                        }
-                    )
+                    resp = await client.post(OLLAMA_CHAT_URL, json=ollama_req)
                     if resp.status_code in [400, 404] and model_name != "phenom-jarvis:latest":
                         # Target specialist model not installed (404) or context size exceeded (400); gracefully fall back to phenom-jarvis:latest
                         model_name = "phenom-jarvis:latest"
@@ -792,34 +793,38 @@ class Orchestrator:
                     else:
                         # Pure conversational response without tool call
                         content = assistant_msg.get("content", "")
+                        if not content and assistant_msg.get("thinking"):
+                            content = assistant_msg.get("thinking", "")
+                        clean_content = ""
                         if content:
                             sanitized_chunk = stream_sanitizer.sanitize(content)
                             clean_content = sanitized_chunk.clean_text
-                            if sanitized_chunk.has_stripped_telemetry and not clean_content:
-                                # Model leaked a raw tool/function JSON string without executing a tool;
-                                # retry once without tool schemas so it answers in natural language.
-                                retry_resp = await client.post(
-                                    OLLAMA_CHAT_URL,
-                                    json={
-                                        "model": model_name,
-                                        "messages": chat_messages,
-                                        "stream": False,
-                                        "keep_alive": -1,
-                                        "options": {
-                                            "temperature": 0.2,
-                                            "num_predict": 512,
-                                            "num_ctx": 16384,
-                                        },
-                                    },
-                                )
-                                if retry_resp.status_code == 200:
-                                    retry_content = retry_resp.json().get("message", {}).get("content", "")
-                                    clean_content = stream_sanitizer.sanitize(retry_content).clean_text
-                            if clean_content:
-                                yield {"type": "state.change", "payload": {"state": "speaking"}}
-                                collected_tokens.append(clean_content)
-                                token_index += 1
-                                yield {"type": "chat.token", "payload": {"token": clean_content, "index": token_index}}
+                        if not clean_content:
+                            # Model leaked only a raw tool/function JSON string or returned empty content;
+                            # retry once without tool schemas and with thinking disabled so it answers in natural language.
+                            retry_req: Dict[str, Any] = {
+                                "model": model_name,
+                                "messages": chat_messages,
+                                "stream": False,
+                                "keep_alive": -1,
+                                "options": {
+                                    "temperature": 0.2,
+                                    "num_predict": 512,
+                                    "num_ctx": 16384,
+                                },
+                            }
+                            if "qwen3.5" in model_name.lower() or "tinyopsec" in model_name.lower():
+                                retry_req["think"] = False
+                            retry_resp = await client.post(OLLAMA_CHAT_URL, json=retry_req)
+                            if retry_resp.status_code == 200:
+                                retry_msg = retry_resp.json().get("message", {})
+                                retry_content = retry_msg.get("content", "") or retry_msg.get("thinking", "")
+                                clean_content = stream_sanitizer.sanitize(retry_content).clean_text
+                        if clean_content:
+                            yield {"type": "state.change", "payload": {"state": "speaking"}}
+                            collected_tokens.append(clean_content)
+                            token_index += 1
+                            yield {"type": "chat.token", "payload": {"token": clean_content, "index": token_index}}
             else:
                 # Stream from Cloud Nemotron
                 try:
@@ -878,6 +883,9 @@ class Orchestrator:
             "full_text": full_reply
         }}
         yield {"type": "state.change", "payload": {"state": "idle"}}
+
+    def _prompt_needs_tools(self, prompt: str) -> bool:
+        return prompt_needs_tools(prompt)
 
     def _check_and_learn_rule(self, user_prompt: str):
         """Extracts rule if user states a direct preference or correction."""

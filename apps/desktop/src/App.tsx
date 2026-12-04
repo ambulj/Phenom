@@ -377,6 +377,7 @@ export const App: React.FC = () => {
   useEffect(() => {
 
     let reconnectTimeout: any;
+    let hasOpened = false;
 
 
 
@@ -409,7 +410,7 @@ export const App: React.FC = () => {
 
 
       ws.onopen = () => {
-
+        hasOpened = true;
         setIsConnected(true);
         addToast('success', 'Neural Link Established', 'Connected to Phenom sovereign local backend.');
 
@@ -754,7 +755,9 @@ export const App: React.FC = () => {
 
       ws.onclose = (event) => {
         setIsConnected(false);
-        addToast('error', 'Neural Link Severed', 'Attempting automatic reconnection to local backend...');
+        if (hasOpened) {
+          addToast('error', 'Neural Link Severed', 'Attempting automatic reconnection to local backend...');
+        }
         if (event.code === 4401 && !token) {
           console.warn('[Phenom] Connection rejected: No session token available.');
           return;

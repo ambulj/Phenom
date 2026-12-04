@@ -25,6 +25,20 @@ def test_stream_sanitizer_strips_leaked_function_json():
     assert res_mixed.clean_text == "The capital of France is Paris."
     assert res_mixed.has_stripped_telemetry is True
 
+    assert stream_sanitizer.sanitize("}").clean_text == ""
+    assert stream_sanitizer.sanitize("{}").clean_text == ""
+
+
+def test_prompt_needs_tools_skips_casual_chat():
+    from services.backend.conversation.stream_sanitizer import prompt_needs_tools
+
+    assert prompt_needs_tools("Bhai lunch hua? 1 word.") is False
+    assert prompt_needs_tools("Coffee or tea? 1 word.") is False
+    assert prompt_needs_tools("What is 2+2?") is False
+    assert prompt_needs_tools("open notepad") is True
+    assert prompt_needs_tools("git status") is True
+    assert prompt_needs_tools("What is 15 percent of 200?") is True
+
 
 def test_manual_override_holds_across_coding_prompts():
     try:

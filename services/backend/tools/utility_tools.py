@@ -163,7 +163,7 @@ def _eval_node(node):
         raise ValueError(f"Unsupported AST node: {type(node).__name__}")
 
 class SafeCalculateArgs(BaseModel):
-    expression: str = Field(description="Mathematical expression to evaluate (e.g. 'sqrt(144) + 12 * 3.5')")
+    expression: str = Field(description="Mathematical expression string ONLY (no x/y fields), e.g. '0.15 * 200' or 'sqrt(144) + 12 * 3.5'")
 
 @registry.register(
     name="safe_calculate",

@@ -195,9 +195,11 @@ class StreamSanitizer:
         cleaned = re.sub(r"(?m)^\s*```(?:json)?\s*$", "", cleaned)
         cleaned = re.sub(r"(?m)^\s*json\s*$", "", cleaned)
 
-        # 9. Clean up multiple blank lines and whitespace
+        # 9. Clean up multiple blank lines, whitespace, and stray lone brace artifacts
         cleaned = re.sub(r"\n{3,}", "\n\n", cleaned)
         cleaned = cleaned.strip()
+        if re.fullmatch(r"[\s{}\[\],;:]+", cleaned):
+            cleaned = ""
 
         # 10. Deduplicate trailing repeated phrases (e.g. repeated "All set." or "Done.")
         lines = [line.strip() for line in cleaned.splitlines() if line.strip()]
@@ -236,3 +238,22 @@ class StreamSanitizer:
 
 # Global singleton instance
 stream_sanitizer = StreamSanitizer()
+
+
+def prompt_needs_tools(prompt: str) -> bool:
+    """Heuristic gate so pure casual chat/trivia avoids spurious tool-call hallucinations on small local models."""
+    p = prompt.lower()
+    tool_triggers = (
+        "open ", "launch ", "start ", "close ", "kill ", "run ", "exec",
+        "file", "folder", "directory", "path", "read ", "write ", "create ", "delete ", "rename ", "move ",
+        "browser", "website", "url", "http", "tab", "click", "scroll", "navigate", "google", "youtube",
+        "search", "find ", "vault", "note", "obsidian", "remember", "recall", "memory",
+        "email", "gmail", "draft", "calendar", "schedule", "event", "meeting", "remind", "timer", "alarm",
+        "git ", "commit", "branch", "diff", "status", "push", "pull",
+        "screenshot", "screen", "ocr", "vision", "window", "volume", "mute", "brightness", "battery",
+        "cpu", "ram", "gpu", "vram", "system", "process", "weather", "stock", "price", "news",
+        "calculate", "compute", "percent", "%", "sqrt", "math",
+        "docx", "xlsx", "pptx", "pdf", "excel", "word doc", "word document", "slide", "report",
+        "mode", "switch ", "lock ", "telegram", "macro", "workflow", "swarm",
+    )
+    return any(tok in p for tok in tool_triggers)
