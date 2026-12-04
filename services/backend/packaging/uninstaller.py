@@ -4,10 +4,9 @@ Ensures zero leftover registry keys, scheduled tasks, or orphaned services.
 """
 
 import os
-import sys
 import shutil
 import logging
-from typing import Dict, Any, List
+from typing import Dict, Any
 
 try:
     import winreg
@@ -96,8 +95,8 @@ class PhenomUninstaller:
 
     def run_uninstall(self, purge_data: bool = False) -> Dict[str, Any]:
         """Executes full uninstaller routine."""
-        reg_run_ok = self.remove_startup_registry_key()
-        reg_app_ok = self.remove_app_registry_key()
+        self.remove_startup_registry_key()
+        self.remove_app_registry_key()
         temp_cleaned = self.clean_temporary_files()
 
         data_wiped = False

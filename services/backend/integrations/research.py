@@ -11,7 +11,7 @@ Never fabricates citations or fake papers on network failure.
 import httpx
 import logging
 import xml.etree.ElementTree as ET
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, List
 from datetime import datetime, timezone
 import urllib.parse
 

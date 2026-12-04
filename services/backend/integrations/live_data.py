@@ -10,7 +10,7 @@ Covers: Weather, Mutual Funds, Sports.
 
 import httpx
 import logging
-from typing import Dict, Any, Optional
+from typing import Dict, Any
 from datetime import datetime, timezone
 from bs4 import BeautifulSoup
 

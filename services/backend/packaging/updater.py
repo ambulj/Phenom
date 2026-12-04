@@ -9,8 +9,6 @@ Manages safe application updates:
 
 import os
 import json
-import shutil
-import time
 from datetime import datetime, timezone
 from typing import Dict, Any, Optional
 

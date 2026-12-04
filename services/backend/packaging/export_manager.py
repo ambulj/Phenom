@@ -13,13 +13,12 @@ Secret Exclusion Guarantee:
 """
 
 import os
-import sys
 import json
 import shutil
 import zipfile
 import tempfile
 from datetime import datetime, timezone
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 
 from services.backend.memory.vault import vault_manager
 from services.backend.memory.db import encrypted_db

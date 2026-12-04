@@ -32,7 +32,7 @@ class TechNewsBriefing:
                     "published": entry.get("published", entry.get("updated", "")),
                     "summary": entry.get("summary", "")[:200].replace("\n", " ") + "..." if entry.get("summary") else ""
                 })
-        except Exception as e:
+        except Exception:
             pass
         return items
 

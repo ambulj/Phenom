@@ -8,8 +8,7 @@ Provides four distinct, isolated reset actions with mandatory typed confirmation
 """
 
 import os
-import shutil
-from typing import Dict, Any, List, Optional
+from typing import Dict, Any, Optional
 from services.backend.memory.db import encrypted_db
 
 CONFIRMATION_PHRASES = {

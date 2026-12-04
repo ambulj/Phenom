@@ -15,10 +15,10 @@ import subprocess
 import time
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence
+from typing import Any, List, Optional, Sequence
 
 import psutil
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 from services.backend.safety.action_log import action_log
 from services.backend.safety.guardian import guardian

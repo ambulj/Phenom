@@ -8,7 +8,6 @@ with zero network egress (Rule 4) and < 25 ms Guardian halt SLA (Rule 3).
 from __future__ import annotations
 
 import logging
-import struct
 import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
