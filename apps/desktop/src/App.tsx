@@ -1,11 +1,10 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-import { HeaderBar } from './components/HeaderBar';
 import { DeveloperWorkspaceState } from './types/workspace';
 
-import { Orb, OrbQualityLevel } from './components/Orb';
+import { OrbQualityLevel } from './components/Orb';
 
-import { ChatBox, sanitizeChatText } from './components/ChatBox';
+import { sanitizeChatText } from './components/ChatBox';
 
 import { ConfirmationModal } from './components/ConfirmationModal';
 
@@ -34,15 +33,14 @@ import { GoalDAGVisualizer3D, GoalDAGData } from './components/CyberHUD/GoalDAGV
 import { tacticalAudioFX } from './utils/tacticalAudioFX';
 import { useSpotlightHotkey } from './hooks/useSpotlightHotkey';
 import { useBiomeAndAudioFX } from './hooks/useBiomeAndAudioFX';
-import { SystemSentinelStrip } from './components/CyberHUD/SystemSentinelStrip';
 
 import { OrbState, ConfirmRequestPayload, LearnedRuleItem } from './types/protocol';
+import { PhenomStudioShell } from './components/Redesign/PhenomStudioShell';
 import { OrbWindow } from './components/OrbWindow';
 
 import { HumanTakeoverBanner } from './components/CyberHUD/HumanTakeoverBanner';
 import { MediaPlayerHUD } from './components/CyberHUD/MediaPlayerHUD';
 import { WindowTilerHUD } from './components/CyberHUD/WindowTilerHUD';
-import { ActiveModelIndicator } from './components/CyberHUD/ActiveModelIndicator';
 import { VoicePersonaHUD } from './components/CyberHUD/VoicePersonaHUD';
 import { ContextStreamHUD } from './components/CyberHUD/ContextStreamHUD';
 import { TelegramCompanionHUD } from './components/CyberHUD/TelegramCompanionHUD';
@@ -1189,94 +1187,109 @@ export const App: React.FC = () => {
 
 
 
-  const isPanelOpen = activePanel !== null;
-
-
+  const renderPanelContent = (panel: string) => {
+    switch (panel) {
+      case 'dashboard':
+        return (
+          <DashboardPanel
+            onClose={() => setActivePanel(null)}
+            onSendWs={handleSendWs}
+            scheduledJobs={scheduledJobs}
+            watchlistItems={watchlistItems}
+          />
+        );
+      case 'history':
+        return <HistoryPanel onClose={() => setActivePanel(null)} messages={historyMessages} />;
+      case 'action_log':
+        return <ActionLogPanel onClose={() => setActivePanel(null)} />;
+      case 'rules':
+        return (
+          <LearnedRulesPanel
+            onClose={() => setActivePanel(null)}
+            rules={learnedRules}
+            onDeleteRule={handleDeleteRule}
+            onEditRule={handleEditRule}
+          />
+        );
+      case 'approvals':
+        return <ApprovalsPanel onClose={() => setActivePanel(null)} />;
+      case 'settings':
+        return (
+          <SettingsPanel
+            onClose={() => setActivePanel(null)}
+            hotkeys={hotkeys}
+            onUpdateHotkey={handleUpdateHotkey}
+            hotkeyError={hotkeyError}
+            wakePhrase={wakePhrase}
+            onSetWakePhrase={handleSetWakePhrase}
+            isMuted={isMuted}
+            onToggleMute={handleToggleMute}
+          />
+        );
+      case 'live_view':
+        return (
+          <LiveViewPanel
+            onClose={() => setActivePanel(null)}
+            liveFrame={liveFrame}
+            takeoverPrompt={takeoverPrompt}
+            onTakeoverDecision={handleTakeoverDecision}
+          />
+        );
+      case 'swarm':
+        return (
+          <SwarmVisualizerPanel
+            onClose={() => setActivePanel(null)}
+            onHalt={handleTriggerKillswitch}
+          />
+        );
+      case 'knowledge_matrix':
+        return (
+          <KnowledgeMatrixPanel
+            onClose={() => setActivePanel(null)}
+            onEmergencyHalt={handleTriggerKillswitch}
+          />
+        );
+      default:
+        return <NotFoundFallback invalidPath={panel} onReturnHome={() => setActivePanel(null)} />;
+    }
+  };
 
   return (
 
-    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden', background: '#0b0f19' }}>
+    <div style={{ position: 'relative', width: '100vw', height: '100vh', overflow: 'hidden', background: 'var(--color-background-body)' }}>
 
-      <HeaderBar
-
+      <PhenomStudioShell
         orbState={orbState}
-
-        activePanel={activePanel}
-
-        onSelectPanel={setActivePanel}
-
-        onTriggerKillswitch={handleTriggerKillswitch}
-
-        onResume={handleResume}
-
+        amplitude={amplitude}
+        orbQuality={orbQuality}
         isConnected={isConnected}
-
         isMuted={isMuted}
-
-        onToggleMute={handleToggleMute}
-
         currentMode={currentMode}
-
+        activePanel={activePanel}
+        onSelectPanel={setActivePanel}
+        onTriggerKillswitch={handleTriggerKillswitch}
+        onResume={handleResume}
+        onToggleMute={handleToggleMute}
         onCycleMode={handleCycleMode}
-
-        showMiniOverlay={showMiniOverlay}
-
-        onToggleMiniOverlay={() => setShowMiniOverlay((prev) => !prev)}
-        showVoiceStudio={showVoiceStudio}
+        onSendMessage={handleSendMessage}
+        onCancelMessage={handleCancelMessage}
+        onClearHistory={() => setHistoryMessages([])}
+        onTriggerVoice={handleTriggerVoice}
+        streamingText={streamingText}
+        isStreaming={isStreaming}
+        messages={historyMessages}
+        modelExternalEvent={modelExternalEvent}
+        sendWsMessage={(msg) => {
+          if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+            wsRef.current.send(JSON.stringify(msg));
+          }
+        }}
+        workspaceState={workspaceState}
         onToggleVoiceStudio={() => setShowVoiceStudio((prev) => !prev)}
-        showGoalDAG={showGoalDAG}
         onToggleGoalDAG={() => setShowGoalDAG((prev) => !prev)}
         audioFxMuted={audioFxMuted}
         onToggleAudioFx={toggleAudioFx}
-        onOpenPalette={() => setShowSpotlightSearch(true)}
-        workspaceState={workspaceState}
-
-      />
-
-      <SystemSentinelStrip />
-
-      {/* Task-Aware Dynamic Model Indicator (MOD-01) */}
-      <div style={{ position: 'absolute', top: 96, right: 16, zIndex: 90 }}>
-        <ActiveModelIndicator
-          externalEvent={modelExternalEvent}
-          sendMessage={(msg) => {
-            if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-              wsRef.current.send(JSON.stringify(msg));
-            }
-          }}
-        />
-      </div>
-
-
-
-      {/* 3D Three.js Orb with Adaptive LOD */}
-
-      <Orb state={orbState} isShrunk={isPanelOpen} amplitude={amplitude} qualityLevel={orbQuality} />
-
-
-
-      {/* Main Chat Interface */}
-
-      <ChatBox
-
-        orbState={orbState}
-
-        onSendMessage={handleSendMessage}
-
-        onCancelMessage={handleCancelMessage}
-
-        onClearHistory={() => setHistoryMessages([])}
-
-        onTriggerVoice={handleTriggerVoice}
-
-        streamingText={streamingText}
-
-        isStreaming={isStreaming}
-
-        isShrunk={isPanelOpen}
-
-        messages={historyMessages}
-
+        renderPanelContent={renderPanelContent}
       />
 
 
@@ -2489,165 +2502,7 @@ export const App: React.FC = () => {
 
 
 
-      {/* Slide-In Side Panel Drawer */}
-
-      <div
-
-        style={{
-
-          position: 'absolute',
-
-          top: 60,
-
-          right: 0,
-
-          bottom: 0,
-
-          width: 440,
-
-          background: 'rgba(8, 11, 16, 0.96)',
-
-          backdropFilter: 'blur(20px)',
-
-          borderLeft: '1px solid rgba(0, 82, 255, 0.35)',
-
-          padding: 24,
-
-          boxShadow: '-8px 0 32px rgba(0, 82, 255, 0.15), -2px 0 10px rgba(0, 0, 0, 0.8)',
-
-          transform: isPanelOpen ? 'translateX(0)' : 'translateX(100%)',
-
-          transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-
-          zIndex: 1500
-
-        }}
-
-      >
-
-        {activePanel === 'dashboard' && (
-
-          <DashboardPanel
-
-            onClose={() => setActivePanel(null)}
-
-            onSendWs={handleSendWs}
-
-            scheduledJobs={scheduledJobs}
-
-            watchlistItems={watchlistItems}
-
-          />
-
-        )}
-
-        {activePanel === 'history' && (
-
-          <HistoryPanel onClose={() => setActivePanel(null)} messages={historyMessages} />
-
-        )}
-
-        {activePanel === 'action_log' && (
-
-          <ActionLogPanel onClose={() => setActivePanel(null)} />
-
-        )}
-
-        {activePanel === 'rules' && (
-
-          <LearnedRulesPanel
-
-            onClose={() => setActivePanel(null)}
-
-            rules={learnedRules}
-
-            onDeleteRule={handleDeleteRule}
-
-            onEditRule={handleEditRule}
-
-          />
-
-        )}
-
-        {activePanel === 'approvals' && (
-
-          <ApprovalsPanel onClose={() => setActivePanel(null)} />
-
-        )}
-
-        {activePanel === 'settings' && (
-
-          <SettingsPanel
-
-            onClose={() => setActivePanel(null)}
-
-            hotkeys={hotkeys}
-
-            onUpdateHotkey={handleUpdateHotkey}
-
-            hotkeyError={hotkeyError}
-
-            wakePhrase={wakePhrase}
-
-            onSetWakePhrase={handleSetWakePhrase}
-
-            isMuted={isMuted}
-
-            onToggleMute={handleToggleMute}
-
-          />
-
-        )}
-
-        {activePanel === 'live_view' && (
-
-          <LiveViewPanel
-
-            onClose={() => setActivePanel(null)}
-
-            liveFrame={liveFrame}
-
-            takeoverPrompt={takeoverPrompt}
-
-            onTakeoverDecision={handleTakeoverDecision}
-
-          />
-
-        )}
-
-        {activePanel === 'swarm' && (
-
-          <SwarmVisualizerPanel
-
-            onClose={() => setActivePanel(null)}
-
-            onHalt={handleTriggerKillswitch}
-
-          />
-
-        )}
-
-        {activePanel === 'knowledge_matrix' && (
-
-          <KnowledgeMatrixPanel
-
-            onClose={() => setActivePanel(null)}
-
-            onEmergencyHalt={handleTriggerKillswitch}
-
-          />
-
-        )}
-
-        {/* Custom 404 Route Fallback */}
-        {activePanel && !['dashboard', 'history', 'action_log', 'rules', 'approvals', 'settings', 'live_view', 'swarm', 'knowledge_matrix'].includes(activePanel) && (
-          <NotFoundFallback
-            invalidPath={activePanel}
-            onReturnHome={() => setActivePanel(null)}
-          />
-        )}
-
-      </div>
+      {/* Legacy Slide-In Side Panel Drawer replaced by Astryx Drawer in PhenomStudioShell */}
 
 
 

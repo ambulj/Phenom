@@ -9,6 +9,7 @@ interface OrbProps {
   isShrunk: boolean;
   amplitude?: number;
   qualityLevel?: OrbQualityLevel;
+  embedded?: boolean;
 }
 
 export const MAX_PARTICLE_COUNT = 15000;
@@ -89,7 +90,8 @@ export const Orb: React.FC<OrbProps> = ({
   state,
   isShrunk,
   amplitude = 0,
-  qualityLevel = 'high'
+  qualityLevel = 'high',
+  embedded = false,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const targetStateRef = useRef<OrbState>(state);
@@ -380,31 +382,40 @@ export const Orb: React.FC<OrbProps> = ({
 
   return (
     <div
-      style={{
-        position: 'absolute',
-        transition: 'all 0.45s cubic-bezier(0.4, 0, 0.2, 1)',
-        ...(isShrunk
+      style={
+        embedded
           ? {
-              top: 16,
-              right: 16,
-              width: 110,
-              height: 110,
-              borderRadius: '50%',
-              background: 'rgba(8, 11, 16, 0.90)',
-              border: '1px solid rgba(0, 82, 255, 0.4)',
-              boxShadow: '0 4px 25px rgba(0, 82, 255, 0.25), 0 0 10px rgba(0, 0, 0, 0.8)',
-              zIndex: 30
+              position: 'relative',
+              width: '100%',
+              height: isShrunk ? 180 : 250,
+              transition: 'all 0.45s cubic-bezier(0.4, 0, 0.2, 1)',
             }
           : {
-              top: 50,
-              left: '50%',
-              transform: 'translateX(-50%)',
-              width: '100%',
-              maxWidth: 650,
-              height: 420,
-              zIndex: 5
-            })
-      }}
+              position: 'absolute',
+              transition: 'all 0.45s cubic-bezier(0.4, 0, 0.2, 1)',
+              ...(isShrunk
+                ? {
+                    top: 16,
+                    right: 16,
+                    width: 110,
+                    height: 110,
+                    borderRadius: '50%',
+                    background: 'rgba(8, 11, 16, 0.90)',
+                    border: '1px solid rgba(0, 82, 255, 0.4)',
+                    boxShadow: '0 4px 25px rgba(0, 82, 255, 0.25), 0 0 10px rgba(0, 0, 0, 0.8)',
+                    zIndex: 30
+                  }
+                : {
+                    top: 50,
+                    left: '50%',
+                    transform: 'translateX(-50%)',
+                    width: '100%',
+                    maxWidth: 650,
+                    height: 420,
+                    zIndex: 5
+                  })
+            }
+      }
     >
       <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
     </div>

@@ -33,6 +33,7 @@ interface ChatBoxProps {
   isStreaming: boolean;
   isShrunk: boolean;
   messages?: ChatMessage[];
+  embedded?: boolean;
 }
 
 export function sanitizeChatText(rawText: string): string {
@@ -70,7 +71,8 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
   streamingText,
   isStreaming,
   isShrunk,
-  messages = []
+  messages = [],
+  embedded = false,
 }) => {
   const [inputText, setInputText] = useState('');
   const [pinnedMessageId, setPinnedMessageId] = useState<string | null>(null);
@@ -118,19 +120,31 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
 
   return (
     <div
-      style={{
-        position: 'absolute',
-        bottom: 24,
-        left: isShrunk ? '42%' : '50%',
-        transform: 'translateX(-50%)',
-        width: '94%',
-        maxWidth: 820,
-        zIndex: 15,
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 10,
-        transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
-      }}
+      style={
+        embedded
+          ? {
+              position: 'relative',
+              width: '100%',
+              flex: 1,
+              minHeight: 0,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 12,
+            }
+          : {
+              position: 'absolute',
+              bottom: 24,
+              left: isShrunk ? '42%' : '50%',
+              transform: 'translateX(-50%)',
+              width: '94%',
+              maxWidth: 820,
+              zIndex: 15,
+              display: 'flex',
+              flexDirection: 'column',
+              gap: 10,
+              transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+            }
+      }
     >
       {/* Pinned Message Bar (Task 6E.3) */}
       {pinnedMsg && (
@@ -168,8 +182,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
       {hasHistory && (
         <div
           style={{
-            maxHeight: '45vh',
-            minHeight: 120,
+            ...(embedded ? { flex: 1, minHeight: 140 } : { maxHeight: '45vh', minHeight: 120 }),
             overflowY: 'auto',
             background: 'rgba(8, 15, 28, 0.88)',
             border: '1px solid rgba(0, 229, 255, 0.25)',

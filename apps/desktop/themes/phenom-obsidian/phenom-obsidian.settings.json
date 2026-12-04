@@ -1,0 +1,19 @@
+{
+  "name": "phenom-obsidian",
+  "like": "neutral",
+  "mode": "dark-only",
+  "settings": [
+    {
+      "thing": "neutral",
+      "value": "#0b1120",
+      "source": "dial"
+    },
+    {
+      "thing": "accent",
+      "value": "#00e5ff",
+      "source": "dial"
+    }
+  ],
+  "lifted": [],
+  "palette": "542fddc15ef1efdb17a00cd670465553d8ae3278ddb8c5f790ff11a80d57a973"
+}
