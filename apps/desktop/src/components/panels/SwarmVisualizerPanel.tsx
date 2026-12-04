@@ -131,6 +131,8 @@ export const SwarmVisualizerPanel: React.FC<SwarmVisualizerPanelProps> = ({
           <Button
             size="small"
             appearance="subtle"
+            aria-label="Close Swarm Visualizer"
+            title="Close Swarm Visualizer"
             icon={<DismissRegular />}
             onClick={onClose}
           />

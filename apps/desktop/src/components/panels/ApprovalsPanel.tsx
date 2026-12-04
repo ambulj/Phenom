@@ -43,9 +43,9 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({ onClose }) => {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <h2 style={{ fontSize: 16, fontWeight: 600, color: '#f8fafc', margin: 0 }}>Remembered Approvals</h2>
-          <Button appearance="subtle" icon={<ArrowSyncRegular />} onClick={fetchApprovals} size="small" disabled={isLoading} />
+          <Button appearance="subtle" aria-label="Refresh Approvals" title="Refresh Approvals" icon={<ArrowSyncRegular />} onClick={fetchApprovals} size="small" disabled={isLoading} />
         </div>
-        <Button appearance="subtle" icon={<DismissRegular />} onClick={onClose} />
+        <Button appearance="subtle" aria-label="Close Approvals" title="Close Approvals" icon={<DismissRegular />} onClick={onClose} />
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>

@@ -44,9 +44,9 @@ export const ActionLogPanel: React.FC<ActionLogPanelProps> = ({ onClose }) => {
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <h2 style={{ fontSize: 16, fontWeight: 600, color: '#f8fafc', margin: 0 }}>Security Action Log</h2>
-          <Button appearance="subtle" icon={<ArrowSyncRegular />} onClick={fetchLogs} disabled={isLoading} size="small" />
+          <Button appearance="subtle" aria-label="Refresh Action Log" title="Refresh Action Log" icon={<ArrowSyncRegular />} onClick={fetchLogs} disabled={isLoading} size="small" />
         </div>
-        <Button appearance="subtle" icon={<DismissRegular />} onClick={onClose} />
+        <Button appearance="subtle" aria-label="Close Action Log" title="Close Action Log" icon={<DismissRegular />} onClick={onClose} />
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>

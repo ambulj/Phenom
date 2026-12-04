@@ -40,7 +40,7 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
             System Core Dashboard
           </h2>
         </div>
-        <Button appearance="subtle" icon={<DismissRegular />} onClick={onClose} />
+        <Button appearance="subtle" aria-label="Close Dashboard" title="Close Dashboard" icon={<DismissRegular />} onClick={onClose} />
       </div>
 
       <div style={{ flex: 1, overflowY: 'auto', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 14 }}>
