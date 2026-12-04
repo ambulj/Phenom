@@ -33,6 +33,7 @@ import { ScreenBorderOverlay, ScreenOverlayState, ClickTarget, TickerItem, HudAn
 import { GoalDAGVisualizer3D, GoalDAGData } from './components/CyberHUD/GoalDAGVisualizer3D';
 import { tacticalAudioFX } from './utils/tacticalAudioFX';
 import { useSpotlightHotkey } from './hooks/useSpotlightHotkey';
+import { useBiomeAndAudioFX } from './hooks/useBiomeAndAudioFX';
 import { SystemSentinelStrip } from './components/CyberHUD/SystemSentinelStrip';
 
 import { OrbState, ConfirmRequestPayload, LearnedRuleItem } from './types/protocol';
@@ -358,7 +359,7 @@ export const App: React.FC = () => {
   const [showVoiceStudio, setShowVoiceStudio] = useState<boolean>(false);
   const [showGoalDAG, setShowGoalDAG] = useState<boolean>(false);
   const [activeGoalDAG, setActiveGoalDAG] = useState<GoalDAGData | null>(null);
-  const [audioFxMuted, setAudioFxMuted] = useState<boolean>(() => tacticalAudioFX.isMuted());
+  const { audioFxMuted, toggleAudioFx } = useBiomeAndAudioFX();
   const [voiceStudioExternalEvent, setVoiceStudioExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showSpatialWorkspace, setShowSpatialWorkspace] = useState<boolean>(false);
   const [spatialWorkspaceExternalEvent, setSpatialWorkspaceExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
@@ -1223,12 +1224,7 @@ export const App: React.FC = () => {
         showGoalDAG={showGoalDAG}
         onToggleGoalDAG={() => setShowGoalDAG((prev) => !prev)}
         audioFxMuted={audioFxMuted}
-        onToggleAudioFx={() => {
-          const next = !audioFxMuted;
-          tacticalAudioFX.setMuted(next);
-          setAudioFxMuted(next);
-          if (!next) tacticalAudioFX.playConfirmThud();
-        }}
+        onToggleAudioFx={toggleAudioFx}
         onOpenPalette={() => setShowSpotlightSearch(true)}
         workspaceState={workspaceState}
 

@@ -1,0 +1,42 @@
+name: Release Windows NSIS Installer
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-release:
+    name: Build & Draft Windows NSIS Release
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build Frontend & Slim Windows NSIS Installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+        run: |
+          npm ci --prefix apps/desktop
+          npm run build --prefix apps/desktop
+          npm run dist --prefix apps/desktop
+          Get-Item apps/desktop/release/Phenom-Setup-*.exe | ForEach-Object {
+            $mb = $_.Length / 1MB
+            Write-Host ("Built {0}: {1:N2} MB" -f $_.Name, $mb)
+            if ($mb -gt 250) { throw "Installer exceeds 250 MB limit" }
+          }
+
+      - name: Upload Draft Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $exe = Get-Item apps/desktop/release/Phenom-Setup-*.exe | Select-Object -First 1
+          gh release create "${{ github.ref_name }}" "$($exe.FullName)" --draft --title "Phenom ${{ github.ref_name }}" --notes "Automated Windows NSIS release build."

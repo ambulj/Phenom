@@ -4033,65 +4033,10 @@ async def health_check():
 
 
 
-@app.get("/api/logs", dependencies=[Depends(verify_session_token)])
+# Phase 72-02: Core ops router mounted with session-token protection
+from services.backend.routers.core_ops_router import router as _core_ops_router
 
-
-
-async def get_logs(limit: int = 50):
-
-
-
-    return action_log.list_entries(limit=limit)
-
-@app.get("/api/goals/{goal_id}/steps", dependencies=[Depends(verify_session_token)])
-@app.get("/goals/{goal_id}/steps", dependencies=[Depends(verify_session_token)])
-async def get_goal_steps_endpoint(goal_id: str):
-    from services.backend.goals.goal_ws_router import get_goal_step_history
-    from services.backend.goals.goal_memory import goal_memory_manager
-    db_steps = goal_memory_manager.get_goal_steps(goal_id)
-    if db_steps:
-        return db_steps
-    return get_goal_step_history(goal_id)
-
-@app.get("/api/goals", dependencies=[Depends(verify_session_token)])
-async def list_goals_endpoint(limit: int = 50):
-    from services.backend.goals.goal_memory import goal_memory_manager
-    return goal_memory_manager.list_goals(limit=limit)
-
-@app.get("/api/copilot/active", dependencies=[Depends(verify_session_token)])
-async def get_active_copilot_suggestion():
-    from services.backend.copilot.copilot_ws_router import get_active_suggestion
-    return get_active_suggestion()
-
-@app.post("/api/copilot/accept", dependencies=[Depends(verify_session_token)])
-@app.post("/copilot/accept", dependencies=[Depends(verify_session_token)])
-async def accept_copilot_suggestion_endpoint(body: Dict[str, Any] = Body(...)):
-    from services.backend.copilot.handoff_manager import handoff_manager
-    target_sug_id = body.get("suggestion_id", "")
-    res = await handoff_manager.accept_suggestion(target_sug_id)
-    return res.model_dump()
-
-@app.get("/api/macros", dependencies=[Depends(verify_session_token)])
-async def list_semantic_macros_endpoint():
-    from services.backend.automation.macro_storage import macro_storage
-    return macro_storage.list_macros()
-
-@app.get("/api/macros/{name}", dependencies=[Depends(verify_session_token)])
-async def get_semantic_macro_endpoint(name: str):
-    from services.backend.automation.macro_storage import macro_storage
-    m = macro_storage.get_macro_by_name(name)
-    if not m:
-        raise HTTPException(status_code=404, detail=f"Macro '{name}' not found")
-    return m.model_dump()
-
-@app.post("/api/macros/play", dependencies=[Depends(verify_session_token)])
-async def play_semantic_macro_endpoint(body: Dict[str, Any] = Body(...)):
-    from services.backend.automation.macro_ws_router import handle_play_request
-    name = body.get("name", "")
-    speed = float(body.get("speed", 1.0))
-    params = body.get("params")
-    res = await handle_play_request(name, speed=speed, params=params)
-    return res.model_dump()
+app.include_router(_core_ops_router, dependencies=[Depends(verify_session_token)])
 
 
 @app.get("/api/clipboard/recent", dependencies=[Depends(verify_session_token)])

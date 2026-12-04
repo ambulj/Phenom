@@ -25,8 +25,12 @@ jobs:
           python -m pip install --upgrade pip
           pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
           pip install -r services/backend/requirements-dev.txt
-          pip install mypy
+          pip install mypy ruff
           python -m playwright install chromium
+
+      - name: Lint (Ruff F/E9)
+        run: |
+          python -m ruff check --select F,E9 services/backend/routers services/backend/ergonomics services/backend/runtime services/backend/packaging services/backend/productivity services/backend/integrations services/backend/safety/red_team_audit.py services/backend/voice/wake_word_hey_phenom.py services/backend/voice/voice_vision_pipeline.py services/backend/orchestrator/autonomous_workflows.py
 
       - name: Audit Imports
         run: |
