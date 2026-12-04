@@ -54,6 +54,23 @@ export const ActiveModelIndicator: React.FC<ActiveModelIndicatorProps> = ({
   const handleSelectModel = (model: string | null) => {
     setIsDropdownOpen(false);
     setOverrideModel(model);
+    if (model === 'qwen2.5-coder:14b') {
+      setActiveModel(model);
+      setTaskType('code');
+      setEstimatedVramMb(9200);
+    } else if (model === 'llama3:8b-instruct-q8_0') {
+      setActiveModel(model);
+      setTaskType('reasoning');
+      setEstimatedVramMb(8500);
+    } else if (model && (model.includes('tinyopsec') || model.includes('Qwen3.5-4B'))) {
+      setActiveModel(model);
+      setTaskType('chat');
+      setEstimatedVramMb(2800);
+    } else {
+      setActiveModel('phenom-jarvis:latest');
+      setTaskType('chat');
+      setEstimatedVramMb(4700);
+    }
     if (sendMessage) {
       sendMessage({
         type: 'tool_call',
@@ -66,7 +83,7 @@ export const ActiveModelIndicator: React.FC<ActiveModelIndicatorProps> = ({
   };
 
   const getBadgeStyle = () => {
-    if (taskType === 'security' || activeModel.includes('tinyopsec') || activeModel.includes('Uncensored')) {
+    if (taskType === 'security') {
       return {
         bg: 'rgba(239, 68, 68, 0.22)',
         border: 'rgba(239, 68, 68, 0.7)',
@@ -75,7 +92,7 @@ export const ActiveModelIndicator: React.FC<ActiveModelIndicatorProps> = ({
         icon: <ShieldDismissRegular style={{ fontSize: '14px' }} />,
       };
     }
-    if (taskType === 'code' || activeModel.includes('coder')) {
+    if (activeModel.includes('coder') || (!overrideModel && taskType === 'code')) {
       return {
         bg: 'rgba(56, 189, 248, 0.12)',
         border: 'rgba(56, 189, 248, 0.4)',
@@ -84,13 +101,22 @@ export const ActiveModelIndicator: React.FC<ActiveModelIndicatorProps> = ({
         icon: <CodeRegular style={{ fontSize: '14px' }} />,
       };
     }
-    if (taskType === 'reasoning' || activeModel.includes('llama3:8b')) {
+    if (activeModel.includes('llama3:8b') || (!overrideModel && taskType === 'reasoning')) {
       return {
         bg: 'rgba(192, 132, 252, 0.12)',
         border: 'rgba(192, 132, 252, 0.4)',
         color: '#c084fc',
         label: 'Reasoner 8B',
         icon: <BrainCircuitRegular style={{ fontSize: '14px' }} />,
+      };
+    }
+    if (activeModel.includes('tinyopsec') || activeModel.includes('Qwen3.5-4B')) {
+      return {
+        bg: 'rgba(52, 211, 153, 0.12)',
+        border: 'rgba(52, 211, 153, 0.4)',
+        color: '#34d399',
+        label: 'Fast Chat 4B',
+        icon: <ChatRegular style={{ fontSize: '14px' }} />,
       };
     }
     return {

@@ -2642,6 +2642,23 @@ async def websocket_endpoint(websocket: WebSocket):
                 }))
                 continue
 
+            if mtype == "tool_call":
+                tool_name = payload.get("tool")
+                tool_args = payload.get("args") or {}
+                if tool_name == "set_model_routing_override":
+                    from services.backend.router.dynamic_model_router import dynamic_model_router
+                    target_model = tool_args.get("model_name")
+                    dynamic_model_router.set_override(target_model)
+                    action_log.log_action(
+                        tool="set_model_routing_override",
+                        tier=1,
+                        args={"model_name": target_model},
+                        decision="approved",
+                        result_status="SUCCESS",
+                        source="ui_websocket",
+                    )
+                continue
+
             if mtype == "chat.send":
 
 

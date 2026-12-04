@@ -793,10 +793,33 @@ class Orchestrator:
                         # Pure conversational response without tool call
                         content = assistant_msg.get("content", "")
                         if content:
-                            yield {"type": "state.change", "payload": {"state": "speaking"}}
-                            collected_tokens.append(content)
-                            token_index += 1
-                            yield {"type": "chat.token", "payload": {"token": content, "index": token_index}}
+                            sanitized_chunk = stream_sanitizer.sanitize(content)
+                            clean_content = sanitized_chunk.clean_text
+                            if sanitized_chunk.has_stripped_telemetry and not clean_content:
+                                # Model leaked a raw tool/function JSON string without executing a tool;
+                                # retry once without tool schemas so it answers in natural language.
+                                retry_resp = await client.post(
+                                    OLLAMA_CHAT_URL,
+                                    json={
+                                        "model": model_name,
+                                        "messages": chat_messages,
+                                        "stream": False,
+                                        "keep_alive": -1,
+                                        "options": {
+                                            "temperature": 0.2,
+                                            "num_predict": 512,
+                                            "num_ctx": 16384,
+                                        },
+                                    },
+                                )
+                                if retry_resp.status_code == 200:
+                                    retry_content = retry_resp.json().get("message", {}).get("content", "")
+                                    clean_content = stream_sanitizer.sanitize(retry_content).clean_text
+                            if clean_content:
+                                yield {"type": "state.change", "payload": {"state": "speaking"}}
+                                collected_tokens.append(clean_content)
+                                token_index += 1
+                                yield {"type": "chat.token", "payload": {"token": clean_content, "index": token_index}}
             else:
                 # Stream from Cloud Nemotron
                 try:

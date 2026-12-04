@@ -75,6 +75,16 @@ class StreamSanitizer:
         re.IGNORECASE,
     )
 
+    _RAW_FUNCTION_JSON_PATTERN = re.compile(
+        r"\{\s*[\"']type[\"']\s*:\s*[\"']function[\"'][^{}]*(?:\{(?:[^{}]|\{[^{}]*\})*\}[^{}]*)*\}",
+        re.IGNORECASE,
+    )
+
+    _RAW_NAMED_PARAMS_JSON_PATTERN = re.compile(
+        r"\{\s*[\"']name[\"']\s*:\s*[\"'][a-zA-Z0-9_\-\s\.]+[\"']\s*,\s*[\"'](?:parameters|arguments)[\"']\s*:\s*\{(?:[^{}]|\{[^{}]*\})*\}[^{}]*\}",
+        re.IGNORECASE,
+    )
+
     _ACTION_EXECUTED_PATTERN = re.compile(
         r"\[Action\s+Executed\s*:\s*[^\]]+\]",
         re.IGNORECASE,
@@ -167,8 +177,10 @@ class StreamSanitizer:
         # 3. Strip fenced json code blocks containing tools
         cleaned = self._CODE_FENCE_JSON_PATTERN.sub("", cleaned)
 
-        # 4. Strip raw tool JSON objects
+        # 4. Strip raw tool JSON objects and leaked function-call JSON payloads
         cleaned = self._RAW_TOOL_JSON_OBJECT_PATTERN.sub("", cleaned)
+        cleaned = self._RAW_FUNCTION_JSON_PATTERN.sub("", cleaned)
+        cleaned = self._RAW_NAMED_PARAMS_JSON_PATTERN.sub("", cleaned)
 
         # 5. Strip launch explanation boilerplates
         cleaned = self._LAUNCH_EXPLANATION_PATTERN.sub("", cleaned)
