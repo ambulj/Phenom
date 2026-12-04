@@ -1288,7 +1288,7 @@ app = FastAPI(title="Phenom Backend", lifespan=lifespan)
 
 PACKAGED_ORIGINS = {"file://", "null", "vscode-file://", "electron://"}
 
-DEV_ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:8000", "http://127.0.0.1:8000"}
+DEV_ORIGINS = {"http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:4173", "http://127.0.0.1:4173", "http://localhost:8000", "http://127.0.0.1:8000"}
 
 def get_allowed_origins() -> list[str]:
     origins = list(PACKAGED_ORIGINS)

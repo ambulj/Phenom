@@ -1233,7 +1233,7 @@ export const App: React.FC = () => {
       <SystemSentinelStrip />
 
       {/* Task-Aware Dynamic Model Indicator (MOD-01) */}
-      <div style={{ position: 'absolute', top: 12, right: 300, zIndex: 110 }}>
+      <div style={{ position: 'absolute', top: 96, right: 16, zIndex: 90 }}>
         <ActiveModelIndicator
           externalEvent={modelExternalEvent}
           sendMessage={(msg) => {
@@ -2516,7 +2516,7 @@ export const App: React.FC = () => {
 
           transition: 'transform 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
 
-          zIndex: 25
+          zIndex: 1500
 
         }}
 

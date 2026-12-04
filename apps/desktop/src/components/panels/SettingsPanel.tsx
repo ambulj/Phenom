@@ -414,7 +414,7 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
             </span>
           )}
         </div>
-        <Button appearance="subtle" icon={<DismissRegular />} onClick={onClose} />
+        <Button appearance="subtle" aria-label="Close Settings" title="Close Settings" icon={<DismissRegular />} onClick={onClose} />
       </div>
 
       {/* Tab Navigation Strip */}
