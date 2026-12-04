@@ -23,6 +23,21 @@ class ModelRouter:
         self._explicit_cloud_model = cloud_model
         self._cloud_approval_handler: Optional[CloudApprovalHandler] = None
 
+    def _get_db_setting(self, key: str) -> Optional[str]:
+        try:
+            from services.backend.memory.db import encrypted_db
+            val = encrypted_db.get_all_settings().get(key)
+            return str(val) if val else None
+        except Exception:
+            return None
+
+    @property
+    def routing_preference(self) -> str:
+        pref = self._get_db_setting("routing_preference")
+        if pref in ("hybrid_auto", "local_only", "cloud_preferred"):
+            return pref
+        return "hybrid_auto"
+
     @property
     def cloud_model(self) -> str:
         if self._explicit_cloud_model:
@@ -30,6 +45,9 @@ class ModelRouter:
         env_c = os.environ.get("PHENOM_CLOUD_MODEL") or os.environ.get("NVIDIA_CLOUD_MODEL")
         if env_c:
             return env_c
+        db_c = self._get_db_setting("cloud_model")
+        if db_c:
+            return db_c
         try:
             from services.backend.memory.vault import load_config
             cfg = load_config()
@@ -151,6 +169,27 @@ class ModelRouter:
             self._log_decision("local", target_local_model, reason, metadata)
             metadata["routing_reason"] = reason
             return target_local_model, "local", metadata
+
+        pref = self.routing_preference
+        if pref == "local_only":
+            reason = f"Routing policy is strictly local_only. Handled locally on {target_local_model}."
+            self._log_decision("local", target_local_model, reason, metadata)
+            metadata["routing_reason"] = reason
+            return target_local_model, "local", metadata
+
+        has_local_override = bool(self._explicit_ollama_model)
+        if not has_local_override:
+            try:
+                from services.backend.router.dynamic_model_router import dynamic_model_router
+                has_local_override = bool(dynamic_model_router.manual_override)
+            except Exception:
+                pass
+
+        if pref == "cloud_preferred" and not has_local_override:
+            reason = f"Routing policy is cloud_preferred for shareable input. Routed to {self.cloud_model}."
+            self._log_decision("cloud", self.cloud_model, reason, metadata)
+            metadata["routing_reason"] = reason
+            return self.cloud_model, "cloud", metadata
 
         # Rule 2: Short shareable inputs stay Local (faster, zero network overhead)
         # Exception: When gaming mode is active, VRAM is freed (<100MB) and shareable tasks can escalate to Cloud

@@ -50,7 +50,7 @@ class StreamSanitizer:
     """Real-time streaming parser and execution noise shield."""
 
     _RULE_8_PATTERN = re.compile(
-        r"(?:\b|_)(checkout|pay|payment|purchase|buy|order|credit.?card|cvv|billing)(?:\b|_)",
+        r"(?:\b|_)(checkout|pay|payment|purchase|buy|place.?order|complete.?order|order.?now|credit.?card|cvv|billing)(?:\b|_)",
         re.IGNORECASE,
     )
 
