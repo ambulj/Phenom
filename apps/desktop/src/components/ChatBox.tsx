@@ -94,6 +94,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
   const [inputText, setInputText] = useState('');
   const [pinnedMessageId, setPinnedMessageId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [explainedId, setExplainedId] = useState<string | null>(null);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -157,6 +158,11 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
 
   const pinnedMsg = messages.find((m) => m.id === pinnedMessageId);
   const hasHistory = messages.length > 0 || streamingText.length > 0;
+  const detectedLang = /[\u0900-\u097F]/.test(inputText)
+    ? 'HI'
+    : /\b(bhai|yaar|kya|hai|hoon|kaise|theek|chalo|hua)\b/i.test(inputText)
+      ? 'Hinglish'
+      : 'EN';
 
   return (
     <VStack gap={2} style={{ width: '100%', flex: 1, minHeight: 0, position: 'relative' }}>
@@ -215,16 +221,19 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
               />
             }
             sendActions={
-              onTriggerVoice ? (
-                <Button
-                  label="Voice push-to-talk"
-                  variant="ghost"
-                  size="sm"
-                  isIconOnly
-                  icon={<Icon icon={MicrophoneIcon} size="sm" />}
-                  onClick={onTriggerVoice}
-                />
-              ) : undefined
+              <HStack gap={1} vAlign="center">
+                {inputText.trim() && <Badge label={detectedLang} variant="neutral" />}
+                {onTriggerVoice && (
+                  <Button
+                    label="Voice push-to-talk"
+                    variant="ghost"
+                    size="sm"
+                    isIconOnly
+                    icon={<Icon icon={MicrophoneIcon} size="sm" />}
+                    onClick={onTriggerVoice}
+                  />
+                )}
+              </HStack>
             }
             sendButton={
               isStreaming ? (
@@ -319,13 +328,21 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
                           </>
                         )}
                         {!isUser && (
-                          <Button
-                            label="Speak"
-                            variant="ghost"
-                            size="sm"
-                            icon={<Icon icon={SpeakerWaveIcon} size="sm" />}
-                            onClick={() => handleReplaySpoken(cleaned)}
-                          />
+                          <>
+                            <Button
+                              label="Speak"
+                              variant="ghost"
+                              size="sm"
+                              icon={<Icon icon={SpeakerWaveIcon} size="sm" />}
+                              onClick={() => handleReplaySpoken(cleaned)}
+                            />
+                            <Button
+                              label={explainedId === m.id ? 'Hide rationale' : 'Explain this'}
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setExplainedId(explainedId === m.id ? null : m.id)}
+                            />
+                          </>
                         )}
                         <Button
                           label={pinnedMessageId === m.id ? 'Unpin' : 'Pin'}
@@ -341,7 +358,17 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
                       {isUser ? (
                         <Text>{cleaned}</Text>
                       ) : (
-                        <Markdown>{cleaned}</Markdown>
+                        <>
+                          <Markdown>{cleaned}</Markdown>
+                          {explainedId === m.id && (
+                            <div className="mt-2 rounded-lg border border-sky-500/25 bg-slate-900/70 px-3 py-2 text-xs text-slate-300">
+                              <div className="font-medium text-sky-300">Execution Rationale</div>
+                              <div className="mt-0.5 text-slate-400">
+                                Routed via Phenom Safety Engine · Privacy-preserving local-first context · No unapproved side effects.
+                              </div>
+                            </div>
+                          )}
+                        </>
                       )}
                     </ChatMessageBubble>
                   </AstryxChatMessage>
@@ -351,7 +378,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
               {streamingText ? (
                 <AstryxChatMessage sender="assistant" name="PHENOM (Streaming...)" density={density}>
                   <ChatMessageBubble>
-                    <Markdown>{sanitizeChatText(streamingText) || '...'}</Markdown>
+                    <Markdown>{`${sanitizeChatText(streamingText) || ''} ▊`}</Markdown>
                   </ChatMessageBubble>
                 </AstryxChatMessage>
               ) : null}

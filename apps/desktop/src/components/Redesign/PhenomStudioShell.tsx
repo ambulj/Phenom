@@ -42,6 +42,9 @@ import { ChatBox, ChatDensity, ChatMessage } from '../ChatBox';
 import { ActiveModelIndicator } from '../CyberHUD/ActiveModelIndicator';
 import { SystemSentinelStrip } from '../CyberHUD/SystemSentinelStrip';
 import { FloatingDock } from './FloatingDock';
+import { HomeWidgetBoard } from './HomeWidgetBoard';
+import { LiveCaptionsStrip } from './LiveCaptionsStrip';
+import { ActivityTimelineStrip } from './ActivityTimelineStrip';
 import { OrbState } from '../../types/protocol';
 import { DeveloperWorkspaceState } from '../../types/workspace';
 
@@ -114,6 +117,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
   renderPanelContent,
 }) => {
   const [splitTelemetry, setSplitTelemetry] = useState<boolean>(false);
+  const [showWidgetBoard, setShowWidgetBoard] = useState<boolean>(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(false);
   const [chatDensity, setChatDensity] = useState<ChatDensity>('balanced');
   const [orbPinnedOpen, setOrbPinnedOpen] = useState<boolean>(false);
@@ -523,6 +527,12 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                     onClick={() => setSplitTelemetry((prev) => !prev)}
                   />
                   <Button
+                    label={showWidgetBoard ? 'Hide Widgets' : 'Widgets'}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => setShowWidgetBoard((prev) => !prev)}
+                  />
+                  <Button
                     label={isHalted ? 'Resume' : 'Halt'}
                     variant={isHalted ? 'primary' : 'destructive'}
                     size="sm"
@@ -550,6 +560,13 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                       />
                     </Card>
                   )}
+
+                  {showWidgetBoard && <HomeWidgetBoard />}
+
+                  <LiveCaptionsStrip
+                    captionText={streamingText || (messages.length > 0 ? messages[messages.length - 1].content : '')}
+                    orbState={orbState}
+                  />
 
                   <ChatBox
                     orbState={orbState}
@@ -581,6 +598,11 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                       />
                       <Divider />
                       <SystemSentinelStrip />
+                      <Divider />
+                      <ActivityTimelineStrip
+                        workspaceState={workspaceState}
+                        currentMode={currentMode}
+                      />
                     </VStack>
                   </Card>
                 </StackItem>
