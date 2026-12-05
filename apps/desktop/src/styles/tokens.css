@@ -10,8 +10,12 @@
   --phenom-surface-elevated: rgba(20, 27, 42, 0.90);
   --phenom-accent-primary: #0052ff;
   --phenom-accent-lime: #ccff00; /* Speaking / success confirmation ONLY */
+  --phenom-accent-success: var(--phenom-accent-lime);
   --phenom-danger: #ff3b5c;      /* Approvals Center, Kill Switch, destructive ONLY */
+  --phenom-accent-danger: var(--phenom-danger);
   --phenom-warning: #ffb020;     /* Tier 2 / Acting */
+  --phenom-accent-warning: var(--phenom-warning);
+  --phenom-surface-base: rgba(5, 7, 13, 0.94);
   --phenom-info: #7fa8c9;        /* Tier 0 / low-emphasis info */
   --phenom-text-primary: #f8fafc;
   --phenom-text-secondary: #94a3b8;
@@ -105,4 +109,9 @@
 
 [data-animation-level="low"] * {
   animation-iteration-count: 1 !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--phenom-accent-primary);
+  outline-offset: 2px;
 }

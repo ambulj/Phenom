@@ -1,5 +1,22 @@
 # HANDOFF.md
 
+## UI/UX Redesign: "Holographic Command Deck" v2 (Deliverables 1–7)
+- **Branch**: `main`
+- **Date**: December 5, 2026
+- **Status**: **COMPLETE & VERIFIED — MAIN CHUNK REDUCED ~94% (`2,129.92 KB` → `136.67 KB`), `npm run build` CLEAN (`10.26s`, `0` TS ERRORS), PLAYWRIGHT E2E & A11Y `3/3 PASSED IN 7.63s`**
+- **Key Deliverables**:
+  - **Deliverable 1 (Consolidation Map)**: Audited `106` `CyberHUD/` components and mapped KEEP / MERGE / DEFER groups with owner sign-off.
+  - **Deliverables 2 & 3 (`5a2f8b1`, `704b681`)**: Reconciled primary theme on Astryx `phenom-obsidian` (`#080B10` midnight, `#0052FF` cobalt, `#CCFF00` lime), added `apps/desktop/src/styles/tokens.css` (color, typography, spacing, z-index, reduced-motion, `:focus-visible`) and `apps/desktop/src/hooks/useAnimationLevel.ts`, and consolidated `Orb.tsx` (`STATE_CONFIGS`, `QUALITY_LOD_CONFIGS` including `freeze`, right-click context menu; removed `ParticleOrbHUD` from `App.tsx`).
+  - **Deliverable 4 (`dac2e90`)**: Created `FloatingDock.tsx` (5 controls, 10s auto-collapse, typed `"HALT"` kill-switch confirmation), reorganized `SideNav` (`Talk`, `Monitor`, `Safety`, `Memory & Automation`), extended `CommandPalette`, split `vendor-astryx` in `vite.config.ts`, and converted panels/HUDs in `App.tsx` to `React.lazy()` + `Suspense`.
+  - **Deliverable 5 (`8b71d29`)**: Added `"Explain this"` rationale card, `▊` streaming cursor, and `EN`/`HI`/`Hinglish` language chip in `ChatBox.tsx`; rebuilt `ApprovalsPanel.tsx` as a calm, flat legal-document Approvals Center (Tier 0–3 badges, Tier 1 folder remember switch, Tier 3 typed `"CONFIRM TIER 3"` gate); added `HomeWidgetBoard.tsx`, `LiveCaptionsStrip.tsx`, and metadata-only `ActivityTimelineStrip.tsx` in `PhenomStudioShell.tsx`.
+  - **Deliverable 6 (`7bdf2df`)**: Added skippable `BootSequenceOverlay.tsx`, locally ported `HoloTooltip` + `HoloLoader` in `HoloPrimitives.tsx`, and aligned `ToastNotificationHUD.tsx` to `var(--phenom-z-toast, 500)` and `tokens.css` variables.
+  - **Deliverable 7**: Added CSS variable semantic aliases & `:focus-visible` rule in `tokens.css`, created `UIVERSE_CREDITS.md`, and verified safety invariants (`services/backend/safety/` untouched, `contextIsolation: true`, `nodeIntegration: false`, zero runtime external CDNs).
+- **Test Evidence**:
+  - `npm run build --prefix apps/desktop`: Exited `0` (`tsc && vite build`, `✓ 5489 modules transformed`, `✓ built in 10.26s`, `dist/assets/index-Chc66I4g.js` `136.67 kB`).
+  - `.\.venv-clean\Scripts\python.exe -m pytest services/backend/tests/test_ui_e2e_playwright.py services/backend/tests/test_phase69_04_security_and_a11y.py -v`: `3 passed in 7.63s`.
+
+---
+
 ## Phase 7: POLISH AND PACKAGING
 - **Branch**: `hardening/pass-1`
 - **Date**: November 30, 2026
