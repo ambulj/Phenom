@@ -1,5 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { Button, Input, Select, Switch, Slider, Badge, Spinner } from '@fluentui/react-components';
+import { Button as AstryxButton } from '@astryxdesign/core/Button';
+import { Badge as AstryxBadge } from '@astryxdesign/core/Badge';
+import { Divider as AstryxDivider } from '@astryxdesign/core/Divider';
+import { HStack as AstryxHStack, VStack as AstryxVStack } from '@astryxdesign/core/Stack';
+import { Heading as AstryxHeading } from '@astryxdesign/core/Text';
 import {
   DismissRegular, CheckmarkRegular, MicRegular, MicOffRegular,
   LockClosedRegular, LockOpenRegular, KeyRegular, BotRegular,
@@ -391,74 +396,35 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
   ];
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column', color: '#f8fafc', background: '#040609' }}>
-      {/* Top Header */}
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          padding: '12px 18px',
-          borderBottom: '1px solid rgba(0, 82, 255, 0.25)',
-          background: 'rgba(10, 15, 26, 0.95)'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, margin: 0, color: '#f8fafc', letterSpacing: 0.5 }}>
-            Phenom Settings & Preferences
-          </h2>
+    <AstryxVStack gap={3} style={{ height: '100%' }}>
+      <AstryxHStack hAlign="between" vAlign="center" gap={2}>
+        <AstryxHStack vAlign="center" gap={2}>
+          <AstryxHeading level={3}>Phenom Settings & Preferences</AstryxHeading>
           {isSaving && <Spinner size="extra-tiny" label="Syncing..." />}
-          {statusMessage && (
-            <span style={{ fontSize: 11, color: '#38bdf8', background: 'rgba(56, 189, 248, 0.1)', padding: '2px 8px', borderRadius: 4 }}>
-              {statusMessage}
-            </span>
-          )}
-        </div>
+          {statusMessage && <AstryxBadge label={statusMessage} variant="cyan" />}
+        </AstryxHStack>
         <Button appearance="subtle" aria-label="Close Settings" title="Close Settings" icon={<DismissRegular />} onClick={onClose} />
-      </div>
+      </AstryxHStack>
 
-      {/* Tab Navigation Strip */}
-      <div
-        style={{
-          display: 'flex',
-          gap: 6,
-          padding: '8px 16px',
-          background: 'rgba(8, 12, 20, 0.9)',
-          borderBottom: '1px solid rgba(0, 82, 255, 0.15)',
-          overflowX: 'auto',
-          whiteSpace: 'nowrap'
-        }}
-      >
+      <AstryxHStack gap={1.5} wrap="wrap">
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
           return (
-            <button
+            <AstryxButton
               key={tab.id}
+              label={tab.label}
+              variant={isActive ? 'primary' : 'secondary'}
+              size="sm"
               onClick={() => setActiveTab(tab.id)}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 6,
-                padding: '6px 12px',
-                borderRadius: 6,
-                fontSize: 12,
-                fontWeight: isActive ? 600 : 500,
-                border: isActive ? '1px solid #0052FF' : '1px solid transparent',
-                background: isActive ? 'rgba(0, 82, 255, 0.2)' : 'rgba(255, 255, 255, 0.03)',
-                color: isActive ? '#38bdf8' : '#94a3b8',
-                cursor: 'pointer',
-                transition: 'all 0.15s ease'
-              }}
-            >
-              {tab.icon}
-              {tab.label}
-            </button>
+            />
           );
         })}
-      </div>
+      </AstryxHStack>
+
+      <AstryxDivider />
 
       {/* Main Content Area */}
-      <div style={{ flex: 1, overflowY: 'auto', padding: '16px 20px', display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
 
         {/* TAB 1: TELEGRAM & REMOTE CONTROL */}
         {activeTab === 'telegram' && (
@@ -1577,6 +1543,6 @@ export const SettingsPanel: React.FC<SettingsPanelProps> = ({
         </div>
 
       </div>
-    </div>
+    </AstryxVStack>
   );
 };

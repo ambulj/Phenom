@@ -1,6 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import { Button } from '@fluentui/react-components';
-import { DismissRegular, ArrowSyncRegular } from '@fluentui/react-icons';
+import { Card } from '@astryxdesign/core/Card';
+import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
+import { Icon } from '@astryxdesign/core/Icon';
+import { Divider } from '@astryxdesign/core/Divider';
+import { VStack, HStack } from '@astryxdesign/core/Stack';
+import { Text, Heading } from '@astryxdesign/core/Text';
+import { ArrowPathIcon, XMarkIcon } from '@heroicons/react/24/outline';
 import { apiFetch } from '../../utils/api';
 
 interface ApprovalsPanelProps {
@@ -31,51 +37,56 @@ export const ApprovalsPanel: React.FC<ApprovalsPanelProps> = ({ onClose }) => {
   }, []);
 
   return (
-    <div style={{ height: '100%', display: 'flex', flexDirection: 'column' }}>
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          paddingBottom: 16,
-          borderBottom: '1px solid rgba(0, 82, 255, 0.25)'
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <h2 style={{ fontSize: 16, fontWeight: 600, color: '#f8fafc', margin: 0 }}>Remembered Approvals</h2>
-          <Button appearance="subtle" aria-label="Refresh Approvals" title="Refresh Approvals" icon={<ArrowSyncRegular />} onClick={fetchApprovals} size="small" disabled={isLoading} />
-        </div>
-        <Button appearance="subtle" aria-label="Close Approvals" title="Close Approvals" icon={<DismissRegular />} onClick={onClose} />
-      </div>
+    <VStack gap={3} style={{ height: '100%' }}>
+      <HStack hAlign="between" vAlign="center" gap={2}>
+        <HStack vAlign="center" gap={2}>
+          <Heading level={3}>Remembered Approvals</Heading>
+          <Badge label={`${approvals.length}`} variant="neutral" />
+          <Button
+            label="Refresh Approvals"
+            variant="ghost"
+            size="sm"
+            isIconOnly
+            icon={<Icon icon={ArrowPathIcon} size="sm" />}
+            onClick={fetchApprovals}
+            isDisabled={isLoading}
+          />
+        </HStack>
+        <Button
+          label="Close Approvals"
+          variant="ghost"
+          size="sm"
+          isIconOnly
+          icon={<Icon icon={XMarkIcon} size="sm" />}
+          onClick={onClose}
+        />
+      </HStack>
 
-      <div style={{ flex: 1, overflowY: 'auto', paddingTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+      <Divider />
+
+      <VStack gap={2} style={{ flex: 1, overflowY: 'auto' }}>
         {approvals.length === 0 ? (
-          <div style={{ color: '#64748b', fontSize: 14 }}>
+          <Text size="sm" color="secondary">
             No remembered approvals. Tier 1 actions will ask for confirmation unless saved for a folder.
-          </div>
+          </Text>
         ) : (
           approvals.map((app) => (
-            <div
-              key={app.id}
-              style={{
-                background: 'rgba(13, 17, 26, 0.85)',
-                border: '1px solid rgba(0, 82, 255, 0.22)',
-                borderRadius: 8,
-                padding: '12px 14px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                boxShadow: '0 2px 8px rgba(0, 0, 0, 0.4)'
-              }}
-            >
-              <div>
-                <div style={{ fontSize: 14, fontWeight: 600, color: '#CCFF00', fontFamily: 'Consolas, monospace' }}>{app.tool}</div>
-                <div style={{ fontSize: 12, color: '#cbd5e1', marginTop: 2 }}>{app.folder_path}</div>
-              </div>
-            </div>
+            <Card key={app.id} variant="muted" padding={3}>
+              <HStack hAlign="between" vAlign="center" gap={2}>
+                <VStack gap={1}>
+                  <Text weight="semibold" size="sm" style={{ fontFamily: 'monospace' }}>
+                    {app.tool}
+                  </Text>
+                  <Text size="sm" color="secondary">
+                    {app.folder_path}
+                  </Text>
+                </VStack>
+                <Badge label="Folder Scoped" variant="cyan" />
+              </HStack>
+            </Card>
           ))
         )}
-      </div>
-    </div>
+      </VStack>
+    </VStack>
   );
 };

@@ -445,6 +445,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                   <Button label="DAG" variant="secondary" size="sm" onClick={onToggleGoalDAG} />
                   <Button label={audioFxMuted ? 'FX Off' : 'FX On'} variant="secondary" size="sm" onClick={onToggleAudioFx} />
                   <Button label="Palette" variant="secondary" size="sm" onClick={() => setIsPaletteOpen(true)} />
+                  <Button label="Settings" variant="ghost" size="sm" onClick={() => onSelectPanel(activePanel === 'settings' ? null : 'settings')} />
                   <Button
                     label={splitTelemetry ? 'Hide Telemetry' : 'Telemetry'}
                     variant="secondary"
