@@ -308,7 +308,7 @@ export const Orb: React.FC<OrbProps> = ({
     const lerpFactor = 0.08;
 
     const material = new THREE.PointsMaterial({
-      size: 3.2,
+      size: 3.8,
       map: texture,
       transparent: true,
       blending: THREE.AdditiveBlending,
@@ -318,6 +318,46 @@ export const Orb: React.FC<OrbProps> = ({
 
     const particleSystem = new THREE.Points(geometry, material);
     scene.add(particleSystem);
+
+    // Additive-blended outer halo & inner core glow sprites for luminous depth
+    const glowCanvas = document.createElement('canvas');
+    glowCanvas.width = 128;
+    glowCanvas.height = 128;
+    const gctx = glowCanvas.getContext('2d')!;
+    const gGrad = gctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    gGrad.addColorStop(0, 'rgba(255,255,255,0.95)');
+    gGrad.addColorStop(0.28, 'rgba(255,255,255,0.45)');
+    gGrad.addColorStop(0.62, 'rgba(255,255,255,0.12)');
+    gGrad.addColorStop(1, 'rgba(255,255,255,0)');
+    gctx.fillStyle = gGrad;
+    gctx.fillRect(0, 0, 128, 128);
+    const glowTexture = new THREE.CanvasTexture(glowCanvas);
+
+    const glowMaterial = new THREE.SpriteMaterial({
+      map: glowTexture,
+      color: currentColor,
+      transparent: true,
+      opacity: 0.72,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const glowSprite = new THREE.Sprite(glowMaterial);
+    glowSprite.scale.set(220, 220, 1);
+    glowSprite.position.set(0, 0, -25);
+    scene.add(glowSprite);
+
+    const coreMaterial = new THREE.SpriteMaterial({
+      map: glowTexture,
+      color: currentColor,
+      transparent: true,
+      opacity: 0.45,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const coreSprite = new THREE.Sprite(coreMaterial);
+    coreSprite.scale.set(130, 130, 1);
+    coreSprite.position.set(0, 0, -10);
+    scene.add(coreSprite);
 
     const clock = new THREE.Clock();
     let animId: number;
@@ -401,13 +441,24 @@ export const Orb: React.FC<OrbProps> = ({
           pos[idx + 1] = by * pulse;
           pos[idx + 2] = bz * pulse;
         } else {
-          // Idle calm drift
-          const wave = Math.sin(elapsedTime * 0.8 + bx * 0.02) * 2.5;
-          pos[idx] = bx + wave;
-          pos[idx + 1] = by + Math.cos(elapsedTime * 0.8 + by * 0.02) * 2.5;
-          pos[idx + 2] = bz + Math.sin(elapsedTime * 0.5 + bz * 0.02) * 2.0;
+          // Idle ±5% radial breathing cycle + subtle shimmer drift
+          const breathe = 1.0 + 0.05 * Math.sin(elapsedTime * 1.4);
+          const wave = Math.sin(elapsedTime * 0.9 + bx * 0.03) * 2.2;
+          pos[idx] = bx * breathe + wave;
+          pos[idx + 1] = by * breathe + Math.cos(elapsedTime * 0.9 + by * 0.03) * 2.2;
+          pos[idx + 2] = bz * breathe + Math.sin(elapsedTime * 0.6 + bz * 0.03) * 1.8;
         }
       }
+
+      // Sync additive halo & core glow sprites with breathing cycle and active state color
+      const haloPulse = 1.0 + 0.06 * Math.sin(elapsedTime * 1.4) + ampMod * 0.25;
+      glowMaterial.color.copy(currentColor);
+      glowMaterial.opacity = Math.min(0.95, 0.58 * currentBrightness + ampMod * 0.25);
+      glowSprite.scale.set(225 * haloPulse, 225 * haloPulse, 1);
+
+      coreMaterial.color.copy(currentColor);
+      coreMaterial.opacity = Math.min(0.85, 0.38 * currentBrightness + ampMod * 0.2);
+      coreSprite.scale.set(132 * haloPulse, 132 * haloPulse, 1);
 
       geometry.attributes.position.needsUpdate = true;
       particleSystem.rotation.y += delta * 0.15 * currentSpeed;
@@ -468,6 +519,7 @@ export const Orb: React.FC<OrbProps> = ({
               width: '100%',
               height: 180,
               cursor: onClickOrb ? 'pointer' : 'default',
+              background: `radial-gradient(circle at center, ${stateColor}33 0%, transparent 64%)`,
               borderRadius: 'var(--phenom-radius-card, 12px)',
               outline: state === 'voice_not_recognized' ? '2px solid #FF3B5C' : undefined,
               transition: 'transform var(--phenom-dur-state, 400ms) var(--phenom-ease-enter)',

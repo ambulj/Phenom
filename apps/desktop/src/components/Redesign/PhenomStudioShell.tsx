@@ -124,6 +124,16 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
   const [isShortcutsOpen, setIsShortcutsOpen] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [highContrastFocus, setHighContrastFocus] = useState<boolean>(false);
+  const [isCompactHeader, setIsCompactHeader] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth < 1280 : false
+  );
+  const [isHeaderOverflowOpen, setIsHeaderOverflowOpen] = useState<boolean>(false);
+
+  useEffect(() => {
+    const onResize = () => setIsCompactHeader(window.innerWidth < 1280);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   const cycleDensity = () => {
     setChatDensity((prev) =>
@@ -481,8 +491,8 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
         header={
           <LayoutHeader padding={4}>
             <VStack gap={2}>
-              <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap" style={{ width: '100%' }}>
-                <HStack vAlign="center" gap={2}>
+              <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap" style={{ width: '100%', minWidth: 0 }}>
+                <HStack vAlign="center" gap={2} style={{ flexShrink: 0 }}>
                   <StatusDot
                     variant={isConnected ? 'success' : 'warning'}
                     label={isConnected ? 'ONLINE' : 'OFFLINE'}
@@ -496,7 +506,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                   )}
                 </HStack>
 
-                <HStack vAlign="center" gap={2} wrap="wrap">
+                <HStack vAlign="center" gap={2} wrap="wrap" style={{ minWidth: 0, position: 'relative' }}>
                   <ActiveModelIndicator
                     externalEvent={modelExternalEvent}
                     sendMessage={sendWsMessage}
@@ -509,33 +519,110 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                       onClick={() => setOrbPinnedOpen((prev) => !prev)}
                     />
                   )}
-                  <Button
-                    label={`Density: ${chatDensity}`}
-                    variant="ghost"
-                    size="sm"
-                    onClick={cycleDensity}
-                  />
                   <Button label="Studio" variant="secondary" size="sm" onClick={onToggleVoiceStudio} />
                   <Button label="DAG" variant="secondary" size="sm" onClick={onToggleGoalDAG} />
-                  <Button label={audioFxMuted ? 'FX Off' : 'FX On'} variant="secondary" size="sm" onClick={onToggleAudioFx} />
-                  <Button label="Palette" variant="secondary" size="sm" onClick={() => setIsPaletteOpen(true)} />
                   <Button label="Settings" variant="ghost" size="sm" onClick={() => onSelectPanel(activePanel === 'settings' ? null : 'settings')} />
-                  <Button
-                    label={splitTelemetry ? 'Hide Telemetry' : 'Telemetry'}
-                    variant="secondary"
-                    size="sm"
-                    onClick={() => setSplitTelemetry((prev) => !prev)}
-                  />
-                  <Button
-                    label={showWidgetBoard ? 'Hide Widgets' : 'Widgets'}
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => setShowWidgetBoard((prev) => !prev)}
-                  />
+
+                  {!isCompactHeader ? (
+                    <>
+                      <Button
+                        label={`Density: ${chatDensity}`}
+                        variant="ghost"
+                        size="sm"
+                        onClick={cycleDensity}
+                      />
+                      <Button label={audioFxMuted ? 'FX Off' : 'FX On'} variant="secondary" size="sm" onClick={onToggleAudioFx} />
+                      <Button label="Palette" variant="secondary" size="sm" onClick={() => setIsPaletteOpen(true)} />
+                      <Button
+                        label={splitTelemetry ? 'Hide Telemetry' : 'Telemetry'}
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setSplitTelemetry((prev) => !prev)}
+                      />
+                      <Button
+                        label={showWidgetBoard ? 'Hide Widgets' : 'Widgets'}
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => setShowWidgetBoard((prev) => !prev)}
+                      />
+                    </>
+                  ) : (
+                    <div style={{ position: 'relative' }}>
+                      <Button
+                        label="..."
+                        aria-label="More header actions"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => setIsHeaderOverflowOpen((prev) => !prev)}
+                      />
+                      {isHeaderOverflowOpen && (
+                        <Card
+                          padding={2}
+                          style={{
+                            position: 'absolute',
+                            top: 'calc(100% + 6px)',
+                            right: 0,
+                            zIndex: 350,
+                            minWidth: 180,
+                          }}
+                        >
+                          <VStack gap={1}>
+                            <Button
+                              label={`Density: ${chatDensity}`}
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                cycleDensity();
+                                setIsHeaderOverflowOpen(false);
+                              }}
+                            />
+                            <Button
+                              label={audioFxMuted ? 'FX Off' : 'FX On'}
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                onToggleAudioFx();
+                                setIsHeaderOverflowOpen(false);
+                              }}
+                            />
+                            <Button
+                              label="Palette"
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setIsPaletteOpen(true);
+                                setIsHeaderOverflowOpen(false);
+                              }}
+                            />
+                            <Button
+                              label={splitTelemetry ? 'Hide Telemetry' : 'Telemetry'}
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setSplitTelemetry((prev) => !prev);
+                                setIsHeaderOverflowOpen(false);
+                              }}
+                            />
+                            <Button
+                              label={showWidgetBoard ? 'Hide Widgets' : 'Widgets'}
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                setShowWidgetBoard((prev) => !prev);
+                                setIsHeaderOverflowOpen(false);
+                              }}
+                            />
+                          </VStack>
+                        </Card>
+                      )}
+                    </div>
+                  )}
+
                   <Button
                     label={isHalted ? 'Resume' : 'Halt'}
                     variant={isHalted ? 'primary' : 'destructive'}
                     size="sm"
+                    style={{ flexShrink: 0 }}
                     onClick={isHalted ? onResume : onTriggerKillswitch}
                   />
                 </HStack>
