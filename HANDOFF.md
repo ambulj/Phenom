@@ -1,5 +1,23 @@
 # HANDOFF.md
 
+## Next: Post-UI-Redesign Feature Backlog (Not Yet Approved)
+Per `AGENTS.md` Rule 12, features below are recorded as the scoped "Next" backlog and are **not** built until a single tier is approved as its own phase:
+- **Tier A (Recommended Next Phase — High value, low complexity, no new safety surface)**:
+  1. Privacy ledger (Tier 0 read-only view of router decisions)
+  2. Approval analytics (Tier 1 suggestion heuristic + UI)
+  3. Weekly digest note (Sunday markdown summary extending nightly journal, Tier 0)
+  4. "Did you mean to..." follow-ups (Tier 0 nudge on abandoned tasks)
+  5. Confidence meter on answers/actions (router/orchestrator confidence + auto-downgrade to ask-first)
+  6. Visible reasoning trace (Tier 0 collapsible live thought stream)
+  7. Rewind view (Tier 0 action log timeline scrubber)
+  8. Future-self conditional reminders (Tier 1 scheduler trigger)
+  9. Stats/uptime view (cosmetic)
+  10. Seasonal/contextual greeting tone (personality polish)
+- **Tier B (Build Second)**: Items 11–24 (Relationship graph view, "Ask my past self", Commute nudge, Package tracking, Self-critique pass, PR review assistant, Local changelog/commit-message generator, Dependency health check, Deadline risk score, Citation manager, Consolidated Mission Control swarm board, Agent tone cues, "While you were out" digest, Multi-step voice correction).
+- **Tier C (Scope Carefully & Confirm Safety Rules First)**: Items 25–34 (Pre-fetching #25 and Ghost cursor preview #26 explicitly flagged for `AGENTS.md` Rule 13 safety review before any build).
+
+---
+
 ## UI/UX Redesign: "Holographic Command Deck" v2 (Deliverables 1–7)
 - **Branch**: `main`
 - **Date**: December 5, 2026
