@@ -1,5 +1,20 @@
 # HANDOFF.md
 
+## Phase Tier C: Anticipatory Prep, Ghost Cursor Preview & Adaptive Deck (Items 25–34)
+- **Branch**: `main`
+- **Date**: December 5, 2026
+- **Status**: **COMPLETE & VERIFIED — 17/17 PYTEST PASSED IN 24.07s, `npm run build` CLEAN (`13.59s`, `0` TS ERRORS)**
+- **Safety Invariants (`SAFETY.md` Section 167, dedicated commit `71e588f`)**:
+  - **#25 Pre-fetching**: Strictly Tier 0 read-only (`tier == 0` enforced; `tier > 0` rejected with HTTP 400).
+  - **#26 Ghost cursor preview**: Strictly `auto_dismiss = False` with explicit `Confirm` / `Cancel` resolution.
+  - **#30/#31 Focus density**: Biometric-free (typing cadence + app-switch rate only; zero camera/eye-tracking).
+- **Implemented Items**:
+  - Backend endpoints in [tier_c_features.py](file:///c:/Phenom/services/backend/telemetry/tier_c_features.py) and [main.py](file:///c:/Phenom/services/backend/main.py) (`/api/tier-c/prefetch`, `/api/tier-c/ghost-cursor/preview`, `/api/tier-c/ghost-cursor/{id}/resolve`, `/api/tier-c/displays`, `/api/tier-c/audio-profile`, `/api/tier-c/ar-annotations`, `/api/tier-c/focus-density`, `/api/tier-c/globe-telemetry`, `/api/tier-c/voice-sketch`).
+  - UI controls in [TierCControlsTab.tsx](file:///c:/Phenom/apps/desktop/src/components/panels/TierCControlsTab.tsx) (including Full HUD Mode toggle in [tokens.css](file:///c:/Phenom/apps/desktop/src/styles/tokens.css)).
+- **Verification Evidence**:
+  - `.\.venv-clean\Scripts\python.exe -m pytest services/backend/tests/test_tier_a_insights.py services/backend/tests/test_tier_b_features.py services/backend/tests/test_tier_c_features.py services/backend/tests/test_ui_e2e_playwright.py services/backend/tests/test_phase69_04_security_and_a11y.py -v`: `17 passed in 24.07s`.
+  - `npm run build --prefix apps/desktop`: `tsc && vite build` exited `0`, `✓ 5492 modules transformed`, `✓ built in 13.59s`.
+
 ## Phase Tier B: Workspace Ops, Knowledge & Consolidated Mission Control (Items 11–24)
 - **Branch**: `main`
 - **Date**: December 5, 2026

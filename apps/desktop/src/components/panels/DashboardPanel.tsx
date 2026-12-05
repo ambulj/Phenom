@@ -16,6 +16,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { TierAInsightsTab } from './TierAInsightsTab';
 import { TierBWorkspaceTab } from './TierBWorkspaceTab';
+import { TierCControlsTab } from './TierCControlsTab';
 
 interface DashboardPanelProps {
   onClose: () => void;
@@ -143,6 +144,7 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
 
         <TierAInsightsTab />
         <TierBWorkspaceTab />
+        <TierCControlsTab />
       </VStack>
     </VStack>
   );

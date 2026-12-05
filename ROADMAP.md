@@ -4,6 +4,17 @@ In strict adherence to project rules, an item in this checklist is marked comple
 
 ---
 
+## Phase Tier C: Anticipatory Prep, Ghost Cursor Preview & Adaptive Deck (Items 25–34)
+
+### [x] Tier C Features (Tier 0-Only Pre-Fetch, Non-Auto-Dismiss Ghost Cursor Preview, Multi-Monitor, Room Audio, AR Annotations, Biometric-Free Focus Density, Globe Telemetry, Voice-to-Visual Sketch, Full HUD Mode)
+- **Status:** COMPLETE & VERIFIED
+- **Key Files:** [SAFETY.md](file:///c:/Phenom/SAFETY.md), [tier_c_features.py](file:///c:/Phenom/services/backend/telemetry/tier_c_features.py), [main.py](file:///c:/Phenom/services/backend/main.py), [TierCControlsTab.tsx](file:///c:/Phenom/apps/desktop/src/components/panels/TierCControlsTab.tsx), [DashboardPanel.tsx](file:///c:/Phenom/apps/desktop/src/components/panels/DashboardPanel.tsx), [tokens.css](file:///c:/Phenom/apps/desktop/src/styles/tokens.css), [test_tier_c_features.py](file:///c:/Phenom/services/backend/tests/test_tier_c_features.py)
+- **Evidence Attached:**
+  - `.\.venv-clean\Scripts\python.exe -m pytest services/backend/tests/test_tier_a_insights.py services/backend/tests/test_tier_b_features.py services/backend/tests/test_tier_c_features.py services/backend/tests/test_ui_e2e_playwright.py services/backend/tests/test_phase69_04_security_and_a11y.py -v`: `17 passed in 24.07s`.
+  - `npm run build --prefix apps/desktop`: `tsc && vite build` exited `0`, `✓ 5492 modules transformed`, `✓ built in 13.59s`.
+
+---
+
 ## Phase Tier B: Workspace Ops, Knowledge & Consolidated Mission Control (Items 11–24)
 
 ### [x] Tier B Features (Graph, Past Self, Commute, Package Tracking, Self-Critique, PR Review, Commit Gen, Deps Health, Deadline Risk, Citations, Consolidated Mission Control, Agent Tone Cues, While You Were Out, Voice Correction)
