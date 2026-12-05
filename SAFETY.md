@@ -5784,3 +5784,15 @@ All 12 voice cloning, prosodic acting, and voice morphing tools are formally reg
 4. **Full 710-Tool Safety Audit (`scripts/safety_audit_phase7.py`, Phase 7-07)**:
    - Static scan across 200 files in `services/backend/tools/`: 0 raw `os.remove`, `os.unlink`, or `shutil.rmtree` calls.
    - Live `ToolRegistry` audit: 710 registered tools (`406` Tier 0, `281` Tier 1, `14` Tier 2, `9` Tier 3, `0` OTHER), `0` missing Pydantic `args_schema`, and Guardian `trigger()` verified at `2.058 ms` (`< 25 ms` SLA).
+
+---
+
+## 167. Tier C Anticipatory Pre-Fetching & Ghost Cursor Preview Invariants
+1. **Tier 0-Only Speculative Pre-Fetching (#25)**:
+   - Speculative or anticipatory pre-fetching MUST remain strictly **Tier 0 (read-only)** (`tier == 0`). Any request or action with `tier > 0` or external side effects MUST be rejected before queueing.
+   - Pre-fetched data never mutates files, databases, external APIs, or UI state outside its read-only cache.
+2. **Non-Auto-Dismiss Ghost Cursor Preview (#26, AGENTS.md Rule 13)**:
+   - Ghost cursor previews render the proposed click/drag path visually before execution and MUST set `auto_dismiss = False`.
+   - Previews MUST NEVER auto-approve, auto-execute, or dismiss on a timer; execution requires explicit user confirmation (`confirm` / `cancel`).
+3. **Biometric-Free Focus Detection (#30, #31)**:
+   - Focus/cognitive-load density adaptation uses only local typing cadence and app-switch rate metadata — **zero** camera, eye-tracking, or biometric capture.
