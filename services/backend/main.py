@@ -5769,6 +5769,101 @@ async def cancel_mission(payload: Dict[str, Any]):
     return {"status": "ok", "mission_id": mission_id, "state": "cancelled"}
 
 
+# ============================================================================
+# Post-UI-Redesign Tier A Insights & Telemetry Endpoints
+# ============================================================================
+
+from services.backend.telemetry.tier_a_insights import (
+    ConditionalReminderCreate,
+    add_conditional_reminder,
+    evaluate_conditional_reminders,
+    evaluate_confidence,
+    generate_weekly_digest,
+    get_approval_analytics,
+    get_contextual_greeting,
+    get_follow_up_nudges,
+    get_privacy_ledger,
+    get_reasoning_trace,
+    get_rewind_timeline,
+    get_system_stats,
+    list_conditional_reminders,
+    record_reasoning_step,
+)
+
+
+@app.get("/api/insights/privacy-ledger", dependencies=[Depends(verify_session_token)])
+async def insights_privacy_ledger(limit: int = 50):
+    return get_privacy_ledger(limit=limit).model_dump()
+
+
+@app.get("/api/insights/approval-analytics", dependencies=[Depends(verify_session_token)])
+async def insights_approval_analytics():
+    return get_approval_analytics().model_dump()
+
+
+@app.get("/api/insights/weekly-digest", dependencies=[Depends(verify_session_token)])
+async def insights_weekly_digest():
+    return generate_weekly_digest().model_dump()
+
+
+@app.get("/api/insights/follow-ups", dependencies=[Depends(verify_session_token)])
+async def insights_follow_ups(limit: int = 5):
+    return {"nudges": [n.model_dump() for n in get_follow_up_nudges(limit=limit)]}
+
+
+@app.get("/api/insights/confidence", dependencies=[Depends(verify_session_token)])
+async def insights_confidence(score: float = 0.85, action: str = "action"):
+    return evaluate_confidence(score=score, action_name=action).model_dump()
+
+
+@app.get("/api/insights/reasoning-trace", dependencies=[Depends(verify_session_token)])
+async def insights_reasoning_trace(limit: int = 20):
+    return {"steps": [s.model_dump() for s in get_reasoning_trace(limit=limit)]}
+
+
+@app.post("/api/insights/reasoning-trace", dependencies=[Depends(verify_session_token)])
+async def insights_add_reasoning_step(payload: Dict[str, Any]):
+    step = record_reasoning_step(
+        stage=str(payload.get("stage") or "planner"),
+        summary=str(payload.get("summary") or "Evaluating next step"),
+        confidence=float(payload.get("confidence", 0.85)),
+    )
+    return step.model_dump()
+
+
+@app.get("/api/insights/rewind", dependencies=[Depends(verify_session_token)])
+async def insights_rewind(limit: int = 40):
+    return {"timeline": [t.model_dump() for t in get_rewind_timeline(limit=limit)]}
+
+
+@app.get("/api/insights/reminders", dependencies=[Depends(verify_session_token)])
+async def insights_list_reminders():
+    return {"reminders": [r.model_dump() for r in list_conditional_reminders()]}
+
+
+@app.post("/api/insights/reminders", dependencies=[Depends(verify_session_token)])
+async def insights_create_reminder(payload: ConditionalReminderCreate):
+    reminder = add_conditional_reminder(payload)
+    return reminder.model_dump()
+
+
+@app.post("/api/insights/reminders/evaluate", dependencies=[Depends(verify_session_token)])
+async def insights_evaluate_reminders(payload: Dict[str, Any]):
+    matched = evaluate_conditional_reminders(str(payload.get("context") or ""))
+    return {"matched": [m.model_dump() for m in matched]}
+
+
+@app.get("/api/insights/stats", dependencies=[Depends(verify_session_token)])
+async def insights_stats():
+    return get_system_stats().model_dump()
+
+
+@app.get("/api/insights/greeting", dependencies=[Depends(verify_session_token)])
+async def insights_greeting(lang: str = "en"):
+    return get_contextual_greeting(lang=lang).model_dump()
+
+
+
 
 
 
