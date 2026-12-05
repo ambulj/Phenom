@@ -1,5 +1,19 @@
 # HANDOFF.md
 
+## Phase Tier B: Workspace Ops, Knowledge & Consolidated Mission Control (Items 11–24)
+- **Branch**: `main`
+- **Date**: December 5, 2026
+- **Status**: **COMPLETE & VERIFIED — 13/13 PYTEST PASSED IN 32.05s, `npm run build` CLEAN (`17.44s`, `0` TS ERRORS)**
+- **Implemented Items**:
+  - **Relationship graph & "Ask my past self"** (`GET /api/tier-b/graph`, `GET /api/tier-b/past-self`) in [tier_b_features.py](file:///c:/Phenom/services/backend/telemetry/tier_b_features.py) and [TierBWorkspaceTab.tsx](file:///c:/Phenom/apps/desktop/src/components/panels/TierBWorkspaceTab.tsx).
+  - **Commute nudge, Package tracking, Deadline risk & "While you were out"** (`GET /api/tier-b/commute`, `POST /api/tier-b/package-track`, `GET /api/tier-b/deadline-risk`, `GET /api/tier-b/while-you-were-out`).
+  - **Self-critique, PR review, Commit-message generator, Dependency health & Citations** (`POST /api/tier-b/self-critique`, `POST /api/tier-b/pr-review`, `POST /api/tier-b/commit-message`, `GET /api/tier-b/deps-health`, `POST /api/tier-b/citations`).
+  - **Consolidated Mission Control & Agent Tone Cues** (`SwarmVisualizerPanel.tsx` upgraded to `"Mission Control & Swarm Board"` with `[SYS-OP]`, `[CODE]`, `[VERIFY]`, `[RESEARCH]` cues — zero duplicate HUDs added).
+  - **Multi-step voice correction parser** (`POST /api/tier-b/voice-correction`).
+- **Verification Evidence**:
+  - `.\.venv-clean\Scripts\python.exe -m pytest services/backend/tests/test_tier_a_insights.py services/backend/tests/test_tier_b_features.py services/backend/tests/test_ui_e2e_playwright.py services/backend/tests/test_phase69_04_security_and_a11y.py -v`: `13 passed in 32.05s`.
+  - `npm run build --prefix apps/desktop`: `tsc && vite build` exited `0`, `✓ 5491 modules transformed`, `✓ built in 17.44s`.
+
 ## Phase Tier A: Insights, Telemetry & Quality-of-Life (Items 1–10)
 - **Branch**: `main`
 - **Date**: December 5, 2026

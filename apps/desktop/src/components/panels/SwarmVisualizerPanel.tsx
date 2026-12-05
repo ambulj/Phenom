@@ -76,12 +76,25 @@ export const SwarmVisualizerPanel: React.FC<SwarmVisualizerPanelProps> = ({
     return 'neutral';
   };
 
+  const roleCue = (role: SwarmAgentNode['role']) => {
+    switch (role) {
+      case 'architect':
+        return { tag: 'SYS-OP', prefix: 'Runtime telemetry:' };
+      case 'coder':
+        return { tag: 'CODE', prefix: 'Patching cleanly:' };
+      case 'security_auditor':
+        return { tag: 'VERIFY', prefix: 'Checking invariants:' };
+      default:
+        return { tag: 'RESEARCH', prefix: 'Digging through context:' };
+    }
+  };
+
   return (
     <VStack gap={3} style={{ height: '100%' }}>
       <HStack hAlign="between" vAlign="center" gap={2}>
         <HStack vAlign="center" gap={2}>
           <Icon icon={CpuChipIcon} size="md" />
-          <Heading level={3}>Swarm Visualizer</Heading>
+          <Heading level={3}>Mission Control & Swarm Board</Heading>
           <Badge label={isPaused ? 'PAUSED' : 'ACTIVE'} variant={isPaused ? 'orange' : 'green'} />
         </HStack>
 
@@ -145,27 +158,31 @@ export const SwarmVisualizerPanel: React.FC<SwarmVisualizerPanelProps> = ({
       </Card>
 
       <VStack gap={2} style={{ flex: 1, overflowY: 'auto' }}>
-        {agents.map((agent) => (
-          <Card key={agent.role} variant="muted" padding={3}>
-            <HStack hAlign="between" vAlign="center" gap={2}>
-              <VStack gap={1}>
-                <HStack vAlign="center" gap={2}>
-                  <StatusDot variant={dotVariant(agent.status)} label={agent.status} />
-                  <Text weight="semibold" size="sm">{agent.displayName}</Text>
+        {agents.map((agent) => {
+          const cue = roleCue(agent.role);
+          return (
+            <Card key={agent.role} variant="muted" padding={3}>
+              <HStack hAlign="between" vAlign="center" gap={2}>
+                <VStack gap={1}>
+                  <HStack vAlign="center" gap={2}>
+                    <StatusDot variant={dotVariant(agent.status)} label={agent.status} />
+                    <Text weight="semibold" size="sm">{agent.displayName}</Text>
+                    <Badge label={cue.tag} variant="cyan" />
+                  </HStack>
+                  {agent.activeTask && (
+                    <Text size="sm" color="secondary">{cue.prefix} {agent.activeTask}</Text>
+                  )}
+                </VStack>
+                <HStack gap={2} vAlign="center">
+                  {typeof agent.bidFitness === 'number' && (
+                    <Badge label={`Fit ${(agent.bidFitness * 100).toFixed(0)}%`} variant="neutral" />
+                  )}
+                  <Badge label={agent.status.toUpperCase()} variant={statusVariant(agent.status)} />
                 </HStack>
-                {agent.activeTask && (
-                  <Text size="sm" color="secondary">{agent.activeTask}</Text>
-                )}
-              </VStack>
-              <HStack gap={1.5} vAlign="center">
-                {typeof agent.bidFitness === 'number' && (
-                  <Badge label={`Fit ${(agent.bidFitness * 100).toFixed(0)}%`} variant="neutral" />
-                )}
-                <Badge label={agent.status.toUpperCase()} variant={statusVariant(agent.status)} />
               </HStack>
-            </HStack>
-          </Card>
-        ))}
+            </Card>
+          );
+        })}
       </VStack>
     </VStack>
   );

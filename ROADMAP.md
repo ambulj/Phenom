@@ -4,6 +4,17 @@ In strict adherence to project rules, an item in this checklist is marked comple
 
 ---
 
+## Phase Tier B: Workspace Ops, Knowledge & Consolidated Mission Control (Items 11–24)
+
+### [x] Tier B Features (Graph, Past Self, Commute, Package Tracking, Self-Critique, PR Review, Commit Gen, Deps Health, Deadline Risk, Citations, Consolidated Mission Control, Agent Tone Cues, While You Were Out, Voice Correction)
+- **Status:** COMPLETE & VERIFIED
+- **Key Files:** [tier_b_features.py](file:///c:/Phenom/services/backend/telemetry/tier_b_features.py), [main.py](file:///c:/Phenom/services/backend/main.py), [SwarmVisualizerPanel.tsx](file:///c:/Phenom/apps/desktop/src/components/panels/SwarmVisualizerPanel.tsx), [TierBWorkspaceTab.tsx](file:///c:/Phenom/apps/desktop/src/components/panels/TierBWorkspaceTab.tsx), [DashboardPanel.tsx](file:///c:/Phenom/apps/desktop/src/components/panels/DashboardPanel.tsx), [test_tier_b_features.py](file:///c:/Phenom/services/backend/tests/test_tier_b_features.py)
+- **Evidence Attached:**
+  - `.\.venv-clean\Scripts\python.exe -m pytest services/backend/tests/test_tier_a_insights.py services/backend/tests/test_tier_b_features.py services/backend/tests/test_ui_e2e_playwright.py services/backend/tests/test_phase69_04_security_and_a11y.py -v`: `13 passed in 32.05s`.
+  - `npm run build --prefix apps/desktop`: `tsc && vite build` exited `0`, `✓ 5491 modules transformed`, `✓ built in 17.44s`.
+
+---
+
 ## Phase Tier A: Insights, Telemetry & Quality-of-Life (Items 1–10)
 
 ### [x] Tier A Features (Privacy Ledger, Approval Analytics, Weekly Digest, Follow-ups, Confidence Meter, Reasoning Trace, Rewind, Conditional Reminders, Uptime Stats, Contextual Greeting)

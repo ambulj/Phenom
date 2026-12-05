@@ -15,6 +15,7 @@ import {
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
 import { TierAInsightsTab } from './TierAInsightsTab';
+import { TierBWorkspaceTab } from './TierBWorkspaceTab';
 
 interface DashboardPanelProps {
   onClose: () => void;
@@ -141,6 +142,7 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
         )}
 
         <TierAInsightsTab />
+        <TierBWorkspaceTab />
       </VStack>
     </VStack>
   );
