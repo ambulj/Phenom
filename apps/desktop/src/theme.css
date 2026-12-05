@@ -147,3 +147,20 @@ img, video, canvas, svg {
   --phenom-biome-bg: rgba(24, 8, 12, 0.95);
 }
 
+/* Phase 75: Astryx Dialog centering & Accessibility toggles */
+dialog[open] {
+  margin: auto;
+}
+
+[data-high-contrast-focus="true"] *:focus-visible {
+  outline: 2px solid #00e5ff !important;
+  outline-offset: 2px !important;
+}
+
+[data-reduced-motion="true"] *,
+[data-reduced-motion="true"] *::before,
+[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  transition-duration: 0.01ms !important;
+}
+

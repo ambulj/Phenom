@@ -17,6 +17,9 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { StatusDot } from '@astryxdesign/core/StatusDot';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { Drawer } from '@astryxdesign/core/Drawer';
+import { Dialog, DialogHeader } from '@astryxdesign/core/Dialog';
+import { Kbd } from '@astryxdesign/core/Kbd';
+import { Switch } from '@astryxdesign/core/Switch';
 import { CommandPalette } from '@astryxdesign/core/CommandPalette';
 import {
   SparklesIcon,
@@ -35,7 +38,7 @@ import {
 } from '@heroicons/react/24/outline';
 
 import { Orb, OrbQualityLevel } from '../Orb';
-import { ChatBox, ChatMessage } from '../ChatBox';
+import { ChatBox, ChatDensity, ChatMessage } from '../ChatBox';
 import { ActiveModelIndicator } from '../CyberHUD/ActiveModelIndicator';
 import { SystemSentinelStrip } from '../CyberHUD/SystemSentinelStrip';
 import { OrbState } from '../../types/protocol';
@@ -110,6 +113,22 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
 }) => {
   const [splitTelemetry, setSplitTelemetry] = useState<boolean>(false);
   const [isPaletteOpen, setIsPaletteOpen] = useState<boolean>(false);
+  const [chatDensity, setChatDensity] = useState<ChatDensity>('balanced');
+  const [orbPinnedOpen, setOrbPinnedOpen] = useState<boolean>(false);
+  const [isShortcutsOpen, setIsShortcutsOpen] = useState<boolean>(false);
+  const [reducedMotion, setReducedMotion] = useState<boolean>(false);
+  const [highContrastFocus, setHighContrastFocus] = useState<boolean>(false);
+
+  const cycleDensity = () => {
+    setChatDensity((prev) =>
+      prev === 'compact' ? 'balanced' : prev === 'balanced' ? 'spacious' : 'compact'
+    );
+  };
+
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-reduced-motion', reducedMotion);
+    document.documentElement.toggleAttribute('data-high-contrast-focus', highContrastFocus);
+  }, [reducedMotion, highContrastFocus]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -174,6 +193,20 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
         description: 'View memory, vault, and diagnostics overview',
         group: 'Inspectors',
         run: () => onSelectPanel('dashboard'),
+      },
+      {
+        id: 'cycle-density',
+        label: `Cycle Chat Density (Current: ${chatDensity})`,
+        description: 'Switch between compact, balanced, and spacious transcript density',
+        group: 'Workspace',
+        run: cycleDensity,
+      },
+      {
+        id: 'open-shortcuts',
+        label: 'Keyboard Shortcuts & Accessibility',
+        description: 'View hotkey cheatsheet, reduced motion, and high-contrast focus toggles',
+        group: 'Workspace',
+        run: () => setIsShortcutsOpen(true),
       },
       {
         id: 'guardian-toggle',
@@ -355,6 +388,16 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                 onSelectPanel(activePanel === 'settings' ? null : 'settings');
               }}
             />
+            <SideNavItem
+              label="Shortcuts & A11y"
+              icon={BoltIcon}
+              href="#"
+              isSelected={isShortcutsOpen}
+              onClick={(e) => {
+                e.preventDefault();
+                setIsShortcutsOpen(true);
+              }}
+            />
           </SideNavSection>
         </SideNav>
       }
@@ -384,6 +427,20 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                     externalEvent={modelExternalEvent}
                     sendMessage={sendWsMessage}
                   />
+                  {messages.length > 0 && !splitTelemetry && (
+                    <Button
+                      label={orbPinnedOpen ? `Hide Orb (${orbState.toUpperCase()})` : `Orb: ${orbState.toUpperCase()}`}
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setOrbPinnedOpen((prev) => !prev)}
+                    />
+                  )}
+                  <Button
+                    label={`Density: ${chatDensity}`}
+                    variant="ghost"
+                    size="sm"
+                    onClick={cycleDensity}
+                  />
                   <Button label="Studio" variant="secondary" size="sm" onClick={onToggleVoiceStudio} />
                   <Button label="DAG" variant="secondary" size="sm" onClick={onToggleGoalDAG} />
                   <Button label={audioFxMuted ? 'FX Off' : 'FX On'} variant="secondary" size="sm" onClick={onToggleAudioFx} />
@@ -411,13 +468,13 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
             <HStack gap={4} vAlign="stretch" style={{ height: '100%', minHeight: 0 }}>
               <StackItem style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', height: '100%' }}>
                 <VStack gap={3} style={{ height: '100%', minHeight: 0, maxWidth: 900, width: '100%', marginInline: 'auto' }}>
-                  {!splitTelemetry && (
+                  {!splitTelemetry && (messages.length === 0 || orbPinnedOpen) && (
                     <Card variant="muted" padding={2}>
                       <Orb
                         state={orbState}
                         isShrunk={messages.length > 0}
                         amplitude={amplitude}
-                        qualityLevel={orbQuality}
+                        qualityLevel={reducedMotion ? 'low' : orbQuality}
                         embedded
                       />
                     </Card>
@@ -433,6 +490,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                     isStreaming={isStreaming}
                     isShrunk={splitTelemetry || activePanel !== null}
                     messages={messages}
+                    density={chatDensity}
                     embedded
                   />
                 </VStack>
@@ -499,6 +557,50 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
           {renderPanelContent(activePanel)}
         </Drawer>
       )}
+
+      <Dialog
+        isOpen={isShortcutsOpen}
+        onOpenChange={setIsShortcutsOpen}
+        width={480}
+        padding={5}
+      >
+        <VStack gap={4}>
+          <DialogHeader title="Keyboard Shortcuts & Accessibility" />
+          <VStack gap={2}>
+            <HStack hAlign="between" vAlign="center">
+              <Text size="sm">Open Command Palette</Text>
+              <Kbd keys="Ctrl+K" />
+            </HStack>
+            <HStack hAlign="between" vAlign="center">
+              <Text size="sm">Spotlight Search</Text>
+              <Kbd keys="Alt+Space" />
+            </HStack>
+            <HStack hAlign="between" vAlign="center">
+              <Text size="sm">Close Active Drawer / Modal</Text>
+              <Kbd keys="Esc" />
+            </HStack>
+            <HStack hAlign="between" vAlign="center">
+              <Text size="sm">Send Chat Message</Text>
+              <Kbd keys="Enter" />
+            </HStack>
+          </VStack>
+          <Divider />
+          <VStack gap={3}>
+            <Switch
+              label="Reduced Motion (Cap Orb LOD)"
+              description="Lowers 3D particle density and disables unnecessary transitions"
+              value={reducedMotion}
+              onChange={setReducedMotion}
+            />
+            <Switch
+              label="High-Contrast Focus Rings"
+              description="Emphasizes keyboard focus outlines across all controls"
+              value={highContrastFocus}
+              onChange={setHighContrastFocus}
+            />
+          </VStack>
+        </VStack>
+      </Dialog>
     </AppShell>
   );
 };
