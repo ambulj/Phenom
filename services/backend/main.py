@@ -5946,6 +5946,94 @@ async def tier_b_voice_correction(payload: Dict[str, Any]):
     return parse_voice_correction(str(payload.get("transcript") or "")).model_dump()
 
 
+# ============================================================================
+# Post-UI-Redesign Tier C Endpoints (Items 25-34)
+# ============================================================================
+
+from services.backend.telemetry.tier_c_features import (
+    ARAnnotationRequest,
+    FocusSignalInput,
+    GhostCursorPreviewRequest,
+    PrefetchRequest,
+    create_ar_annotation,
+    create_ghost_cursor_preview,
+    generate_voice_sketch,
+    get_audio_profile,
+    get_display_targets,
+    get_globe_telemetry,
+    infer_focus_and_density,
+    list_prefetch_cache,
+    queue_prefetch,
+    resolve_ghost_cursor_preview,
+    set_audio_profile,
+)
+
+
+@app.post("/api/tier-c/prefetch", dependencies=[Depends(verify_session_token)])
+async def tier_c_prefetch(payload: PrefetchRequest):
+    try:
+        return queue_prefetch(payload).model_dump()
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc))
+
+
+@app.get("/api/tier-c/prefetch", dependencies=[Depends(verify_session_token)])
+async def tier_c_list_prefetch():
+    return {"entries": [e.model_dump() for e in list_prefetch_cache()]}
+
+
+@app.post("/api/tier-c/ghost-cursor/preview", dependencies=[Depends(verify_session_token)])
+async def tier_c_ghost_preview(payload: GhostCursorPreviewRequest):
+    return create_ghost_cursor_preview(payload).model_dump()
+
+
+@app.post("/api/tier-c/ghost-cursor/{preview_id}/resolve", dependencies=[Depends(verify_session_token)])
+async def tier_c_ghost_resolve(preview_id: str, payload: Dict[str, Any]):
+    try:
+        return resolve_ghost_cursor_preview(preview_id, bool(payload.get("approve", False))).model_dump()
+    except KeyError:
+        raise HTTPException(status_code=404, detail="Ghost cursor preview not found")
+
+
+@app.get("/api/tier-c/displays", dependencies=[Depends(verify_session_token)])
+async def tier_c_displays():
+    return {"displays": [d.model_dump() for d in get_display_targets()]}
+
+
+@app.get("/api/tier-c/audio-profile", dependencies=[Depends(verify_session_token)])
+async def tier_c_get_audio():
+    return get_audio_profile().model_dump()
+
+
+@app.post("/api/tier-c/audio-profile", dependencies=[Depends(verify_session_token)])
+async def tier_c_set_audio(payload: Dict[str, Any]):
+    room = str(payload.get("room") or "desk")
+    if room not in ("desk", "headset", "living_room", "quiet_night"):
+        raise HTTPException(status_code=400, detail="Invalid room profile")
+    return set_audio_profile(room=room, output_device=str(payload.get("output_device") or "Default Speakers")).model_dump()  # type: ignore[arg-type]
+
+
+@app.post("/api/tier-c/ar-annotations", dependencies=[Depends(verify_session_token)])
+async def tier_c_ar_annotation(payload: ARAnnotationRequest):
+    return create_ar_annotation(payload).model_dump()
+
+
+@app.post("/api/tier-c/focus-density", dependencies=[Depends(verify_session_token)])
+async def tier_c_focus_density(payload: FocusSignalInput):
+    return infer_focus_and_density(payload).model_dump()
+
+
+@app.get("/api/tier-c/globe-telemetry", dependencies=[Depends(verify_session_token)])
+async def tier_c_globe():
+    return {"pulses": [p.model_dump() for p in get_globe_telemetry()]}
+
+
+@app.post("/api/tier-c/voice-sketch", dependencies=[Depends(verify_session_token)])
+async def tier_c_voice_sketch(payload: Dict[str, Any]):
+    return generate_voice_sketch(str(payload.get("prompt") or "")).model_dump()
+
+
+
 
 
 
