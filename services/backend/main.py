@@ -5863,6 +5863,90 @@ async def insights_greeting(lang: str = "en"):
     return get_contextual_greeting(lang=lang).model_dump()
 
 
+# ============================================================================
+# Post-UI-Redesign Tier B Endpoints (Items 11-24)
+# ============================================================================
+
+from services.backend.telemetry.tier_b_features import (
+    CitationRequest,
+    analyze_diff_risk,
+    ask_past_self,
+    build_citation,
+    check_dependency_health,
+    compute_commute_nudge,
+    compute_deadline_risk,
+    format_agent_log_cue,
+    generate_commit_message,
+    get_relationship_graph,
+    get_while_you_were_out_digest,
+    parse_package_tracking,
+    parse_voice_correction,
+    run_self_critique,
+)
+
+
+@app.get("/api/tier-b/graph", dependencies=[Depends(verify_session_token)])
+async def tier_b_graph():
+    return get_relationship_graph().model_dump()
+
+
+@app.get("/api/tier-b/past-self", dependencies=[Depends(verify_session_token)])
+async def tier_b_past_self(q: str = "", limit: int = 10):
+    return {"hits": [h.model_dump() for h in ask_past_self(query=q, limit=limit)]}
+
+
+@app.get("/api/tier-b/commute", dependencies=[Depends(verify_session_token)])
+async def tier_b_commute(minutes_to_event: int = 45, est_travel_minutes: int = 25):
+    return compute_commute_nudge(minutes_to_event=minutes_to_event, est_travel_minutes=est_travel_minutes).model_dump()
+
+
+@app.post("/api/tier-b/package-track", dependencies=[Depends(verify_session_token)])
+async def tier_b_package_track(payload: Dict[str, Any]):
+    return {"items": [i.model_dump() for i in parse_package_tracking(str(payload.get("text") or ""))]}
+
+
+@app.post("/api/tier-b/self-critique", dependencies=[Depends(verify_session_token)])
+async def tier_b_self_critique(payload: Dict[str, Any]):
+    kind = "document" if payload.get("kind") == "document" else "code"
+    return run_self_critique(str(payload.get("content") or ""), kind=kind).model_dump()
+
+
+@app.post("/api/tier-b/pr-review", dependencies=[Depends(verify_session_token)])
+async def tier_b_pr_review(payload: Dict[str, Any]):
+    return analyze_diff_risk(str(payload.get("diff") or "")).model_dump()
+
+
+@app.post("/api/tier-b/commit-message", dependencies=[Depends(verify_session_token)])
+async def tier_b_commit_message(payload: Dict[str, Any]):
+    return {"message": generate_commit_message(str(payload.get("summary") or ""), str(payload.get("scope") or "core"))}
+
+
+@app.get("/api/tier-b/deps-health", dependencies=[Depends(verify_session_token)])
+async def tier_b_deps_health():
+    return check_dependency_health().model_dump()
+
+
+@app.get("/api/tier-b/deadline-risk", dependencies=[Depends(verify_session_token)])
+async def tier_b_deadline_risk(task: str = "Milestone", hours_remaining: float = 24.0, progress_pct: float = 50.0):
+    return compute_deadline_risk(task=task, hours_remaining=hours_remaining, progress_pct=progress_pct).model_dump()
+
+
+@app.post("/api/tier-b/citations", dependencies=[Depends(verify_session_token)])
+async def tier_b_citations(payload: CitationRequest):
+    return build_citation(payload).model_dump()
+
+
+@app.get("/api/tier-b/while-you-were-out", dependencies=[Depends(verify_session_token)])
+async def tier_b_while_you_were_out(since_hours: int = 4):
+    return get_while_you_were_out_digest(since_hours=since_hours).model_dump()
+
+
+@app.post("/api/tier-b/voice-correction", dependencies=[Depends(verify_session_token)])
+async def tier_b_voice_correction(payload: Dict[str, Any]):
+    return parse_voice_correction(str(payload.get("transcript") or "")).model_dump()
+
+
+
 
 
 
