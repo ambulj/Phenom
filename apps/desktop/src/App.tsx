@@ -37,6 +37,8 @@ import { useBiomeAndAudioFX } from './hooks/useBiomeAndAudioFX';
 
 import { OrbState, ConfirmRequestPayload, LearnedRuleItem } from './types/protocol';
 import { PhenomStudioShell } from './components/Redesign/PhenomStudioShell';
+import { BootSequenceOverlay } from './components/Redesign/BootSequenceOverlay';
+import { HoloLoader } from './components/Redesign/HoloPrimitives';
 import { OrbWindow } from './components/OrbWindow';
 
 const HumanTakeoverBanner = lazy(() => import('./components/CyberHUD/HumanTakeoverBanner').then((m) => ({ default: m.HumanTakeoverBanner })));
@@ -1291,7 +1293,8 @@ export const App: React.FC = () => {
         renderPanelContent={renderPanelContent}
       />
 
-      <Suspense fallback={null}>
+      <BootSequenceOverlay />
+      <Suspense fallback={<div style={{ position: 'fixed', top: 16, right: 16, zIndex: 450 }}><HoloLoader /></div>}>
 
       {/* First Run Setup Wizard (Phase 7) */}
 

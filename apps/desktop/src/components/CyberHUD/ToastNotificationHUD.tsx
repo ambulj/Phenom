@@ -34,7 +34,7 @@ export const ToastNotificationHUD: React.FC<ToastNotificationHUDProps> = ({
         position: 'fixed',
         bottom: 24,
         right: 24,
-        zIndex: 9999,
+        zIndex: 'var(--phenom-z-toast, 500)' as any,
         display: 'flex',
         flexDirection: 'column',
         gap: 10,
@@ -78,33 +78,33 @@ const ToastItem: React.FC<{ toast: ToastMessage; onDismiss: (id: string) => void
         return {
           border: '1px solid rgba(204, 255, 0, 0.5)',
           glow: '0 0 16px rgba(204, 255, 0, 0.25)',
-          iconColor: '#ccff00',
+          iconColor: 'var(--phenom-accent-success, #CCFF00)',
           icon: <CheckmarkCircleRegular style={{ fontSize: 20 }} />,
-          titleColor: '#f1f5f9'
+          titleColor: 'var(--phenom-text-primary, #F8FAFC)'
         };
       case 'error':
         return {
-          border: '1px solid rgba(239, 68, 68, 0.5)',
-          glow: '0 0 16px rgba(239, 68, 68, 0.25)',
-          iconColor: '#ef4444',
+          border: '1px solid rgba(255, 59, 92, 0.5)',
+          glow: '0 0 16px rgba(255, 59, 92, 0.25)',
+          iconColor: 'var(--phenom-accent-danger, #FF3B5C)',
           icon: <DismissCircleRegular style={{ fontSize: 20 }} />,
           titleColor: '#fecaca'
         };
       case 'warning':
         return {
-          border: '1px solid rgba(245, 158, 11, 0.5)',
-          glow: '0 0 16px rgba(245, 158, 11, 0.25)',
-          iconColor: '#f59e0b',
+          border: '1px solid rgba(255, 176, 32, 0.5)',
+          glow: '0 0 16px rgba(255, 176, 32, 0.25)',
+          iconColor: 'var(--phenom-accent-warning, #FFB020)',
           icon: <WarningRegular style={{ fontSize: 20 }} />,
           titleColor: '#fef3c7'
         };
       default:
         return {
-          border: '1px solid rgba(56, 189, 248, 0.5)',
-          glow: '0 0 16px rgba(56, 189, 248, 0.25)',
-          iconColor: '#38bdf8',
+          border: '1px solid rgba(0, 82, 255, 0.5)',
+          glow: '0 0 16px rgba(0, 82, 255, 0.25)',
+          iconColor: 'var(--phenom-accent-primary, #0052FF)',
           icon: <InfoRegular style={{ fontSize: 20 }} />,
-          titleColor: '#e0f2fe'
+          titleColor: 'var(--phenom-text-primary, #F8FAFC)'
         };
     }
   };

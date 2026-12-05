@@ -14,6 +14,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { OrbState } from '../../types/protocol';
 import { STATE_CSS_HEX } from '../Orb';
+import { HoloTooltip } from './HoloPrimitives';
 
 export interface FloatingDockProps {
   orbState: OrbState;
@@ -87,48 +88,58 @@ export const FloatingDock: React.FC<FloatingDockProps> = ({
           />
         ) : (
           <HStack gap={2} vAlign="center">
-            <Button
-              label={isMuted ? 'Unmute Mic (Dock)' : 'Mute Mic (Dock)'}
-              variant={orbState === 'listening' ? 'primary' : 'ghost'}
-              size="sm"
-              isIconOnly
-              icon={<Icon icon={MicrophoneIcon} size="sm" />}
-              onClick={onToggleMic}
-            />
-            <Button
-              label="Capture Screenshot"
-              variant="ghost"
-              size="sm"
-              isIconOnly
-              icon={<Icon icon={CameraIcon} size="sm" />}
-              onClick={onCaptureScreenshot}
-            />
-            <Button
-              label={`Mode: ${currentMode.toUpperCase()}`}
-              variant="secondary"
-              size="sm"
-              icon={<Icon icon={BoltIcon} size="sm" />}
-              onClick={onCycleMode}
-            />
-            <Button
-              label="Kill Switch"
-              variant="destructive"
-              size="sm"
-              isIconOnly
-              icon={<Icon icon={ShieldExclamationIcon} size="sm" />}
-              onClick={() => {
-                setKillPhrase('');
-                setIsKillConfirmOpen(true);
-              }}
-            />
-            <Button
-              label="Panel Launcher"
-              variant="ghost"
-              size="sm"
-              isIconOnly
-              icon={<Icon icon={Squares2X2Icon} size="sm" />}
-              onClick={onOpenLauncher}
-            />
+            <HoloTooltip label={isMuted ? 'Unmute Mic' : 'Mute Mic'}>
+              <Button
+                label={isMuted ? 'Unmute Mic (Dock)' : 'Mute Mic (Dock)'}
+                variant={orbState === 'listening' ? 'primary' : 'ghost'}
+                size="sm"
+                isIconOnly
+                icon={<Icon icon={MicrophoneIcon} size="sm" />}
+                onClick={onToggleMic}
+              />
+            </HoloTooltip>
+            <HoloTooltip label="Capture Screenshot">
+              <Button
+                label="Capture Screenshot"
+                variant="ghost"
+                size="sm"
+                isIconOnly
+                icon={<Icon icon={CameraIcon} size="sm" />}
+                onClick={onCaptureScreenshot}
+              />
+            </HoloTooltip>
+            <HoloTooltip label="Cycle Assistant Mode">
+              <Button
+                label={`Mode: ${currentMode.toUpperCase()}`}
+                variant="secondary"
+                size="sm"
+                icon={<Icon icon={BoltIcon} size="sm" />}
+                onClick={onCycleMode}
+              />
+            </HoloTooltip>
+            <HoloTooltip label="Guardian Kill Switch">
+              <Button
+                label="Kill Switch"
+                variant="destructive"
+                size="sm"
+                isIconOnly
+                icon={<Icon icon={ShieldExclamationIcon} size="sm" />}
+                onClick={() => {
+                  setKillPhrase('');
+                  setIsKillConfirmOpen(true);
+                }}
+              />
+            </HoloTooltip>
+            <HoloTooltip label="Open Panel Launcher">
+              <Button
+                label="Panel Launcher"
+                variant="ghost"
+                size="sm"
+                isIconOnly
+                icon={<Icon icon={Squares2X2Icon} size="sm" />}
+                onClick={onOpenLauncher}
+              />
+            </HoloTooltip>
           </HStack>
         )}
       </div>
