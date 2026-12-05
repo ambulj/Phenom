@@ -3,7 +3,7 @@
   "recipe": "astryx-oklch-v2",
   "generatorVersion": "palette-generator-v1",
   "candidateFormatVersion": "palette-typescript-v1",
-  "candidateSha256": "4dcfb02e41e7a228d842efe099f24cbda73cb881041dee7ddb60075f9bd1d240",
+  "candidateSha256": "d667ab546061994847018aa190678380e284b499be09da873391b1fe14e4a89f",
   "request": {
     "recipe": "astryx-oklch-v2",
     "vibrancy": 50,
@@ -36,19 +36,13 @@
       {
         "id": "accent",
         "name": "Accent",
-        "seed": "#00e5ff",
+        "seed": "#0052ff",
         "kind": "chromatic",
         "anchors": [
           {
             "mode": "light",
-            "stop": 80,
-            "color": "#00e5ff",
-            "policy": "exact"
-          },
-          {
-            "mode": "dark",
-            "stop": 80,
-            "color": "#00e5ff",
+            "stop": 45,
+            "color": "#0052ff",
             "policy": "exact"
           }
         ]
@@ -56,19 +50,19 @@
       {
         "id": "neutral",
         "name": "Neutral",
-        "seed": "#0b1120",
+        "seed": "#080b10",
         "kind": "neutral",
         "anchors": [
           {
             "mode": "light",
             "stop": 5,
-            "color": "#0b1120",
+            "color": "#080b10",
             "policy": "exact"
           },
           {
             "mode": "dark",
             "stop": 5,
-            "color": "#0b1120",
+            "color": "#080b10",
             "policy": "exact"
           }
         ]
@@ -80,69 +74,42 @@
       "accent": {
         "light": {
           "monotonic": true,
-          "minimumAdjacentDeltaE": 4.115409878093666,
-          "maximumAdjacentDeltaE": 18.270671312792885,
-          "maximumHueDrift": 4.4198762646526575,
+          "minimumAdjacentDeltaE": 4.4479701745664695,
+          "maximumAdjacentDeltaE": 20.658202498730297,
+          "maximumHueDrift": 1.3420984353761014,
           "hueIdentityRisk": null,
           "gamutMappedStops": [
-            5,
-            10,
-            15,
-            20,
-            25,
-            30,
-            35,
-            40,
-            45,
-            50
+            60
           ],
           "anchors": [
             {
               "mode": "light",
-              "stop": 80,
-              "color": "#00e5ff",
+              "stop": 45,
+              "color": "#0052ff",
               "policy": "exact",
-              "generatedColor": "#00e5ff",
+              "generatedColor": "#0052ff",
               "deltaE": 0
             }
           ]
         },
         "dark": {
           "monotonic": true,
-          "minimumAdjacentDeltaE": 4.115409878093666,
-          "maximumAdjacentDeltaE": 18.270671312792885,
-          "maximumHueDrift": 4.4198762646526575,
+          "minimumAdjacentDeltaE": 4.166770646538858,
+          "maximumAdjacentDeltaE": 19.79115131852738,
+          "maximumHueDrift": 0.5754811778929252,
           "hueIdentityRisk": null,
           "gamutMappedStops": [
-            5,
-            10,
-            15,
-            20,
-            25,
-            30,
-            35,
-            40,
-            45,
-            50
+            65
           ],
-          "anchors": [
-            {
-              "mode": "dark",
-              "stop": 80,
-              "color": "#00e5ff",
-              "policy": "exact",
-              "generatedColor": "#00e5ff",
-              "deltaE": 0
-            }
-          ]
+          "anchors": []
         }
       },
       "neutral": {
         "light": {
           "monotonic": true,
-          "minimumAdjacentDeltaE": 4.059860241842751,
-          "maximumAdjacentDeltaE": 18.310472135951148,
-          "maximumHueDrift": 179.7483821525086,
+          "minimumAdjacentDeltaE": 4.106515802018614,
+          "maximumAdjacentDeltaE": 14.911712200850586,
+          "maximumHueDrift": 0,
           "hueIdentityRisk": null,
           "gamutMappedStops": [
             100
@@ -151,18 +118,18 @@
             {
               "mode": "light",
               "stop": 5,
-              "color": "#0b1120",
+              "color": "#080b10",
               "policy": "exact",
-              "generatedColor": "#0b1120",
+              "generatedColor": "#080b10",
               "deltaE": 0
             }
           ]
         },
         "dark": {
           "monotonic": true,
-          "minimumAdjacentDeltaE": 4.067509400467803,
-          "maximumAdjacentDeltaE": 18.310472135951148,
-          "maximumHueDrift": 179.7741100817742,
+          "minimumAdjacentDeltaE": 4.189058111285098,
+          "maximumAdjacentDeltaE": 14.911712200850586,
+          "maximumHueDrift": 0,
           "hueIdentityRisk": null,
           "gamutMappedStops": [
             100
@@ -171,9 +138,9 @@
             {
               "mode": "dark",
               "stop": 5,
-              "color": "#0b1120",
+              "color": "#080b10",
               "policy": "exact",
-              "generatedColor": "#0b1120",
+              "generatedColor": "#080b10",
               "deltaE": 0
             }
           ]

@@ -1,7 +1,16 @@
 // AUTO-GENERATED FROM services/backend/schemas/protocol.py
 // DO NOT EDIT MANUALLY. Run 'npm run generate-types' to regenerate.
 
-export type OrbState = 'idle' | 'listening' | 'thinking' | 'speaking' | 'halted';
+export type OrbState =
+  | 'idle'
+  | 'listening'
+  | 'thinking'
+  | 'speaking'
+  | 'acting'
+  | 'error'
+  | 'sleep'
+  | 'gaming'
+  | 'halted';
 export type RiskTier = 0 | 1 | 2 | 3;
 export type DecisionType = 'auto' | 'approved' | 'denied' | 'blocked' | 'timeout';
 

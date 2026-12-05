@@ -1,18 +1,8 @@
 {
   "name": "phenom-obsidian",
   "like": "neutral",
-  "mode": "dark-only",
+  "mode": "both",
   "settings": [
-    {
-      "thing": "neutral",
-      "value": "#0b1120",
-      "source": "dial"
-    },
-    {
-      "thing": "accent",
-      "value": "#00e5ff",
-      "source": "dial"
-    },
     {
       "thing": "spacing",
       "value": "tight",
@@ -73,8 +63,18 @@
       "on": "button",
       "when": "variant:primary",
       "state": "disabled"
+    },
+    {
+      "thing": "neutral",
+      "value": "#080B10",
+      "source": "dial"
+    },
+    {
+      "thing": "accent",
+      "value": "#0052FF",
+      "source": "dial"
     }
   ],
   "lifted": [],
-  "palette": "542fddc15ef1efdb17a00cd670465553d8ae3278ddb8c5f790ff11a80d57a973"
+  "palette": "d4643b78925a8bf2498e8ef6138b9a13cf3d1f06b91cf1dbcdd34c08137038cb"
 }

@@ -1,3 +1,10 @@
+/**
+ * Primary Theme Authority: Astryx (`src/astryx-themes.ts` -> `phenom-obsidian`,
+ * Electric Cobalt `#0052FF` + Midnight `#080B10` + dark/light system mode).
+ *
+ * `phenomCyberTheme` below is retained strictly as a thin Fluent UI v9 adapter
+ * for any remaining Fluent controls, reading the same Cobalt/Midnight/Lime palette.
+ */
 import { BrandVariants, Theme, createDarkTheme } from '@fluentui/react-components';
 
 /**

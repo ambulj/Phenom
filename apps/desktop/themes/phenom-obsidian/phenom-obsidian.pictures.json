@@ -1,6 +1,15 @@
 {
-  "palette.config.json": "542fddc15ef1efdb17a00cd670465553d8ae3278ddb8c5f790ff11a80d57a973",
-  "sheet-navigation.png": "8b0787c4b79d656d2bb1b438a600daa2c03a75f5dbf893b1daea7922fea7bd3e",
-  "sheet-navigation-1.png": "69450d351229a40da193d8e9da8e257593a0332213d3991353518c0bddad07e8",
-  "sheet-navigation-2.png": "a5a5e57aadcb30680d5d352e217c729f2528e4676c338df4cb7e3ded1e1b03de"
+  "palette.config.json": "d4643b78925a8bf2498e8ef6138b9a13cf3d1f06b91cf1dbcdd34c08137038cb",
+  "sheet-navigation.png": "6f67b2684151229a5d29c0808c2d30d97a29cceb89de951276df1afb12f15258",
+  "sheet-navigation-1.png": "6df63bfa94021b5657397b7a04d5b28a4b16dfa56b568d8c35918a9b5106a360",
+  "sheet-navigation-2.png": "d8d345577ba4b375e11d255bada26c00ae935cebef86d4c64147fb2920f63a67",
+  "preview.png": "7fd99078c6f9f3b9c4ccd1e714c3a773cba3d724c2a6592e30df7950a97ef6ad",
+  "preview-dark.png": "c1d930ef5843f8cba01ae43c3c904fef285f8eda3490824c43d7f135f3bd703d",
+  "sheet-overlays.png": "d61d49bf24820daa17630e0194afb2eef91400b97734a7ec584751a6f7a9e14e",
+  "sheet-overlays-dark.png": "df7e9f818b2d98f6a7b3eda212d0718c321a9dba38bf793ff005da1431007e81",
+  "sheet-actions.png": "4565340d588c70cfaa5599d321903ba8e4a72395aef73fdd885fbaaa593d1a97",
+  "sheet-actions-dark.png": "6369cfecb1e0a899746dd8bd7514681e03eaaf274cf44aab9b5822b33649b1eb",
+  "sheet-navigation-dark.png": "b1195aa177836888a2b812afa225dbaa43644982f6a59f5ca7319fb45818bbe8",
+  "sheet-navigation-dark-1.png": "e901978fd221c6b22684ea95b52d89772f9a33832f150ee7e2e1bf5135d7b5ee",
+  "sheet-navigation-dark-2.png": "5328d7ca6a9f53527dbdc532539b83d941d10fbe7f7d71f1c7c98bdf31061c1e"
 }

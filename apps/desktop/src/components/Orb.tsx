@@ -78,6 +78,30 @@ export const STATE_CONFIGS = {
     dispersion: 1.4,
     brightness: 1.15
   },
+  acting: {
+    color: new THREE.Color(0xccff00), // Acid Lime (#CCFF00) during tool execution
+    speed: 2.4,
+    dispersion: 1.25,
+    brightness: 1.2
+  },
+  error: {
+    color: new THREE.Color(0xf97316), // Amber-Orange warning (#F97316)
+    speed: 1.2,
+    dispersion: 1.6,
+    brightness: 1.0
+  },
+  sleep: {
+    color: new THREE.Color(0x337aff), // Dimmed Cobalt (#337AFF)
+    speed: 0.12,
+    dispersion: 0.65,
+    brightness: 0.35
+  },
+  gaming: {
+    color: new THREE.Color(0x475569), // Stealth Slate (#475569)
+    speed: 0.08,
+    dispersion: 0.5,
+    brightness: 0.25
+  },
   halted: {
     color: new THREE.Color(0xef4444), // Stark Crimson (#EF4444)
     speed: 0.0,

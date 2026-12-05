@@ -46,7 +46,6 @@ import { ContextStreamHUD } from './components/CyberHUD/ContextStreamHUD';
 import { TelegramCompanionHUD } from './components/CyberHUD/TelegramCompanionHUD';
 import { DocumentSynthesisHUD } from './components/CyberHUD/DocumentSynthesisHUD';
 import { BrowserOperatorHUD } from './components/CyberHUD/BrowserOperatorHUD';
-import { ParticleOrbHUD } from './components/CyberHUD/ParticleOrbHUD';
 import { ScreenVisionHUD } from './components/CyberHUD/ScreenVisionHUD';
 import { ProactiveSchedulerHUD } from './components/CyberHUD/ProactiveSchedulerHUD';
 import { AssociativeMemoryHUD } from './components/CyberHUD/AssociativeMemoryHUD';
@@ -235,7 +234,6 @@ export const App: React.FC = () => {
   const [documentSynthesisExternalEvent, setDocumentSynthesisExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showBrowserOperator, setShowBrowserOperator] = useState<boolean>(false);
   const [browserOperatorExternalEvent, setBrowserOperatorExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
-  const [showParticleOrb, setShowParticleOrb] = useState<boolean>(false);
   const [showScreenVision, setShowScreenVision] = useState<boolean>(false);
   const [screenVisionExternalEvent, setScreenVisionExternalEvent] = useState<{ type: string; payload?: any } | null>(null);
   const [showProactiveScheduler, setShowProactiveScheduler] = useState<boolean>(false);
@@ -693,7 +691,7 @@ export const App: React.FC = () => {
           } else if (mtype.startsWith('screen.') || mtype.startsWith('gui.') || mtype.startsWith('SCREEN_VISION_')) {
             setScreenVisionExternalEvent({ type: mtype, payload });
           } else if (mtype.startsWith('orb.') || mtype.startsWith('wake.') || mtype.startsWith('whisper.')) {
-            setShowParticleOrb(true);
+            if (payload?.state) setOrbState(payload.state);
           } else if (mtype === 'mode.changed') {
             setCurrentMode(payload.mode || 'work');
             setModelExternalEvent({ type: mtype, payload });
@@ -2460,19 +2458,7 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Sound-Reactive 3D Particle Orb HUD (VOX-04, ORB-02) */}
-      {showParticleOrb && (
-        <div style={{ position: 'absolute', top: 80, right: 24, zIndex: 126 }}>
-          <ParticleOrbHUD
-            onClose={() => setShowParticleOrb(false)}
-            onSendIntent={(intent) => {
-              if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
-                wsRef.current.send(JSON.stringify({ type: 'prompt', payload: { text: intent } }));
-              }
-            }}
-          />
-        </div>
-      )}
+      {/* Canonical 3D Particle Orb lives inside PhenomStudioShell via Orb.tsx */}
 
       {/* Mini Overlay Widget (Phase 5) */}
 

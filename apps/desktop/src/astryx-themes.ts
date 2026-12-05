@@ -14,6 +14,4 @@ export type ThemeSlug = keyof typeof themes;
 
 export const defaultThemeSlug: keyof typeof themes = "phenom-obsidian";
 
-export const themeModes: Partial<Record<keyof typeof themes, 'light' | 'dark'>> = {
-  "phenom-obsidian": "dark",
-};
+export const themeModes: Partial<Record<keyof typeof themes, 'light' | 'dark'>> = {};
