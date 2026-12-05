@@ -14,6 +14,7 @@ import {
   ChevronUpIcon,
   ShieldCheckIcon,
 } from '@heroicons/react/24/outline';
+import { TierAInsightsTab } from './TierAInsightsTab';
 
 interface DashboardPanelProps {
   onClose: () => void;
@@ -138,6 +139,8 @@ export const DashboardPanel: React.FC<DashboardPanelProps> = ({
             </Card>
           </Grid>
         )}
+
+        <TierAInsightsTab />
       </VStack>
     </VStack>
   );

@@ -1,19 +1,27 @@
 # HANDOFF.md
 
+## Phase Tier A: Insights, Telemetry & Quality-of-Life (Items 1–10)
+- **Branch**: `main`
+- **Date**: December 5, 2026
+- **Status**: **COMPLETE & VERIFIED — 9/9 PYTEST PASSED IN 23.02s, `npm run build` CLEAN (`12.38s`, `0` TS ERRORS)**
+- **Implemented Items**:
+  1. **Privacy Ledger** (`GET /api/insights/privacy-ledger`): Metadata-only view of local vs. cloud router decisions from `ActionLog`.
+  2. **Approval Analytics** (`GET /api/insights/approval-analytics`): Surfaces Tier 1 tools with `>= 90%` approval rate (`>= 3` runs).
+  3. **Weekly Digest Note** (`GET /api/insights/weekly-digest`): Markdown summary of weekly actions, cloud escalations, and pending reminders.
+  4. **"Did you mean to..." Follow-ups** (`GET /api/insights/follow-ups`): Read-only nudges on recent errored/denied tasks rendered in `HomeWidgetBoard.tsx`.
+  5. **Confidence Meter** (`GET /api/insights/confidence`): Flags low-confidence (`< 0.60`) actions as `Ask-First` in `ChatBox.tsx`.
+  6. **Visible Reasoning Trace** (`GET/POST /api/insights/reasoning-trace`): Collapsible live thought stream in `ChatBox.tsx`.
+  7. **Rewind View** (`GET /api/insights/rewind`): Chronological action timeline in `TierAInsightsTab.tsx`.
+  8. **Future-Self Conditional Reminders** (`GET/POST /api/insights/reminders`, `POST /api/insights/reminders/evaluate`): Tier 1 conditional trigger reminders (`project_open` / `app_focus` / `keyword`).
+  9. **Stats & Uptime View** (`GET /api/insights/stats`): Process uptime, action counts, and route counts.
+  10. **Seasonal & Contextual Greeting** (`GET /api/insights/greeting`): Time-of-day & seasonal English/Hinglish greeting in `HomeWidgetBoard.tsx`.
+- **Verification Evidence**:
+  - `.\.venv-clean\Scripts\python.exe -m pytest services/backend/tests/test_tier_a_insights.py services/backend/tests/test_ui_e2e_playwright.py services/backend/tests/test_phase69_04_security_and_a11y.py -v`: `9 passed in 23.02s`.
+  - `npm run build --prefix apps/desktop`: `tsc && vite build` exited `0`, `✓ 5490 modules transformed`, `✓ built in 12.38s`.
+
 ## Next: Post-UI-Redesign Feature Backlog (Not Yet Approved)
-Per `AGENTS.md` Rule 12, features below are recorded as the scoped "Next" backlog and are **not** built until a single tier is approved as its own phase:
-- **Tier A (Recommended Next Phase — High value, low complexity, no new safety surface)**:
-  1. Privacy ledger (Tier 0 read-only view of router decisions)
-  2. Approval analytics (Tier 1 suggestion heuristic + UI)
-  3. Weekly digest note (Sunday markdown summary extending nightly journal, Tier 0)
-  4. "Did you mean to..." follow-ups (Tier 0 nudge on abandoned tasks)
-  5. Confidence meter on answers/actions (router/orchestrator confidence + auto-downgrade to ask-first)
-  6. Visible reasoning trace (Tier 0 collapsible live thought stream)
-  7. Rewind view (Tier 0 action log timeline scrubber)
-  8. Future-self conditional reminders (Tier 1 scheduler trigger)
-  9. Stats/uptime view (cosmetic)
-  10. Seasonal/contextual greeting tone (personality polish)
-- **Tier B (Build Second)**: Items 11–24 (Relationship graph view, "Ask my past self", Commute nudge, Package tracking, Self-critique pass, PR review assistant, Local changelog/commit-message generator, Dependency health check, Deadline risk score, Citation manager, Consolidated Mission Control swarm board, Agent tone cues, "While you were out" digest, Multi-step voice correction).
+Per `AGENTS.md` Rule 12, remaining tiers are recorded as the scoped "Next" backlog and are **not** built until a single tier is approved as its own phase:
+- **Tier B (Recommended Next — Medium value, medium complexity)**: Items 11–24 (Relationship graph view, "Ask my past self", Commute nudge, Package tracking, Self-critique pass, PR review assistant, Local changelog/commit-message generator, Dependency health check, Deadline risk score, Citation manager, Consolidated Mission Control swarm board, Agent tone cues, "While you were out" digest, Multi-step voice correction).
 - **Tier C (Scope Carefully & Confirm Safety Rules First)**: Items 25–34 (Pre-fetching #25 and Ghost cursor preview #26 explicitly flagged for `AGENTS.md` Rule 13 safety review before any build).
 
 ---

@@ -14,6 +14,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { useToast } from '@astryxdesign/core/Toast';
+import { apiFetch } from '../utils/api';
 import {
   PaperAirplaneIcon,
   StopIcon,
@@ -95,7 +96,25 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
   const [pinnedMessageId, setPinnedMessageId] = useState<string | null>(null);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [explainedId, setExplainedId] = useState<string | null>(null);
+  const [showTrace, setShowTrace] = useState<boolean>(false);
+  const [traceSteps, setTraceSteps] = useState<Array<{ id: string; stage: string; summary: string; confidence: number }>>([]);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+
+  useEffect(() => {
+    if (!showTrace) return;
+    let active = true;
+    apiFetch('/api/insights/reasoning-trace?limit=5')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (active && Array.isArray(data?.steps)) {
+          setTraceSteps(data.steps);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [showTrace, isStreaming, messages.length]);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -260,6 +279,38 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
           />
         }
       >
+        <div style={{ paddingInline: 'var(--spacing-1)', marginBottom: 4 }}>
+          <HStack hAlign="between" vAlign="center" gap={2}>
+            <Button
+              label={showTrace ? 'Hide Thought Stream' : 'Thought Stream'}
+              variant="ghost"
+              size="sm"
+              onClick={() => setShowTrace((prev) => !prev)}
+            />
+            {traceSteps[0] && (
+              <Badge
+                label={`Confidence ${Math.round(traceSteps[0].confidence * 100)}%${traceSteps[0].confidence < 0.6 ? ' (Ask-First)' : ''}`}
+                variant={traceSteps[0].confidence >= 0.8 ? 'green' : traceSteps[0].confidence >= 0.6 ? 'neutral' : 'red'}
+              />
+            )}
+          </HStack>
+          {showTrace && (
+            <Card variant="muted" padding={2} style={{ marginTop: 4 }}>
+              <VStack gap={1}>
+                {traceSteps.length === 0 ? (
+                  <Text size="sm" color="secondary">No reasoning trace steps recorded in this session yet.</Text>
+                ) : (
+                  traceSteps.map((s) => (
+                    <Text key={s.id} size="sm" color="secondary">
+                      [{s.stage}] {s.summary} ({Math.round(s.confidence * 100)}%)
+                    </Text>
+                  ))
+                )}
+              </VStack>
+            </Card>
+          )}
+        </div>
+
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}

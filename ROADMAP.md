@@ -4,6 +4,17 @@ In strict adherence to project rules, an item in this checklist is marked comple
 
 ---
 
+## Phase Tier A: Insights, Telemetry & Quality-of-Life (Items 1–10)
+
+### [x] Tier A Features (Privacy Ledger, Approval Analytics, Weekly Digest, Follow-ups, Confidence Meter, Reasoning Trace, Rewind, Conditional Reminders, Uptime Stats, Contextual Greeting)
+- **Status:** COMPLETE & VERIFIED
+- **Key Files:** [tier_a_insights.py](file:///c:/Phenom/services/backend/telemetry/tier_a_insights.py), [main.py](file:///c:/Phenom/services/backend/main.py), [TierAInsightsTab.tsx](file:///c:/Phenom/apps/desktop/src/components/panels/TierAInsightsTab.tsx), [DashboardPanel.tsx](file:///c:/Phenom/apps/desktop/src/components/panels/DashboardPanel.tsx), [HomeWidgetBoard.tsx](file:///c:/Phenom/apps/desktop/src/components/Redesign/HomeWidgetBoard.tsx), [ChatBox.tsx](file:///c:/Phenom/apps/desktop/src/components/ChatBox.tsx), [test_tier_a_insights.py](file:///c:/Phenom/services/backend/tests/test_tier_a_insights.py)
+- **Evidence Attached:**
+  - `.\.venv-clean\Scripts\python.exe -m pytest services/backend/tests/test_tier_a_insights.py services/backend/tests/test_ui_e2e_playwright.py services/backend/tests/test_phase69_04_security_and_a11y.py -v`: `9 passed in 23.02s`.
+  - `npm run build --prefix apps/desktop`: `tsc && vite build` exited `0`, `✓ 5490 modules transformed`, `✓ built in 12.38s`.
+
+---
+
 ## UI/UX Redesign: "Holographic Command Deck" v2
 
 ### [x] Deliverables 1–7: Theme Reconciliation, Orb Consolidation, Navigation/Lazy-Loading, Chat/Widgets/Approvals, Boot/Toasts/Tooltips & Final Pass
