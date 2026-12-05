@@ -10,6 +10,7 @@ export type OrbState =
   | 'error'
   | 'sleep'
   | 'gaming'
+  | 'voice_not_recognized'
   | 'halted';
 export type RiskTier = 0 | 1 | 2 | 3;
 export type DecisionType = 'auto' | 'approved' | 'denied' | 'blocked' | 'timeout';

@@ -10,6 +10,11 @@ interface OrbProps {
   amplitude?: number;
   qualityLevel?: OrbQualityLevel;
   embedded?: boolean;
+  onClickOrb?: () => void;
+  onMuteMic?: () => void;
+  onSwitchMode?: () => void;
+  onOpenSettings?: () => void;
+  onKillSwitch?: () => void;
 }
 
 export const MAX_PARTICLE_COUNT = 15000;
@@ -53,7 +58,25 @@ export const QUALITY_LOD_CONFIGS: Record<OrbQualityLevel, {
 
 export const SPEAKING_PEAK_COLOR = new THREE.Color(0xccff00); // Acid Lime (#CCFF00) on voice peaks
 
-export const STATE_CONFIGS = {
+export const STATE_CSS_HEX: Record<OrbState, string> = {
+  idle: '#0052FF',
+  listening: '#00E5A3',
+  thinking: '#7c4dff',
+  speaking: '#CCFF00',
+  acting: '#FFB020',
+  error: '#FF3B5C',
+  sleep: '#312e81',
+  gaming: '#475569',
+  voice_not_recognized: '#FF3B5C',
+  halted: '#FF3B5C',
+};
+
+export const STATE_CONFIGS: Record<OrbState, {
+  color: THREE.Color;
+  speed: number;
+  dispersion: number;
+  brightness: number;
+}> = {
   idle: {
     color: new THREE.Color(0x0052ff), // Electric Cobalt (#0052FF)
     speed: 0.35,
@@ -61,49 +84,55 @@ export const STATE_CONFIGS = {
     brightness: 0.90
   },
   listening: {
-    color: new THREE.Color(0x1a66ff), // Vivid Electric Cobalt (#1A66FF)
+    color: new THREE.Color(0x00e5a3), // Cyan-green blend
     speed: 0.65,
     dispersion: 0.85,
     brightness: 1.0
   },
   thinking: {
-    color: new THREE.Color(0xccff00), // Acid Lime (#CCFF00)
+    color: new THREE.Color(0x7c4dff), // Violet (#7c4dff) inward swirl
     speed: 1.8,
     dispersion: 1.15,
     brightness: 1.05
   },
   speaking: {
-    color: new THREE.Color(0x0052ff), // Electric Cobalt base (#0052FF)
+    color: new THREE.Color(0x0052ff), // Electric Cobalt base (#0052FF) + #CCFF00 peaks
     speed: 2.2,
     dispersion: 1.4,
     brightness: 1.15
   },
   acting: {
-    color: new THREE.Color(0xccff00), // Acid Lime (#CCFF00) during tool execution
-    speed: 2.4,
+    color: new THREE.Color(0xffb020), // Amber (#FFB020) orbiting rings
+    speed: 2.0,
     dispersion: 1.25,
-    brightness: 1.2
+    brightness: 1.15
   },
   error: {
-    color: new THREE.Color(0xf97316), // Amber-Orange warning (#F97316)
-    speed: 1.2,
-    dispersion: 1.6,
-    brightness: 1.0
+    color: new THREE.Color(0xff3b5c), // Danger Red (#FF3B5C)
+    speed: 1.4,
+    dispersion: 1.5,
+    brightness: 0.95
   },
   sleep: {
-    color: new THREE.Color(0x337aff), // Dimmed Cobalt (#337AFF)
+    color: new THREE.Color(0x312e81), // Dim indigo, 30% brightness
     speed: 0.12,
     dispersion: 0.65,
-    brightness: 0.35
+    brightness: 0.30
   },
   gaming: {
-    color: new THREE.Color(0x475569), // Stealth Slate (#475569)
-    speed: 0.08,
+    color: new THREE.Color(0x475569), // Static minimized icon (GPU released)
+    speed: 0.0,
     dispersion: 0.5,
     brightness: 0.25
   },
+  voice_not_recognized: {
+    color: new THREE.Color(0x0052ff), // Idle cobalt + red outline flash
+    speed: 0.5,
+    dispersion: 1.05,
+    brightness: 0.95
+  },
   halted: {
-    color: new THREE.Color(0xef4444), // Stark Crimson (#EF4444)
+    color: new THREE.Color(0xff3b5c), // Danger Red (#FF3B5C)
     speed: 0.0,
     dispersion: 0.75,
     brightness: 0.4
@@ -116,7 +145,13 @@ export const Orb: React.FC<OrbProps> = ({
   amplitude = 0,
   qualityLevel = 'high',
   embedded = false,
+  onClickOrb,
+  onMuteMic,
+  onSwitchMode,
+  onOpenSettings,
+  onKillSwitch,
 }) => {
+  const [contextMenuPos, setContextMenuPos] = React.useState<{ x: number; y: number } | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const targetStateRef = useRef<OrbState>(state);
   const amplitudeRef = useRef<number>(amplitude);
@@ -404,19 +439,43 @@ export const Orb: React.FC<OrbProps> = ({
     };
   }, []);
 
+  const stateColor = STATE_CSS_HEX[state] || '#0052FF';
+  const isFreezeOrGaming = qualityLevel === 'freeze' || state === 'gaming';
+
   return (
     <div
+      role="button"
+      tabIndex={0}
+      aria-label={`Phenom Orb (${state})`}
+      onClick={() => {
+        setContextMenuPos(null);
+        onClickOrb?.();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClickOrb?.();
+        }
+      }}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        setContextMenuPos({ x: e.clientX, y: e.clientY });
+      }}
       style={
         embedded
           ? {
               position: 'relative',
               width: '100%',
               height: 180,
-              transition: 'all 0.45s cubic-bezier(0.4, 0, 0.2, 1)',
+              cursor: onClickOrb ? 'pointer' : 'default',
+              borderRadius: 'var(--phenom-radius-card, 12px)',
+              outline: state === 'voice_not_recognized' ? '2px solid #FF3B5C' : undefined,
+              transition: 'transform var(--phenom-dur-state, 400ms) var(--phenom-ease-enter)',
             }
           : {
               position: 'absolute',
-              transition: 'all 0.45s cubic-bezier(0.4, 0, 0.2, 1)',
+              cursor: onClickOrb ? 'pointer' : 'default',
+              transition: 'transform var(--phenom-dur-state, 400ms) var(--phenom-ease-enter), opacity var(--phenom-dur-state, 400ms) var(--phenom-ease-enter)',
               ...(isShrunk
                 ? {
                     top: 16,
@@ -425,8 +484,8 @@ export const Orb: React.FC<OrbProps> = ({
                     height: 110,
                     borderRadius: '50%',
                     background: 'rgba(8, 11, 16, 0.90)',
-                    border: '1px solid rgba(0, 82, 255, 0.4)',
-                    boxShadow: '0 4px 25px rgba(0, 82, 255, 0.25), 0 0 10px rgba(0, 0, 0, 0.8)',
+                    border: `1px solid ${stateColor}`,
+                    boxShadow: `0 4px 25px ${stateColor}40, 0 0 10px rgba(0, 0, 0, 0.8)`,
                     zIndex: 30
                   }
                 : {
@@ -441,7 +500,67 @@ export const Orb: React.FC<OrbProps> = ({
             }
       }
     >
-      <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+      {isFreezeOrGaming ? (
+        <div
+          aria-label={`Orb static ${state} indicator`}
+          style={{
+            width: '100%',
+            height: '100%',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+          }}
+        >
+          <div
+            style={{
+              width: isShrunk ? 32 : 84,
+              height: isShrunk ? 32 : 84,
+              borderRadius: '50%',
+              background: `radial-gradient(circle, ${stateColor} 0%, transparent 72%)`,
+              border: `2px solid ${stateColor}`,
+              boxShadow: `0 0 24px ${stateColor}66`,
+            }}
+          />
+        </div>
+      ) : (
+        <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+      )}
+
+      {contextMenuPos && (
+        <div
+          role="menu"
+          style={{
+            position: 'fixed',
+            top: contextMenuPos.y,
+            left: contextMenuPos.x,
+            zIndex: 700,
+            background: 'var(--phenom-surface-elevated, rgba(20, 27, 42, 0.96))',
+            border: '1px solid var(--phenom-border-glass, rgba(255,255,255,0.12))',
+            borderRadius: 'var(--phenom-radius-control, 8px)',
+            padding: 6,
+            minWidth: 160,
+            display: 'flex',
+            flexDirection: 'column',
+            gap: 4,
+            backdropFilter: 'blur(20px)',
+          }}
+          onMouseLeave={() => setContextMenuPos(null)}
+        >
+          <button type="button" role="menuitem" onClick={() => { setContextMenuPos(null); onMuteMic?.(); }} style={{ textAlign: 'left', background: 'transparent', border: 'none', color: 'var(--phenom-text-primary, #f8fafc)', padding: '6px 10px', cursor: 'pointer', borderRadius: 6 }}>
+            Mute / Unmute Mic
+          </button>
+          <button type="button" role="menuitem" onClick={() => { setContextMenuPos(null); onSwitchMode?.(); }} style={{ textAlign: 'left', background: 'transparent', border: 'none', color: 'var(--phenom-text-primary, #f8fafc)', padding: '6px 10px', cursor: 'pointer', borderRadius: 6 }}>
+            Switch Mode
+          </button>
+          <button type="button" role="menuitem" onClick={() => { setContextMenuPos(null); onOpenSettings?.(); }} style={{ textAlign: 'left', background: 'transparent', border: 'none', color: 'var(--phenom-text-primary, #f8fafc)', padding: '6px 10px', cursor: 'pointer', borderRadius: 6 }}>
+            Settings
+          </button>
+          <div style={{ height: 1, background: 'var(--phenom-border-glass, rgba(255,255,255,0.12))', margin: '2px 0' }} />
+          <button type="button" role="menuitem" onClick={() => { setContextMenuPos(null); onKillSwitch?.(); }} style={{ textAlign: 'left', background: 'transparent', border: 'none', color: 'var(--phenom-danger, #FF3B5C)', fontWeight: 600, padding: '6px 10px', cursor: 'pointer', borderRadius: 6 }}>
+            Kill Switch
+          </button>
+        </div>
+      )}
     </div>
   );
 };

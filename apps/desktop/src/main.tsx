@@ -6,6 +6,7 @@ import { Theme } from '@astryxdesign/core/theme';
 import { FluentProvider } from '@fluentui/react-components';
 import { themes, defaultThemeSlug, themeModes } from './astryx-themes';
 import { phenomCyberTheme } from './theme';
+import './styles/tokens.css';
 import './theme.css';
 import App from './App';
 

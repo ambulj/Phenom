@@ -1,0 +1,108 @@
+/**
+ * Phenom Global Design System Tokens (Single Source of Truth)
+ * Primary design-system authority: Astryx (`phenom-obsidian`) + Phenom HUD tokens.
+ */
+
+:root {
+  /* 1.1 Color Tokens */
+  --phenom-bg-base: #05070d;
+  --phenom-surface-glass: rgba(13, 17, 26, 0.82);
+  --phenom-surface-elevated: rgba(20, 27, 42, 0.90);
+  --phenom-accent-primary: #0052ff;
+  --phenom-accent-lime: #ccff00; /* Speaking / success confirmation ONLY */
+  --phenom-danger: #ff3b5c;      /* Approvals Center, Kill Switch, destructive ONLY */
+  --phenom-warning: #ffb020;     /* Tier 2 / Acting */
+  --phenom-info: #7fa8c9;        /* Tier 0 / low-emphasis info */
+  --phenom-text-primary: #f8fafc;
+  --phenom-text-secondary: #94a3b8;
+  --phenom-border-glass: rgba(255, 255, 255, 0.10);
+
+  /* 1.2 Typography Scale (px / line-height) */
+  --phenom-font-display: Figtree, "Segoe UI Variable", -apple-system, BlinkMacSystemFont, "Noto Sans Devanagari", sans-serif;
+  --phenom-font-body: Inter, "Segoe UI Variable", -apple-system, BlinkMacSystemFont, "Noto Sans Devanagari", sans-serif;
+  --phenom-text-display-size: 32px;
+  --phenom-text-display-lh: 40px;
+  --phenom-text-h1-size: 24px;
+  --phenom-text-h1-lh: 32px;
+  --phenom-text-h2-size: 20px;
+  --phenom-text-h2-lh: 28px;
+  --phenom-text-h3-size: 16px;
+  --phenom-text-h3-lh: 24px;
+  --phenom-text-body-size: 14px;
+  --phenom-text-body-lh: 20px;
+  --phenom-text-small-size: 12px;
+  --phenom-text-small-lh: 16px;
+  --phenom-text-micro-size: 11px;
+  --phenom-text-micro-lh: 14px;
+
+  /* 1.3 Spacing (4px base unit), Radius & Z-Index Scale */
+  --phenom-space-1: 4px;
+  --phenom-space-2: 8px;
+  --phenom-space-3: 12px;
+  --phenom-space-4: 16px;
+  --phenom-space-6: 24px;
+  --phenom-space-8: 32px;
+  --phenom-space-12: 48px;
+  --phenom-space-16: 64px;
+
+  --phenom-radius-control: 8px;
+  --phenom-radius-card: 12px;
+  --phenom-radius-panel: 16px;
+  --phenom-radius-pill: 999px;
+
+  --phenom-z-base: 0;
+  --phenom-z-panel: 100;
+  --phenom-z-dock: 200;
+  --phenom-z-overlay: 300;
+  --phenom-z-modal: 400;
+  --phenom-z-toast: 500;
+  --phenom-z-approvals: 600;
+  --phenom-z-killswitch: 700;
+
+  /* 1.5 Motion System */
+  --phenom-dur-micro: 120ms;
+  --phenom-dur-standard: 240ms;
+  --phenom-dur-state: 480ms;
+  --phenom-dur-boot: 1600ms;
+  --phenom-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --phenom-ease-exit: cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-color-scheme: light) {
+  :root {
+    --phenom-bg-base: #f4f7fb;
+    --phenom-surface-glass: rgba(255, 255, 255, 0.82);
+    --phenom-surface-elevated: rgba(248, 250, 252, 0.94);
+    --phenom-text-primary: #0b1120;
+    --phenom-text-secondary: #475569;
+    --phenom-border-glass: rgba(15, 23, 42, 0.12);
+  }
+}
+
+.phenom-glass-panel {
+  background: var(--phenom-surface-glass);
+  backdrop-filter: blur(20px);
+  border: 1px solid var(--phenom-border-glass);
+  border-radius: var(--phenom-radius-panel);
+  box-shadow: 0 0 24px rgba(0, 82, 255, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --phenom-dur-micro: 1ms;
+    --phenom-dur-standard: 1ms;
+    --phenom-dur-state: 50ms;
+    --phenom-dur-boot: 50ms;
+  }
+}
+
+[data-animation-level="off"] *,
+[data-animation-level="off"] *::before,
+[data-animation-level="off"] *::after {
+  animation-duration: 1ms !important;
+  transition-duration: 1ms !important;
+}
+
+[data-animation-level="low"] * {
+  animation-iteration-count: 1 !important;
+}
