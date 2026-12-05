@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { Suspense, lazy, useState, useEffect, useRef } from 'react';
 
 import { DeveloperWorkspaceState } from './types/workspace';
 
@@ -6,30 +6,31 @@ import { OrbQualityLevel } from './components/Orb';
 
 import { sanitizeChatText } from './components/ChatBox';
 
-import { ConfirmationModal } from './components/ConfirmationModal';
+const ConfirmationModal = lazy(() => import('./components/ConfirmationModal').then((m) => ({ default: m.ConfirmationModal })));
 
-import { HistoryPanel } from './components/panels/HistoryPanel';
+const HistoryPanel = lazy(() => import('./components/panels/HistoryPanel').then((m) => ({ default: m.HistoryPanel })));
 
-import { ActionLogPanel } from './components/panels/ActionLogPanel';
+const ActionLogPanel = lazy(() => import('./components/panels/ActionLogPanel').then((m) => ({ default: m.ActionLogPanel })));
 
-import { LearnedRulesPanel } from './components/panels/LearnedRulesPanel';
+const LearnedRulesPanel = lazy(() => import('./components/panels/LearnedRulesPanel').then((m) => ({ default: m.LearnedRulesPanel })));
 
-import { ApprovalsPanel } from './components/panels/ApprovalsPanel';
+const ApprovalsPanel = lazy(() => import('./components/panels/ApprovalsPanel').then((m) => ({ default: m.ApprovalsPanel })));
 
-import { SettingsPanel } from './components/panels/SettingsPanel';
+const SettingsPanel = lazy(() => import('./components/panels/SettingsPanel').then((m) => ({ default: m.SettingsPanel })));
 
-import { LiveViewPanel } from './components/panels/LiveViewPanel';
+const LiveViewPanel = lazy(() => import('./components/panels/LiveViewPanel').then((m) => ({ default: m.LiveViewPanel })));
 
-import { DashboardPanel } from './components/panels/DashboardPanel';
-import { SwarmVisualizerPanel } from './components/panels/SwarmVisualizerPanel';
-import { KnowledgeMatrixPanel } from './components/panels/KnowledgeMatrixPanel';
+const DashboardPanel = lazy(() => import('./components/panels/DashboardPanel').then((m) => ({ default: m.DashboardPanel })));
+const SwarmVisualizerPanel = lazy(() => import('./components/panels/SwarmVisualizerPanel').then((m) => ({ default: m.SwarmVisualizerPanel })));
+const KnowledgeMatrixPanel = lazy(() => import('./components/panels/KnowledgeMatrixPanel').then((m) => ({ default: m.KnowledgeMatrixPanel })));
 
-import { MiniOverlay } from './components/MiniOverlay';
+const MiniOverlay = lazy(() => import('./components/MiniOverlay').then((m) => ({ default: m.MiniOverlay })));
 
-import { FirstRunWizard } from './components/FirstRunWizard';
+const FirstRunWizard = lazy(() => import('./components/FirstRunWizard').then((m) => ({ default: m.FirstRunWizard })));
 
 import { ScreenBorderOverlay, ScreenOverlayState, ClickTarget, TickerItem, HudAnnotationItem, AmbientAlertItem } from './components/ScreenBorderOverlay';
-import { GoalDAGVisualizer3D, GoalDAGData } from './components/CyberHUD/GoalDAGVisualizer3D';
+import type { GoalDAGData } from './components/CyberHUD/GoalDAGVisualizer3D';
+const GoalDAGVisualizer3D = lazy(() => import('./components/CyberHUD/GoalDAGVisualizer3D').then((m) => ({ default: m.GoalDAGVisualizer3D })));
 import { tacticalAudioFX } from './utils/tacticalAudioFX';
 import { useSpotlightHotkey } from './hooks/useSpotlightHotkey';
 import { useBiomeAndAudioFX } from './hooks/useBiomeAndAudioFX';
@@ -38,84 +39,84 @@ import { OrbState, ConfirmRequestPayload, LearnedRuleItem } from './types/protoc
 import { PhenomStudioShell } from './components/Redesign/PhenomStudioShell';
 import { OrbWindow } from './components/OrbWindow';
 
-import { HumanTakeoverBanner } from './components/CyberHUD/HumanTakeoverBanner';
-import { MediaPlayerHUD } from './components/CyberHUD/MediaPlayerHUD';
-import { WindowTilerHUD } from './components/CyberHUD/WindowTilerHUD';
-import { VoicePersonaHUD } from './components/CyberHUD/VoicePersonaHUD';
-import { ContextStreamHUD } from './components/CyberHUD/ContextStreamHUD';
-import { TelegramCompanionHUD } from './components/CyberHUD/TelegramCompanionHUD';
-import { DocumentSynthesisHUD } from './components/CyberHUD/DocumentSynthesisHUD';
-import { BrowserOperatorHUD } from './components/CyberHUD/BrowserOperatorHUD';
-import { ScreenVisionHUD } from './components/CyberHUD/ScreenVisionHUD';
-import { ProactiveSchedulerHUD } from './components/CyberHUD/ProactiveSchedulerHUD';
-import { AssociativeMemoryHUD } from './components/CyberHUD/AssociativeMemoryHUD';
-import { WorkspaceCodeHUD } from './components/CyberHUD/WorkspaceCodeHUD';
-import { KnowledgeCanvasHUD } from './components/CyberHUD/KnowledgeCanvasHUD';
-import { MultimodalFusionHUD } from './components/CyberHUD/MultimodalFusionHUD';
-import { MacroWorkflowHUD } from './components/CyberHUD/MacroWorkflowHUD';
-import { ClipboardLoomHUD } from './components/CyberHUD/ClipboardLoomHUD';
-import { TelegramMeshHUD } from './components/CyberHUD/TelegramMeshHUD';
-import { AdaptiveVoicePersonaHUD } from './components/CyberHUD/AdaptiveVoicePersonaHUD';
-import { SwarmOrchestratorHUD } from './components/CyberHUD/SwarmOrchestratorHUD';
-import { TemporalReasoningHUD } from './components/CyberHUD/TemporalReasoningHUD';
-import { SpatialLayoutHUD } from './components/CyberHUD/SpatialLayoutHUD';
-import { AmbientIntelligenceHUD } from './components/CyberHUD/AmbientIntelligenceHUD';
-import { MetacognitiveReflectorHUD } from './components/CyberHUD/MetacognitiveReflectorHUD';
-import { LoRAAdapterHubHUD } from './components/CyberHUD/LoRAAdapterHubHUD';
-import { VoiceCodeSynapseHUD } from './components/CyberHUD/VoiceCodeSynapseHUD';
-import { PredictiveTaskHubHUD } from './components/CyberHUD/PredictiveTaskHubHUD';
-import { SelfHealingKernelHUD } from './components/CyberHUD/SelfHealingKernelHUD';
-import { SandboxExecutionJailHUD } from './components/CyberHUD/SandboxExecutionJailHUD';
-import { SpatialVoiceSynapseHUD } from './components/CyberHUD/SpatialVoiceSynapseHUD';
-import { ResourceGovernorHUD } from './components/CyberHUD/ResourceGovernorHUD';
-import { ScreenGroundingHUD } from './components/CyberHUD/ScreenGroundingHUD';
-import { GuiActionPlayerHUD } from './components/CyberHUD/GuiActionPlayerHUD';
-import { CrossAppWorkflowHUD } from './components/CyberHUD/CrossAppWorkflowHUD';
-import { DesktopWatchdogHUD } from './components/CyberHUD/DesktopWatchdogHUD';
-import { MemoryConsolidationHUD } from './components/CyberHUD/MemoryConsolidationHUD';
-import { EpistemicBeliefNetworkHUD } from './components/CyberHUD/EpistemicBeliefNetworkHUD';
-import { WorldModelSimulatorHUD } from './components/CyberHUD/WorldModelSimulatorHUD';
-import { CognitiveLoadBalancerHUD } from './components/CyberHUD/CognitiveLoadBalancerHUD';
-import { AgentSwarmMeshHUD } from './components/CyberHUD/AgentSwarmMeshHUD';
-import { TaskAuctionProtocolHUD } from './components/CyberHUD/TaskAuctionProtocolHUD';
-import { SwarmConsensusCRDTHUD } from './components/CyberHUD/SwarmConsensusCRDTHUD';
-import { SwarmWatchdogArbiterHUD } from './components/CyberHUD/SwarmWatchdogArbiterHUD';
-import { GoalDecompositionTreeHUD } from './components/CyberHUD/GoalDecompositionTreeHUD';
-import { AdaptiveBranchPlannerHUD } from './components/CyberHUD/AdaptiveBranchPlannerHUD';
-import { SelfHealingOrchestratorHUD } from './components/CyberHUD/SelfHealingOrchestratorHUD';
-import { ExecutionStreamShieldHUD } from './components/CyberHUD/ExecutionStreamShieldHUD';
-import { SafetyTierMatrixHUD } from './components/CyberHUD/SafetyTierMatrixHUD';
-import { VoiceConfirmationHUD } from './components/CyberHUD/VoiceConfirmationHUD';
-import { SilentActivityMonitorHUD } from './components/CyberHUD/SilentActivityMonitorHUD';
-import { ScreenIntelligenceHUD } from './components/CyberHUD/ScreenIntelligenceHUD';
-import { MultiAgentSwarmHUD } from './components/CyberHUD/MultiAgentSwarmHUD';
-import { FullDuplexVoiceHUD } from './components/CyberHUD/FullDuplexVoiceHUD';
-import { AmbientCompanionHUD } from './components/CyberHUD/AmbientCompanionHUD';
-import { VisionActionGroundingHUD } from './components/CyberHUD/VisionActionGroundingHUD';
-import { ExpressiveVoiceHUD } from './components/CyberHUD/ExpressiveVoiceHUD';
-import { TemporalKnowledgeGraphHUD } from './components/CyberHUD/TemporalKnowledgeGraphHUD';
-import { WorkspaceSelfHealingHUD } from './components/CyberHUD/WorkspaceSelfHealingHUD';
-import { WorkflowOrchestratorHUD } from './components/CyberHUD/WorkflowOrchestratorHUD';
-import { ToolFoundryHUD } from './components/CyberHUD/ToolFoundryHUD';
-import { SensoryPresenceHUD } from './components/CyberHUD/SensoryPresenceHUD';
-import { VoiceStudioHUD } from './components/CyberHUD/VoiceStudioHUD';
-import { SpatialWorkspaceHUD } from './components/CyberHUD/SpatialWorkspaceHUD';
+const HumanTakeoverBanner = lazy(() => import('./components/CyberHUD/HumanTakeoverBanner').then((m) => ({ default: m.HumanTakeoverBanner })));
+const MediaPlayerHUD = lazy(() => import('./components/CyberHUD/MediaPlayerHUD').then((m) => ({ default: m.MediaPlayerHUD })));
+const WindowTilerHUD = lazy(() => import('./components/CyberHUD/WindowTilerHUD').then((m) => ({ default: m.WindowTilerHUD })));
+const VoicePersonaHUD = lazy(() => import('./components/CyberHUD/VoicePersonaHUD').then((m) => ({ default: m.VoicePersonaHUD })));
+const ContextStreamHUD = lazy(() => import('./components/CyberHUD/ContextStreamHUD').then((m) => ({ default: m.ContextStreamHUD })));
+const TelegramCompanionHUD = lazy(() => import('./components/CyberHUD/TelegramCompanionHUD').then((m) => ({ default: m.TelegramCompanionHUD })));
+const DocumentSynthesisHUD = lazy(() => import('./components/CyberHUD/DocumentSynthesisHUD').then((m) => ({ default: m.DocumentSynthesisHUD })));
+const BrowserOperatorHUD = lazy(() => import('./components/CyberHUD/BrowserOperatorHUD').then((m) => ({ default: m.BrowserOperatorHUD })));
+const ScreenVisionHUD = lazy(() => import('./components/CyberHUD/ScreenVisionHUD').then((m) => ({ default: m.ScreenVisionHUD })));
+const ProactiveSchedulerHUD = lazy(() => import('./components/CyberHUD/ProactiveSchedulerHUD').then((m) => ({ default: m.ProactiveSchedulerHUD })));
+const AssociativeMemoryHUD = lazy(() => import('./components/CyberHUD/AssociativeMemoryHUD').then((m) => ({ default: m.AssociativeMemoryHUD })));
+const WorkspaceCodeHUD = lazy(() => import('./components/CyberHUD/WorkspaceCodeHUD').then((m) => ({ default: m.WorkspaceCodeHUD })));
+const KnowledgeCanvasHUD = lazy(() => import('./components/CyberHUD/KnowledgeCanvasHUD').then((m) => ({ default: m.KnowledgeCanvasHUD })));
+const MultimodalFusionHUD = lazy(() => import('./components/CyberHUD/MultimodalFusionHUD').then((m) => ({ default: m.MultimodalFusionHUD })));
+const MacroWorkflowHUD = lazy(() => import('./components/CyberHUD/MacroWorkflowHUD').then((m) => ({ default: m.MacroWorkflowHUD })));
+const ClipboardLoomHUD = lazy(() => import('./components/CyberHUD/ClipboardLoomHUD').then((m) => ({ default: m.ClipboardLoomHUD })));
+const TelegramMeshHUD = lazy(() => import('./components/CyberHUD/TelegramMeshHUD').then((m) => ({ default: m.TelegramMeshHUD })));
+const AdaptiveVoicePersonaHUD = lazy(() => import('./components/CyberHUD/AdaptiveVoicePersonaHUD').then((m) => ({ default: m.AdaptiveVoicePersonaHUD })));
+const SwarmOrchestratorHUD = lazy(() => import('./components/CyberHUD/SwarmOrchestratorHUD').then((m) => ({ default: m.SwarmOrchestratorHUD })));
+const TemporalReasoningHUD = lazy(() => import('./components/CyberHUD/TemporalReasoningHUD').then((m) => ({ default: m.TemporalReasoningHUD })));
+const SpatialLayoutHUD = lazy(() => import('./components/CyberHUD/SpatialLayoutHUD').then((m) => ({ default: m.SpatialLayoutHUD })));
+const AmbientIntelligenceHUD = lazy(() => import('./components/CyberHUD/AmbientIntelligenceHUD').then((m) => ({ default: m.AmbientIntelligenceHUD })));
+const MetacognitiveReflectorHUD = lazy(() => import('./components/CyberHUD/MetacognitiveReflectorHUD').then((m) => ({ default: m.MetacognitiveReflectorHUD })));
+const LoRAAdapterHubHUD = lazy(() => import('./components/CyberHUD/LoRAAdapterHubHUD').then((m) => ({ default: m.LoRAAdapterHubHUD })));
+const VoiceCodeSynapseHUD = lazy(() => import('./components/CyberHUD/VoiceCodeSynapseHUD').then((m) => ({ default: m.VoiceCodeSynapseHUD })));
+const PredictiveTaskHubHUD = lazy(() => import('./components/CyberHUD/PredictiveTaskHubHUD').then((m) => ({ default: m.PredictiveTaskHubHUD })));
+const SelfHealingKernelHUD = lazy(() => import('./components/CyberHUD/SelfHealingKernelHUD').then((m) => ({ default: m.SelfHealingKernelHUD })));
+const SandboxExecutionJailHUD = lazy(() => import('./components/CyberHUD/SandboxExecutionJailHUD').then((m) => ({ default: m.SandboxExecutionJailHUD })));
+const SpatialVoiceSynapseHUD = lazy(() => import('./components/CyberHUD/SpatialVoiceSynapseHUD').then((m) => ({ default: m.SpatialVoiceSynapseHUD })));
+const ResourceGovernorHUD = lazy(() => import('./components/CyberHUD/ResourceGovernorHUD').then((m) => ({ default: m.ResourceGovernorHUD })));
+const ScreenGroundingHUD = lazy(() => import('./components/CyberHUD/ScreenGroundingHUD').then((m) => ({ default: m.ScreenGroundingHUD })));
+const GuiActionPlayerHUD = lazy(() => import('./components/CyberHUD/GuiActionPlayerHUD').then((m) => ({ default: m.GuiActionPlayerHUD })));
+const CrossAppWorkflowHUD = lazy(() => import('./components/CyberHUD/CrossAppWorkflowHUD').then((m) => ({ default: m.CrossAppWorkflowHUD })));
+const DesktopWatchdogHUD = lazy(() => import('./components/CyberHUD/DesktopWatchdogHUD').then((m) => ({ default: m.DesktopWatchdogHUD })));
+const MemoryConsolidationHUD = lazy(() => import('./components/CyberHUD/MemoryConsolidationHUD').then((m) => ({ default: m.MemoryConsolidationHUD })));
+const EpistemicBeliefNetworkHUD = lazy(() => import('./components/CyberHUD/EpistemicBeliefNetworkHUD').then((m) => ({ default: m.EpistemicBeliefNetworkHUD })));
+const WorldModelSimulatorHUD = lazy(() => import('./components/CyberHUD/WorldModelSimulatorHUD').then((m) => ({ default: m.WorldModelSimulatorHUD })));
+const CognitiveLoadBalancerHUD = lazy(() => import('./components/CyberHUD/CognitiveLoadBalancerHUD').then((m) => ({ default: m.CognitiveLoadBalancerHUD })));
+const AgentSwarmMeshHUD = lazy(() => import('./components/CyberHUD/AgentSwarmMeshHUD').then((m) => ({ default: m.AgentSwarmMeshHUD })));
+const TaskAuctionProtocolHUD = lazy(() => import('./components/CyberHUD/TaskAuctionProtocolHUD').then((m) => ({ default: m.TaskAuctionProtocolHUD })));
+const SwarmConsensusCRDTHUD = lazy(() => import('./components/CyberHUD/SwarmConsensusCRDTHUD').then((m) => ({ default: m.SwarmConsensusCRDTHUD })));
+const SwarmWatchdogArbiterHUD = lazy(() => import('./components/CyberHUD/SwarmWatchdogArbiterHUD').then((m) => ({ default: m.SwarmWatchdogArbiterHUD })));
+const GoalDecompositionTreeHUD = lazy(() => import('./components/CyberHUD/GoalDecompositionTreeHUD').then((m) => ({ default: m.GoalDecompositionTreeHUD })));
+const AdaptiveBranchPlannerHUD = lazy(() => import('./components/CyberHUD/AdaptiveBranchPlannerHUD').then((m) => ({ default: m.AdaptiveBranchPlannerHUD })));
+const SelfHealingOrchestratorHUD = lazy(() => import('./components/CyberHUD/SelfHealingOrchestratorHUD').then((m) => ({ default: m.SelfHealingOrchestratorHUD })));
+const ExecutionStreamShieldHUD = lazy(() => import('./components/CyberHUD/ExecutionStreamShieldHUD').then((m) => ({ default: m.ExecutionStreamShieldHUD })));
+const SafetyTierMatrixHUD = lazy(() => import('./components/CyberHUD/SafetyTierMatrixHUD').then((m) => ({ default: m.SafetyTierMatrixHUD })));
+const VoiceConfirmationHUD = lazy(() => import('./components/CyberHUD/VoiceConfirmationHUD').then((m) => ({ default: m.VoiceConfirmationHUD })));
+const SilentActivityMonitorHUD = lazy(() => import('./components/CyberHUD/SilentActivityMonitorHUD').then((m) => ({ default: m.SilentActivityMonitorHUD })));
+const ScreenIntelligenceHUD = lazy(() => import('./components/CyberHUD/ScreenIntelligenceHUD').then((m) => ({ default: m.ScreenIntelligenceHUD })));
+const MultiAgentSwarmHUD = lazy(() => import('./components/CyberHUD/MultiAgentSwarmHUD').then((m) => ({ default: m.MultiAgentSwarmHUD })));
+const FullDuplexVoiceHUD = lazy(() => import('./components/CyberHUD/FullDuplexVoiceHUD').then((m) => ({ default: m.FullDuplexVoiceHUD })));
+const AmbientCompanionHUD = lazy(() => import('./components/CyberHUD/AmbientCompanionHUD').then((m) => ({ default: m.AmbientCompanionHUD })));
+const VisionActionGroundingHUD = lazy(() => import('./components/CyberHUD/VisionActionGroundingHUD').then((m) => ({ default: m.VisionActionGroundingHUD })));
+const ExpressiveVoiceHUD = lazy(() => import('./components/CyberHUD/ExpressiveVoiceHUD').then((m) => ({ default: m.ExpressiveVoiceHUD })));
+const TemporalKnowledgeGraphHUD = lazy(() => import('./components/CyberHUD/TemporalKnowledgeGraphHUD').then((m) => ({ default: m.TemporalKnowledgeGraphHUD })));
+const WorkspaceSelfHealingHUD = lazy(() => import('./components/CyberHUD/WorkspaceSelfHealingHUD').then((m) => ({ default: m.WorkspaceSelfHealingHUD })));
+const WorkflowOrchestratorHUD = lazy(() => import('./components/CyberHUD/WorkflowOrchestratorHUD').then((m) => ({ default: m.WorkflowOrchestratorHUD })));
+const ToolFoundryHUD = lazy(() => import('./components/CyberHUD/ToolFoundryHUD').then((m) => ({ default: m.ToolFoundryHUD })));
+const SensoryPresenceHUD = lazy(() => import('./components/CyberHUD/SensoryPresenceHUD').then((m) => ({ default: m.SensoryPresenceHUD })));
+const VoiceStudioHUD = lazy(() => import('./components/CyberHUD/VoiceStudioHUD').then((m) => ({ default: m.VoiceStudioHUD })));
+const SpatialWorkspaceHUD = lazy(() => import('./components/CyberHUD/SpatialWorkspaceHUD').then((m) => ({ default: m.SpatialWorkspaceHUD })));
 import { ToastNotificationHUD, ToastMessage, ToastType } from './components/CyberHUD/ToastNotificationHUD';
-import { NotFoundFallback } from './components/CyberHUD/NotFoundFallback';
-import { CyberCommandCenterHUD } from './components/CyberHUD/CyberCommandCenterHUD';
-import { WorkflowBatchApprovalCard } from './components/CyberHUD/WorkflowBatchApprovalCard';
-import { DataPipeDiffPreviewCard } from './components/CyberHUD/DataPipeDiffPreviewCard';
-import { WorkflowHandoffCard } from './components/CyberHUD/WorkflowHandoffCard';
-import { ReflexRadarOverlay } from './components/CyberHUD/ReflexRadarOverlay';
-import { SpatialAudioHUD } from './components/CyberHUD/SpatialAudioHUD';
-import { SwarmRefactorHUD } from './components/CyberHUD/SwarmRefactorHUD';
-import { SpotlightSearchModal } from './components/CyberHUD/SpotlightSearchModal';
-import { BrowserRadarHUD } from './components/CyberHUD/BrowserRadarHUD';
-import { DesktopVisionHUD } from './components/CyberHUD/DesktopVisionHUD';
-import { ContextFusionHUD } from './components/CyberHUD/ContextFusionHUD';
-import { AudioEnvironmentHUD } from './components/CyberHUD/AudioEnvironmentHUD';
-import { SystemSentinelHUD } from './components/CyberHUD/SystemSentinelHUD';
-import { GoalModePanel } from './components/GoalMode/GoalModePanel';
+const NotFoundFallback = lazy(() => import('./components/CyberHUD/NotFoundFallback').then((m) => ({ default: m.NotFoundFallback })));
+const CyberCommandCenterHUD = lazy(() => import('./components/CyberHUD/CyberCommandCenterHUD').then((m) => ({ default: m.CyberCommandCenterHUD })));
+const WorkflowBatchApprovalCard = lazy(() => import('./components/CyberHUD/WorkflowBatchApprovalCard').then((m) => ({ default: m.WorkflowBatchApprovalCard })));
+const DataPipeDiffPreviewCard = lazy(() => import('./components/CyberHUD/DataPipeDiffPreviewCard').then((m) => ({ default: m.DataPipeDiffPreviewCard })));
+const WorkflowHandoffCard = lazy(() => import('./components/CyberHUD/WorkflowHandoffCard').then((m) => ({ default: m.WorkflowHandoffCard })));
+const ReflexRadarOverlay = lazy(() => import('./components/CyberHUD/ReflexRadarOverlay').then((m) => ({ default: m.ReflexRadarOverlay })));
+const SpatialAudioHUD = lazy(() => import('./components/CyberHUD/SpatialAudioHUD').then((m) => ({ default: m.SpatialAudioHUD })));
+const SwarmRefactorHUD = lazy(() => import('./components/CyberHUD/SwarmRefactorHUD').then((m) => ({ default: m.SwarmRefactorHUD })));
+const SpotlightSearchModal = lazy(() => import('./components/CyberHUD/SpotlightSearchModal').then((m) => ({ default: m.SpotlightSearchModal })));
+const BrowserRadarHUD = lazy(() => import('./components/CyberHUD/BrowserRadarHUD').then((m) => ({ default: m.BrowserRadarHUD })));
+const DesktopVisionHUD = lazy(() => import('./components/CyberHUD/DesktopVisionHUD').then((m) => ({ default: m.DesktopVisionHUD })));
+const ContextFusionHUD = lazy(() => import('./components/CyberHUD/ContextFusionHUD').then((m) => ({ default: m.ContextFusionHUD })));
+const AudioEnvironmentHUD = lazy(() => import('./components/CyberHUD/AudioEnvironmentHUD').then((m) => ({ default: m.AudioEnvironmentHUD })));
+const SystemSentinelHUD = lazy(() => import('./components/CyberHUD/SystemSentinelHUD').then((m) => ({ default: m.SystemSentinelHUD })));
+const GoalModePanel = lazy(() => import('./components/GoalMode/GoalModePanel').then((m) => ({ default: m.GoalModePanel })));
 import { ProactiveBanner, ProactiveSuggestionItem } from './components/Copilot/ProactiveBanner';
 
 import { AutomationTakeoverPromptPayload } from './types/protocol';
@@ -1290,7 +1291,7 @@ export const App: React.FC = () => {
         renderPanelContent={renderPanelContent}
       />
 
-
+      <Suspense fallback={null}>
 
       {/* First Run Setup Wizard (Phase 7) */}
 
@@ -2529,6 +2530,8 @@ export const App: React.FC = () => {
 
       {/* Real-Time Toast Notification System */}
       <ToastNotificationHUD toasts={toasts} onDismiss={dismissToast} />
+
+      </Suspense>
 
     </div>
 

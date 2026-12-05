@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useState } from 'react';
 import { AppShell } from '@astryxdesign/core/AppShell';
 import {
   SideNav,
@@ -41,6 +41,7 @@ import { Orb, OrbQualityLevel } from '../Orb';
 import { ChatBox, ChatDensity, ChatMessage } from '../ChatBox';
 import { ActiveModelIndicator } from '../CyberHUD/ActiveModelIndicator';
 import { SystemSentinelStrip } from '../CyberHUD/SystemSentinelStrip';
+import { FloatingDock } from './FloatingDock';
 import { OrbState } from '../../types/protocol';
 import { DeveloperWorkspaceState } from '../../types/workspace';
 
@@ -48,7 +49,8 @@ interface PaletteCommand {
   id: string;
   label: string;
   description: string;
-  group: string;
+  group: 'Quick Actions' | 'Chat' | 'Memory' | 'Settings' | 'System';
+  shortcut?: string;
   run: () => void;
 }
 
@@ -149,74 +151,112 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
         id: 'toggle-telemetry',
         label: splitTelemetry ? 'Switch to Centered Studio' : 'Open Split Telemetry Cockpit',
         description: 'Toggle side-by-side 3D Orb & system telemetry',
-        group: 'Workspace',
+        group: 'Quick Actions',
         run: () => setSplitTelemetry((prev) => !prev),
       },
       {
         id: 'cycle-mode',
         label: `Cycle Operating Mode (Current: ${currentMode.toUpperCase()})`,
         description: 'Switch between Work, Study, Coding, Focus, and Security modes',
-        group: 'Workspace',
+        group: 'Quick Actions',
         run: onCycleMode,
+      },
+      {
+        id: 'toggle-mute',
+        label: isMuted ? 'Unmute Microphone' : 'Mute Microphone',
+        description: 'Toggle local voice input',
+        group: 'Quick Actions',
+        shortcut: 'Alt+Space',
+        run: onToggleMute,
+      },
+      {
+        id: 'new-chat',
+        label: 'Clear / Start New Chat Thread',
+        description: 'Clear active chat view and return to zero-state studio',
+        group: 'Chat',
+        run: onClearHistory,
+      },
+      {
+        id: 'open-history',
+        label: 'Search Chat History',
+        description: 'Browse prior conversation turns',
+        group: 'Chat',
+        run: () => onSelectPanel('history'),
+      },
+      {
+        id: 'open-memory',
+        label: 'Search Memory & Knowledge Matrix',
+        description: 'Inspect learned facts, preferences, and associative graph',
+        group: 'Memory',
+        run: () => onSelectPanel('knowledge_matrix'),
+      },
+      {
+        id: 'open-rules',
+        label: 'View Learned Rules',
+        description: 'Inspect user-taught behavioral rules',
+        group: 'Memory',
+        run: () => onSelectPanel('rules'),
       },
       {
         id: 'open-settings',
         label: 'Open Settings & AI Models',
         description: 'Configure local Ollama models, Nemotron cloud tier, and routing policy',
-        group: 'Inspectors',
+        group: 'Settings',
         run: () => onSelectPanel('settings'),
-      },
-      {
-        id: 'open-action-log',
-        label: 'Open Security Action Log',
-        description: 'Inspect routed model calls, safety tiers, and tool executions',
-        group: 'Inspectors',
-        run: () => onSelectPanel('action_log'),
-      },
-      {
-        id: 'open-approvals',
-        label: 'Open Approvals Queue',
-        description: 'Review pending Tier 1/2 safety confirmations',
-        group: 'Inspectors',
-        run: () => onSelectPanel('approvals'),
-      },
-      {
-        id: 'open-swarm',
-        label: 'Open Swarm Visualizer',
-        description: 'Inspect active multi-agent swarm nodes and telemetry',
-        group: 'Inspectors',
-        run: () => onSelectPanel('swarm'),
-      },
-      {
-        id: 'open-dashboard',
-        label: 'Open System Dashboard',
-        description: 'View memory, vault, and diagnostics overview',
-        group: 'Inspectors',
-        run: () => onSelectPanel('dashboard'),
-      },
-      {
-        id: 'cycle-density',
-        label: `Cycle Chat Density (Current: ${chatDensity})`,
-        description: 'Switch between compact, balanced, and spacious transcript density',
-        group: 'Workspace',
-        run: cycleDensity,
       },
       {
         id: 'open-shortcuts',
         label: 'Keyboard Shortcuts & Accessibility',
         description: 'View hotkey cheatsheet, reduced motion, and high-contrast focus toggles',
-        group: 'Workspace',
+        group: 'Settings',
+        shortcut: 'Ctrl+K',
         run: () => setIsShortcutsOpen(true),
+      },
+      {
+        id: 'cycle-density',
+        label: `Cycle Chat Density (Current: ${chatDensity})`,
+        description: 'Switch between compact, balanced, and spacious transcript density',
+        group: 'Settings',
+        run: cycleDensity,
+      },
+      {
+        id: 'open-approvals',
+        label: 'Open Approvals Center',
+        description: 'Review pending Tier 1/2 safety confirmations',
+        group: 'System',
+        run: () => onSelectPanel('approvals'),
+      },
+      {
+        id: 'open-action-log',
+        label: 'Open Security Action Log',
+        description: 'Inspect routed model calls, safety tiers, and tool executions',
+        group: 'System',
+        run: () => onSelectPanel('action_log'),
+      },
+      {
+        id: 'open-dashboard',
+        label: 'Open System Dashboard',
+        description: 'View hardware telemetry, memory, and diagnostics overview',
+        group: 'System',
+        run: () => onSelectPanel('dashboard'),
+      },
+      {
+        id: 'open-swarm',
+        label: 'Open Swarm Visualizer',
+        description: 'Inspect active multi-agent swarm nodes and telemetry',
+        group: 'System',
+        run: () => onSelectPanel('swarm'),
       },
       {
         id: 'guardian-toggle',
         label: isHalted ? 'Resume Guardian Engine' : 'Trigger Guardian Kill Switch',
         description: isHalted ? 'Clear halt state and resume execution' : 'Immediately halt all tools and streams',
-        group: 'Safety',
+        group: 'System',
+        shortcut: 'Ctrl+Alt+Pause',
         run: isHalted ? onResume : onTriggerKillswitch,
       },
     ],
-    [splitTelemetry, currentMode, isHalted, onCycleMode, onSelectPanel, onResume, onTriggerKillswitch]
+    [splitTelemetry, currentMode, isMuted, chatDensity, isHalted, onCycleMode, onToggleMute, onClearHistory, onSelectPanel, onResume, onTriggerKillswitch]
   );
 
   const searchSource = useMemo(
@@ -301,7 +341,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
             </SideNavSection>
           }
         >
-          <SideNavSection title="Workspace" isHeaderHidden>
+          <SideNavSection title="Talk">
             <SideNavItem
               label="Sovereign Studio"
               icon={ChatBubbleLeftRightIcon}
@@ -311,16 +351,6 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                 e.preventDefault();
                 setSplitTelemetry(false);
                 onSelectPanel(null);
-              }}
-            />
-            <SideNavItem
-              label="Split Telemetry"
-              icon={CpuChipIcon}
-              href="#"
-              isSelected={splitTelemetry}
-              onClick={(e) => {
-                e.preventDefault();
-                setSplitTelemetry((prev) => !prev);
               }}
             />
             <SideNavItem
@@ -337,25 +367,25 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
 
           <Divider />
 
-          <SideNavSection title="Inspectors">
+          <SideNavSection title="Monitor">
             <SideNavItem
-              label="Action Log"
-              icon={ClipboardDocumentListIcon}
+              label="Dashboard"
+              icon={Squares2X2Icon}
               href="#"
-              isSelected={activePanel === 'action_log'}
+              isSelected={activePanel === 'dashboard'}
               onClick={(e) => {
                 e.preventDefault();
-                onSelectPanel(activePanel === 'action_log' ? null : 'action_log');
+                onSelectPanel(activePanel === 'dashboard' ? null : 'dashboard');
               }}
             />
             <SideNavItem
-              label="Approvals"
-              icon={ShieldCheckIcon}
+              label="Split Telemetry"
+              icon={CpuChipIcon}
               href="#"
-              isSelected={activePanel === 'approvals'}
+              isSelected={splitTelemetry}
               onClick={(e) => {
                 e.preventDefault();
-                onSelectPanel(activePanel === 'approvals' ? null : 'approvals');
+                setSplitTelemetry((prev) => !prev);
               }}
             />
             <SideNavItem
@@ -368,14 +398,54 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                 onSelectPanel(activePanel === 'swarm' ? null : 'swarm');
               }}
             />
+          </SideNavSection>
+
+          <Divider />
+
+          <SideNavSection title="Safety">
             <SideNavItem
-              label="Dashboard"
-              icon={Squares2X2Icon}
+              label="Approvals"
+              icon={ShieldCheckIcon}
               href="#"
-              isSelected={activePanel === 'dashboard'}
+              isSelected={activePanel === 'approvals'}
               onClick={(e) => {
                 e.preventDefault();
-                onSelectPanel(activePanel === 'dashboard' ? null : 'dashboard');
+                onSelectPanel(activePanel === 'approvals' ? null : 'approvals');
+              }}
+            />
+            <SideNavItem
+              label="Action Log"
+              icon={ClipboardDocumentListIcon}
+              href="#"
+              isSelected={activePanel === 'action_log'}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectPanel(activePanel === 'action_log' ? null : 'action_log');
+              }}
+            />
+            <SideNavItem
+              label="Learned Rules"
+              icon={BoltIcon}
+              href="#"
+              isSelected={activePanel === 'rules'}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectPanel(activePanel === 'rules' ? null : 'rules');
+              }}
+            />
+          </SideNavSection>
+
+          <Divider />
+
+          <SideNavSection title="Memory & Automation">
+            <SideNavItem
+              label="Memory Viewer"
+              icon={SparklesIcon}
+              href="#"
+              isSelected={activePanel === 'knowledge_matrix'}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelectPanel(activePanel === 'knowledge_matrix' ? null : 'knowledge_matrix');
               }}
             />
             <SideNavItem
@@ -525,6 +595,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
         onOpenChange={setIsPaletteOpen}
         searchSource={searchSource}
         label="Phenom Command Palette"
+        emptySearchText="No matches — try 'approve', 'mode', or 'memory'."
         onValueChange={(val) => {
           const match = commands.find((c) => c.id === val);
           if (match) {
@@ -533,14 +604,17 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
           }
         }}
         renderItem={(item) => (
-          <VStack gap={0.5}>
-            <Text weight="semibold" size="sm">
-              {item.label}
-            </Text>
-            <Text size="sm" color="secondary">
-              {item.description}
-            </Text>
-          </VStack>
+          <HStack hAlign="between" vAlign="center" gap={2} style={{ width: '100%' }}>
+            <VStack gap={0.5}>
+              <Text weight="semibold" size="sm">
+                {item.label}
+              </Text>
+              <Text size="sm" color="secondary">
+                {item.description}
+              </Text>
+            </VStack>
+            {item.shortcut && <Kbd keys={item.shortcut} />}
+          </HStack>
         )}
       />
 
@@ -555,9 +629,22 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
           width={560}
           padding={4}
         >
-          {renderPanelContent(activePanel)}
+          <Suspense fallback={<Text size="sm" color="secondary">Loading panel...</Text>}>
+            {renderPanelContent(activePanel)}
+          </Suspense>
         </Drawer>
       )}
+
+      <FloatingDock
+        orbState={orbState}
+        isMuted={isMuted}
+        currentMode={currentMode}
+        onToggleMic={onToggleMute}
+        onCaptureScreenshot={() => onSendMessage('Capture a quick screenshot and describe what is on screen.')}
+        onCycleMode={onCycleMode}
+        onConfirmKillSwitch={onTriggerKillswitch}
+        onOpenLauncher={() => setIsPaletteOpen(true)}
+      />
 
       <Dialog
         isOpen={isShortcutsOpen}

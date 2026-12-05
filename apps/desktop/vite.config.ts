@@ -41,6 +41,9 @@ export default defineConfig({
           if (id.includes('node_modules/three')) {
             return 'vendor-three';
           }
+          if (id.includes('node_modules/@astryxdesign') || id.includes('node_modules/@heroicons')) {
+            return 'vendor-astryx';
+          }
           if (id.includes('node_modules/@fluentui')) {
             return 'vendor-fluent';
           }
