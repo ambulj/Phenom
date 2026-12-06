@@ -420,3 +420,158 @@
     animation: none !important;
   }
 }
+
+/* ============================================================================
+   HOLOGRAPHIC COMMAND DECK — TRUE FUTURISTIC GLASS & HUD OVERRIDES
+   ============================================================================ */
+
+/* Deep space-navy holographic canvas instead of flat charcoal gray */
+[data-theme="dark"] body,
+[data-theme="dark"] .astryx-app-shell,
+[data-theme="dark"] .astryx-layout {
+  background:
+    radial-gradient(ellipse 80% 50% at 50% 0%, rgba(0, 82, 255, 0.14) 0%, transparent 65%),
+    radial-gradient(circle at 85% 85%, rgba(124, 77, 255, 0.08) 0%, transparent 50%),
+    #04060c !important;
+}
+
+/* Frosted glass SideNav & Header with luminous cobalt hairline dividers */
+[data-theme="dark"] .astryx-side-nav {
+  background: rgba(6, 10, 19, 0.84) !important;
+  backdrop-filter: blur(24px);
+  border-right: 1px solid rgba(0, 82, 255, 0.24) !important;
+  box-shadow: inset -1px 0 0 rgba(0, 82, 255, 0.12);
+}
+
+[data-theme="dark"] .astryx-layout-header {
+  background: rgba(6, 10, 19, 0.78) !important;
+  backdrop-filter: blur(22px);
+  border-bottom: 1px solid rgba(0, 82, 255, 0.24) !important;
+}
+
+/* Holographic glass cards (excluded inside .phenom-approvals-plain) */
+[data-theme="dark"] .astryx-card:not(.phenom-approvals-plain *) {
+  background: rgba(9, 14, 26, 0.72) !important;
+  backdrop-filter: blur(18px);
+  border: 1px solid rgba(0, 82, 255, 0.26) !important;
+  box-shadow:
+    0 8px 28px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+/* Sleek glass secondary/ghost buttons instead of flat gray rectangles */
+[data-theme="dark"] .astryx-button:not(.phenom-approvals-plain *) {
+  border-radius: 8px;
+  transition: transform 120ms ease, box-shadow 200ms ease, border-color 200ms ease, background 200ms ease;
+}
+
+[data-theme="dark"] .astryx-button:not(.phenom-approvals-plain *):hover:not(:disabled) {
+  box-shadow: 0 0 14px rgba(0, 82, 255, 0.35);
+}
+
+/* Concentric Holographic HUD Targeting Rings around the Orb */
+.phenom-hud-ring-outer {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 196px;
+  height: 196px;
+  margin-left: -98px;
+  margin-top: -98px;
+  border-radius: 50%;
+  border: 1px dashed rgba(0, 82, 255, 0.42);
+  box-shadow: 0 0 24px rgba(0, 82, 255, 0.15), inset 0 0 18px rgba(0, 82, 255, 0.12);
+  pointer-events: none;
+  animation: phenom-ring-spin 28s linear infinite;
+}
+
+.phenom-hud-ring-inner {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 162px;
+  height: 162px;
+  margin-left: -81px;
+  margin-top: -81px;
+  border-radius: 50%;
+  border: 1px solid rgba(124, 77, 255, 0.32);
+  border-top-color: rgba(204, 255, 0, 0.55);
+  border-bottom-color: rgba(0, 229, 163, 0.45);
+  pointer-events: none;
+  animation: phenom-ring-spin-rev 16s linear infinite;
+}
+
+@keyframes phenom-ring-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes phenom-ring-spin-rev {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+/* 4-Corner Holographic HUD Brackets */
+.phenom-hud-frame {
+  position: relative;
+}
+
+.phenom-hud-frame::before,
+.phenom-hud-frame::after {
+  content: "";
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  pointer-events: none;
+  z-index: 4;
+}
+
+.phenom-hud-frame::before {
+  top: 6px;
+  left: 6px;
+  border-top: 2px solid rgba(0, 82, 255, 0.75);
+  border-left: 2px solid rgba(0, 82, 255, 0.75);
+}
+
+.phenom-hud-frame::after {
+  bottom: 6px;
+  right: 6px;
+  border-bottom: 2px solid rgba(0, 82, 255, 0.75);
+  border-right: 2px solid rgba(0, 82, 255, 0.75);
+}
+
+/* Futuristic prompt chip & glass chat composer */
+.phenom-holo-chip {
+  background: rgba(0, 82, 255, 0.10) !important;
+  border: 1px solid rgba(0, 82, 255, 0.36) !important;
+  box-shadow: inset 2px 0 0 #0052ff, 0 4px 14px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(12px);
+}
+
+.phenom-holo-chip:hover {
+  background: rgba(0, 82, 255, 0.22) !important;
+  border-color: rgba(124, 77, 255, 0.75) !important;
+  box-shadow: inset 2px 0 0 #ccff00, 0 0 18px rgba(0, 82, 255, 0.35);
+}
+
+[data-animation-level="off"] .phenom-hud-ring-outer,
+[data-animation-level="off"] .phenom-hud-ring-inner,
+[data-animation-level="low"] .phenom-hud-ring-outer,
+[data-animation-level="low"] .phenom-hud-ring-inner {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phenom-hud-ring-outer,
+  .phenom-hud-ring-inner {
+    animation: none !important;
+  }
+}

@@ -690,7 +690,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
               <StackItem style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', height: '100%' }}>
                 <VStack gap={3} style={{ height: '100%', minHeight: 0, maxWidth: 900, width: '100%', marginInline: 'auto' }}>
                   {!splitTelemetry && (messages.length === 0 || orbPinnedOpen) && (
-                    <Card variant="muted" padding={2} className="phenom-energy-border">
+                    <Card variant="muted" padding={2} className="phenom-energy-border phenom-hud-frame">
                       <HudGridBackground>
                         <Orb
                           state={orbState}

@@ -538,9 +538,9 @@ export const Orb: React.FC<OrbProps> = ({
           ? {
               position: 'relative',
               width: '100%',
-              height: 180,
+              height: 224,
               cursor: onClickOrb ? 'pointer' : 'default',
-              background: `radial-gradient(circle at center, ${stateColor}33 0%, transparent 64%)`,
+              background: `radial-gradient(circle at center, ${stateColor}42 0%, rgba(0, 82, 255, 0.08) 42%, transparent 70%)`,
               borderRadius: 'var(--phenom-radius-card, 12px)',
               outline: state === 'voice_not_recognized' ? '2px solid #FF3B5C' : undefined,
               transition: 'transform var(--phenom-dur-state, 400ms) var(--phenom-ease-enter)',
@@ -607,6 +607,8 @@ export const Orb: React.FC<OrbProps> = ({
           onPointerLeave={() => setTrailDots([])}
         >
           <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+          <div aria-hidden="true" className="phenom-hud-ring-outer" />
+          <div aria-hidden="true" className="phenom-hud-ring-inner" />
           {trailDots.map((dot, idx) => (
             <span
               key={dot.id}

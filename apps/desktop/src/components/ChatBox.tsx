@@ -364,9 +364,10 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
                 {ZERO_STATE_CHIPS.map((chip) => (
                   <Button
                     key={chip}
-                    label={chip}
+                    label={`› ${chip}`}
                     variant="secondary"
                     size="sm"
+                    className="phenom-holo-chip"
                     onClick={() => onSendMessage(chip)}
                   />
                 ))}
