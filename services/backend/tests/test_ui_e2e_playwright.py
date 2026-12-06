@@ -49,10 +49,14 @@ def test_desktop_ui_renders_and_passes_e2e_checks(dist_server_url: str):
             page_errors = []
             page.on("pageerror", lambda err: page_errors.append(str(err)))
 
-            # Skip first-run wizard in localStorage so main HUD renders directly
-            page.add_init_script("localStorage.setItem('phenom_first_run_done', 'true');")
-            page.goto(dist_server_url, wait_until="domcontentloaded", timeout=15000)
-            page.wait_for_timeout(1200)
+            # Skip first-run wizard & boot overlay in storage so main HUD renders directly
+            page.add_init_script(
+                "localStorage.setItem('phenom_first_run_done', 'true'); sessionStorage.setItem('phenom_boot_seen', '1');"
+            )
+            page.goto(dist_server_url, wait_until="networkidle", timeout=15000)
+
+            studio_btn = page.get_by_role("button", name="Studio")
+            studio_btn.first.wait_for(state="visible", timeout=5000)
 
             assert page_errors == [], f"Uncaught page errors: {page_errors}"
 
@@ -63,7 +67,6 @@ def test_desktop_ui_renders_and_passes_e2e_checks(dist_server_url: str):
             assert overflow_desktop is False
 
             # 2. HeaderBar + Studio & DAG buttons present
-            studio_btn = page.get_by_role("button", name="Studio")
             assert studio_btn.count() >= 1
 
             dag_btn = page.get_by_role("button", name="DAG")
