@@ -73,7 +73,7 @@
   },
   "dependencies": {
     "@heroicons/react": "^2.2.0",
-    "electron-updater": "^6.3.9"
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "@astryxdesign/cli": "^0.7.17",
