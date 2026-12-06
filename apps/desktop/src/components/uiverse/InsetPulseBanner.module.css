@@ -1,0 +1,22 @@
+.banner {
+  padding: 8px 14px;
+  background: var(--phenom-surface-elevated, rgba(20, 27, 42, 0.9));
+  border-radius: var(--phenom-radius-card, 12px);
+  text-align: center;
+  box-shadow:
+    inset 1px 1px 0 rgba(0, 82, 255, 0.45),
+    inset -1px -1px 0 rgba(204, 255, 0, 0.35);
+}
+
+.eyebrow {
+  font-size: var(--phenom-text-micro-size, 11px);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--phenom-text-secondary, #94a3b8);
+}
+
+.headline {
+  font-weight: 700;
+  font-size: var(--phenom-text-h3-size, 16px);
+  color: var(--phenom-accent-lime, #ccff00);
+}

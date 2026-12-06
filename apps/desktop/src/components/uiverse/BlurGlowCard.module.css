@@ -1,0 +1,26 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--phenom-radius-card, 12px);
+  background: var(--phenom-surface-glass, rgba(13, 17, 26, 0.82));
+  border: 1px solid var(--phenom-border-glass, rgba(255, 255, 255, 0.1));
+  padding: var(--phenom-space-4, 16px);
+  color: var(--phenom-text-primary, #f8fafc);
+}
+
+.inner {
+  position: relative;
+  z-index: 1;
+}
+
+.glow {
+  position: absolute;
+  width: 140px;
+  height: 120px;
+  background: var(--phenom-accent-primary, #0052ff);
+  opacity: 0.22;
+  filter: blur(42px);
+  left: -40px;
+  top: -40px;
+  pointer-events: none;
+}

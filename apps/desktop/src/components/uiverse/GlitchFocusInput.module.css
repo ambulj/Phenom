@@ -1,0 +1,30 @@
+.container {
+  position: relative;
+  width: 100%;
+}
+
+.input {
+  width: 100%;
+  padding: 10px 12px;
+  font-size: var(--phenom-text-body-size, 14px);
+  color: var(--phenom-text-primary, #f8fafc);
+  background: var(--phenom-surface-elevated, rgba(20, 27, 42, 0.9));
+  border: 1px solid var(--phenom-border-glass, rgba(255, 255, 255, 0.14));
+  border-radius: var(--phenom-radius-control, 8px);
+  outline: none;
+  transition: border-color var(--phenom-dur-micro, 120ms) ease, box-shadow var(--phenom-dur-standard, 240ms) ease;
+}
+
+.input:focus {
+  border-color: var(--phenom-accent-primary, #0052ff);
+  box-shadow: 0 0 12px rgba(0, 82, 255, 0.3);
+}
+
+.label {
+  display: block;
+  margin-bottom: 4px;
+  font-size: var(--phenom-text-micro-size, 11px);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--phenom-text-secondary, #94a3b8);
+}

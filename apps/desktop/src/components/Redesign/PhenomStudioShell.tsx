@@ -37,8 +37,9 @@ import {
   ChatBubbleLeftRightIcon,
 } from '@heroicons/react/24/outline';
 
-import { Orb, OrbQualityLevel } from '../Orb';
+import { Orb, OrbQualityLevel, STATE_CSS_HEX } from '../Orb';
 import { ChatBox, ChatDensity, ChatMessage } from '../ChatBox';
+import { uiSoundFX, isUiSoundEnabled, setUiSoundEnabled } from '../../utils/uiSoundFX';
 import { ActiveModelIndicator } from '../CyberHUD/ActiveModelIndicator';
 import { SystemSentinelStrip } from '../CyberHUD/SystemSentinelStrip';
 import { FloatingDock } from './FloatingDock';
@@ -130,6 +131,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
   const [isShortcutsOpen, setIsShortcutsOpen] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [highContrastFocus, setHighContrastFocus] = useState<boolean>(false);
+  const [uiSoundEnabled, setUiSoundState] = useState<boolean>(() => isUiSoundEnabled());
   const headerRowRef = useRef<HTMLDivElement>(null);
   const [isCompactHeader, setIsCompactHeader] = useState<boolean>(false);
   const [isHeaderOverflowOpen, setIsHeaderOverflowOpen] = useState<boolean>(false);
@@ -179,6 +181,15 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
   }, []);
 
   const isHalted = orbState === 'halted';
+  const isApprovalsOpen = activePanel === 'approvals';
+  const isDofBlurred = !isApprovalsOpen && (Boolean(activePanel) || isPaletteOpen || isShortcutsOpen);
+  const ambientColor = STATE_CSS_HEX[orbState] || '#0052FF';
+
+  useEffect(() => {
+    if (activePanel && activePanel !== 'approvals') {
+      uiSoundFX.playPanelOpen();
+    }
+  }, [activePanel]);
 
   const commands: PaletteCommand[] = useMemo(
     () => [
@@ -510,7 +521,16 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
       <Layout
         height="fill"
         header={
-          <LayoutHeader padding={4}>
+          <LayoutHeader
+            padding={4}
+            style={
+              isApprovalsOpen
+                ? undefined
+                : {
+                    background: `radial-gradient(ellipse 65% 110% at 50% 100%, ${ambientColor}14 0%, transparent 72%)`,
+                  }
+            }
+          >
             <VStack gap={2}>
               <div ref={headerRowRef} style={{ width: '100%', minWidth: 0 }}>
                 <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap" style={{ width: '100%', minWidth: 0 }}>
@@ -655,7 +675,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
           </LayoutHeader>
         }
         content={
-          <LayoutContent padding={4}>
+          <LayoutContent padding={4} className={isDofBlurred ? 'phenom-dof-blur' : undefined}>
             <HStack gap={4} vAlign="stretch" style={{ height: '100%', minHeight: 0 }}>
               <StackItem style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', height: '100%' }}>
                 <VStack gap={3} style={{ height: '100%', minHeight: 0, maxWidth: 900, width: '100%', marginInline: 'auto' }}>
@@ -764,7 +784,9 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
           padding={4}
         >
           <Suspense fallback={<Text size="sm" color="secondary">Loading panel...</Text>}>
-            {renderPanelContent(activePanel)}
+            <div className={isApprovalsOpen ? undefined : 'phenom-panel-enter'} style={{ height: '100%' }}>
+              {renderPanelContent(activePanel)}
+            </div>
           </Suspense>
         </Drawer>
       )}
@@ -819,6 +841,15 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
               description="Emphasizes keyboard focus outlines across all controls"
               value={highContrastFocus}
               onChange={setHighContrastFocus}
+            />
+            <Switch
+              label="Subtle UI Sound Cues (Off by default)"
+              description="Soft tone on panel open and Tier-2+ approvals; silent on routine clicks"
+              value={uiSoundEnabled}
+              onChange={(val) => {
+                setUiSoundState(val);
+                setUiSoundEnabled(val);
+              }}
             />
           </VStack>
         </VStack>

@@ -1,0 +1,39 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--phenom-space-4, 16px);
+  border-radius: var(--phenom-radius-card, 12px);
+  background: var(--phenom-surface-elevated, rgba(20, 27, 42, 0.9));
+  border: 1px solid var(--phenom-border-glass, rgba(255, 255, 255, 0.12));
+  transition: transform var(--phenom-dur-standard, 240ms) var(--phenom-ease-enter, ease);
+}
+
+.card:hover {
+  transform: scale(1.01);
+}
+
+.banner {
+  position: absolute;
+  top: 8px;
+  right: -28px;
+  background: var(--phenom-accent-primary, #0052ff);
+  color: var(--phenom-text-primary, #f8fafc);
+  padding: 2px 32px;
+  transform: rotate(35deg);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+}
+
+.title {
+  font-size: var(--phenom-text-h3-size, 16px);
+  font-weight: 600;
+  color: var(--phenom-text-primary, #f8fafc);
+  margin: 0 0 4px;
+}
+
+.subtitle {
+  font-size: var(--phenom-text-small-size, 12px);
+  color: var(--phenom-text-secondary, #94a3b8);
+  margin: 0;
+}

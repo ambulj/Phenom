@@ -100,6 +100,33 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
   const [showTrace, setShowTrace] = useState<boolean>(false);
   const [traceSteps, setTraceSteps] = useState<Array<{ id: string; stage: string; summary: string; confidence: number }>>([]);
   const [showScrollBottom, setShowScrollBottom] = useState(false);
+  const FULL_HERO_TITLE = 'Sovereign Studio Ready';
+  const [heroChars, setHeroChars] = useState<number>(() => {
+    try {
+      if (typeof window !== 'undefined' && window.sessionStorage.getItem('phenom_hero_typed') === '1') {
+        return FULL_HERO_TITLE.length;
+      }
+      if (typeof document !== 'undefined' && document.documentElement.getAttribute('data-animation-level') === 'off') {
+        return FULL_HERO_TITLE.length;
+      }
+    } catch {
+      // ignore
+    }
+    return 0;
+  });
+
+  useEffect(() => {
+    if (heroChars >= FULL_HERO_TITLE.length) {
+      try {
+        window.sessionStorage.setItem('phenom_hero_typed', '1');
+      } catch {
+        // ignore
+      }
+      return;
+    }
+    const timer = window.setTimeout(() => setHeroChars((c) => c + 1), 35);
+    return () => window.clearTimeout(timer);
+  }, [heroChars]);
 
   useEffect(() => {
     if (!showTrace) return;
@@ -322,7 +349,7 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
         >
           {!hasHistory ? (
             <VStack gap={3} vAlign="center" hAlign="center" style={{ paddingBlock: 'var(--spacing-6)' }}>
-              <Heading level={4}>Sovereign Studio Ready</Heading>
+              <Heading level={4}>{FULL_HERO_TITLE.slice(0, heroChars) || FULL_HERO_TITLE}</Heading>
               <Text size="sm" color="secondary">
                 Ask Phenom anything, switch models in the header, or start from a quick prompt:
               </Text>

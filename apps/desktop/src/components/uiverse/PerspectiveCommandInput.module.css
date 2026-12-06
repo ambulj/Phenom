@@ -1,0 +1,36 @@
+.container {
+  position: relative;
+  background: var(--phenom-surface-glass, rgba(13, 17, 26, 0.82));
+  padding: 10px 12px;
+  display: flex;
+  align-items: center;
+  gap: var(--phenom-space-2, 8px);
+  border: 1px solid rgba(0, 82, 255, 0.4);
+  border-radius: var(--phenom-radius-card, 12px);
+  transition: transform var(--phenom-dur-standard, 240ms) var(--phenom-ease-enter, ease),
+    box-shadow var(--phenom-dur-standard, 240ms) ease;
+}
+
+.container:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(0, 82, 255, 0.22);
+}
+
+.actionBtn {
+  cursor: pointer;
+  border: 1px solid rgba(0, 82, 255, 0.5);
+  background: var(--phenom-accent-primary, #0052ff);
+  color: var(--phenom-text-primary, #f8fafc);
+  border-radius: var(--phenom-radius-control, 8px);
+  padding: 6px 10px;
+  font-size: var(--phenom-text-small-size, 12px);
+}
+
+.input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--phenom-text-primary, #f8fafc);
+  font-size: var(--phenom-text-body-size, 14px);
+}

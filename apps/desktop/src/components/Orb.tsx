@@ -355,9 +355,23 @@ export const Orb: React.FC<OrbProps> = ({
       depthWrite: false,
     });
     const coreSprite = new THREE.Sprite(coreMaterial);
-    coreSprite.scale.set(130, 130, 1);
+    coreSprite.scale.set(120, 120, 1);
     coreSprite.position.set(0, 0, -10);
     scene.add(coreSprite);
+
+    // 3rd layered glow pass: wide ambient bloom with subtle state hue offset
+    const ambientMaterial = new THREE.SpriteMaterial({
+      map: glowTexture,
+      color: currentColor.clone().offsetHSL(0.06, 0.0, -0.05),
+      transparent: true,
+      opacity: 0.28,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    });
+    const ambientSprite = new THREE.Sprite(ambientMaterial);
+    ambientSprite.scale.set(310, 310, 1);
+    ambientSprite.position.set(0, 0, -40);
+    scene.add(ambientSprite);
 
     const clock = new THREE.Clock();
     let animId: number;
@@ -441,8 +455,8 @@ export const Orb: React.FC<OrbProps> = ({
           pos[idx + 1] = by * pulse;
           pos[idx + 2] = bz * pulse;
         } else {
-          // Idle ±5% radial breathing cycle + subtle shimmer drift
-          const breathe = 1.0 + 0.05 * Math.sin(elapsedTime * 1.4);
+          // Idle ±5% radial breathing (~4.0s period) + subtle shimmer drift
+          const breathe = 1.0 + 0.05 * Math.sin(elapsedTime * Math.PI * 0.5);
           const wave = Math.sin(elapsedTime * 0.9 + bx * 0.03) * 2.2;
           pos[idx] = bx * breathe + wave;
           pos[idx + 1] = by * breathe + Math.cos(elapsedTime * 0.9 + by * 0.03) * 2.2;
@@ -450,15 +464,19 @@ export const Orb: React.FC<OrbProps> = ({
         }
       }
 
-      // Sync additive halo & core glow sprites with breathing cycle and active state color
-      const haloPulse = 1.0 + 0.06 * Math.sin(elapsedTime * 1.4) + ampMod * 0.25;
+      // Sync 3 layered glow sprites (tight core, mid halo, wide ambient bloom)
+      const haloPulse = 1.0 + 0.05 * Math.sin(elapsedTime * Math.PI * 0.5) + ampMod * 0.25;
       glowMaterial.color.copy(currentColor);
       glowMaterial.opacity = Math.min(0.95, 0.58 * currentBrightness + ampMod * 0.25);
-      glowSprite.scale.set(225 * haloPulse, 225 * haloPulse, 1);
+      glowSprite.scale.set(220 * haloPulse, 220 * haloPulse, 1);
 
       coreMaterial.color.copy(currentColor);
-      coreMaterial.opacity = Math.min(0.85, 0.38 * currentBrightness + ampMod * 0.2);
-      coreSprite.scale.set(132 * haloPulse, 132 * haloPulse, 1);
+      coreMaterial.opacity = Math.min(0.88, 0.42 * currentBrightness + ampMod * 0.2);
+      coreSprite.scale.set(120 * haloPulse, 120 * haloPulse, 1);
+
+      ambientMaterial.color.copy(currentColor).offsetHSL(0.06, 0.0, -0.05);
+      ambientMaterial.opacity = Math.min(0.45, 0.26 * currentBrightness + ampMod * 0.12);
+      ambientSprite.scale.set(310 * haloPulse, 310 * haloPulse, 1);
 
       geometry.attributes.position.needsUpdate = true;
       particleSystem.rotation.y += delta * 0.15 * currentSpeed;
@@ -575,7 +593,10 @@ export const Orb: React.FC<OrbProps> = ({
           />
         </div>
       ) : (
-        <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+        <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+          <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+          {state === 'idle' && <div aria-hidden="true" className="phenom-orb-glint" />}
+        </div>
       )}
 
       {contextMenuPos && (

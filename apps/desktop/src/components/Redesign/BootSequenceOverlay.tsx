@@ -26,6 +26,15 @@ export const BootSequenceOverlay: React.FC<BootSequenceOverlayProps> = ({ onComp
   });
   const [stepIdx, setStepIdx] = useState(0);
 
+  const BOOT_TITLE = 'PHENOM COMMAND DECK';
+  const [titleChars, setTitleChars] = useState<number>(() => (animationLevel === 'off' ? BOOT_TITLE.length : 0));
+
+  useEffect(() => {
+    if (!visible || titleChars >= BOOT_TITLE.length) return;
+    const t = window.setTimeout(() => setTitleChars((c) => c + 1), 32);
+    return () => window.clearTimeout(t);
+  }, [visible, titleChars]);
+
   const dismiss = () => {
     try {
       window.sessionStorage.setItem('phenom_boot_seen', '1');
@@ -122,7 +131,7 @@ export const BootSequenceOverlay: React.FC<BootSequenceOverlayProps> = ({ onComp
             marginBottom: 8,
           }}
         >
-          PHENOM COMMAND DECK
+          {BOOT_TITLE.slice(0, titleChars) || BOOT_TITLE}
         </div>
 
         <div

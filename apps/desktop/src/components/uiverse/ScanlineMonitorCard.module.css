@@ -1,0 +1,37 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  padding: var(--phenom-space-4, 16px);
+  border-radius: var(--phenom-radius-card, 12px);
+  background: var(--phenom-bg-base, #05070d);
+  border: 1px solid rgba(0, 82, 255, 0.35);
+  color: var(--phenom-text-primary, #f8fafc);
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.04),
+    rgba(255, 255, 255, 0.04) 1px,
+    transparent 1px,
+    transparent 3px
+  );
+  pointer-events: none;
+}
+
+.title {
+  font-size: var(--phenom-text-small-size, 12px);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--phenom-info, #7fa8c9);
+  margin: 0 0 6px;
+}
+
+.body {
+  font-size: var(--phenom-text-body-size, 14px);
+  margin: 0;
+}

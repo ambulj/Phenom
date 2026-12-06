@@ -119,3 +119,114 @@
 [data-full-hud="true"] .phenom-glass-panel {
   box-shadow: 0 0 32px rgba(0, 82, 255, 0.24), inset 0 0 12px rgba(0, 82, 255, 0.10);
 }
+
+/* Section 3b: Subtle 10s chromatic/lens-flare glint sweep on idle Orb */
+.phenom-orb-glint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(124, 77, 255, 0.08) 47%,
+    rgba(255, 255, 255, 0.14) 50%,
+    rgba(0, 82, 255, 0.08) 53%,
+    transparent 62%
+  );
+  background-size: 250% 250%;
+  animation: phenom-glint-sweep 10s ease-in-out infinite;
+  mix-blend-mode: screen;
+}
+
+@keyframes phenom-glint-sweep {
+  0%, 72% {
+    background-position: 140% 140%;
+    opacity: 0;
+  }
+  82% {
+    opacity: 0.7;
+  }
+  96%, 100% {
+    background-position: -40% -40%;
+    opacity: 0;
+  }
+}
+
+/* Section 4.2: Panel entrance choreography (240ms translateY + opacity + scale) */
+.phenom-panel-enter {
+  animation: phenom-panel-in var(--phenom-dur-standard, 240ms) var(--phenom-ease-enter, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
+}
+
+@keyframes phenom-panel-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Section 4.4: Rare 12s border glint sweep on glass panels */
+.phenom-glass-panel {
+  position: relative;
+  overflow: hidden;
+}
+
+.phenom-glass-panel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: linear-gradient(
+    110deg,
+    transparent 42%,
+    rgba(255, 255, 255, 0.10) 50%,
+    transparent 58%
+  );
+  background-size: 260% 260%;
+  animation: phenom-border-glint 12s linear infinite;
+}
+
+@keyframes phenom-border-glint {
+  0%, 82% {
+    background-position: 130% 130%;
+    opacity: 0;
+  }
+  90% {
+    opacity: 0.8;
+  }
+  100% {
+    background-position: -30% -30%;
+    opacity: 0;
+  }
+}
+
+/* Section 4.5: Depth-of-field blur on inactive studio background */
+.phenom-dof-blur {
+  filter: blur(3px) saturate(0.82);
+  transition: filter var(--phenom-dur-standard, 240ms) var(--phenom-ease-enter, ease);
+}
+
+[data-animation-level="off"] .phenom-orb-glint,
+[data-animation-level="low"] .phenom-orb-glint,
+[data-animation-level="off"] .phenom-glass-panel::after,
+[data-animation-level="low"] .phenom-glass-panel::after {
+  animation: none !important;
+  opacity: 0 !important;
+}
+
+[data-animation-level="off"] .phenom-panel-enter {
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phenom-orb-glint,
+  .phenom-glass-panel::after,
+  .phenom-panel-enter {
+    animation: none !important;
+  }
+}
