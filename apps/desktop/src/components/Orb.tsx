@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { OrbState } from '../types/protocol';
+import { useAnimationLevel } from '../hooks/useAnimationLevel';
 
 export type OrbQualityLevel = 'high' | 'medium' | 'low' | 'freeze';
 
@@ -152,6 +153,8 @@ export const Orb: React.FC<OrbProps> = ({
   onKillSwitch,
 }) => {
   const [contextMenuPos, setContextMenuPos] = React.useState<{ x: number; y: number } | null>(null);
+  const [trailDots, setTrailDots] = React.useState<Array<{ id: number; x: number; y: number }>>([]);
+  const { animationLevel } = useAnimationLevel();
   const containerRef = useRef<HTMLDivElement>(null);
   const targetStateRef = useRef<OrbState>(state);
   const amplitudeRef = useRef<number>(amplitude);
@@ -593,8 +596,39 @@ export const Orb: React.FC<OrbProps> = ({
           />
         </div>
       ) : (
-        <div style={{ width: '100%', height: '100%', position: 'relative' }}>
+        <div
+          style={{ width: '100%', height: '100%', position: 'relative' }}
+          onPointerMove={(e) => {
+            if (animationLevel === 'off' || animationLevel === 'low') return;
+            const rect = e.currentTarget.getBoundingClientRect();
+            const dot = { id: Date.now() + Math.random(), x: e.clientX - rect.left, y: e.clientY - rect.top };
+            setTrailDots((prev) => [...prev.slice(-5), dot]);
+          }}
+          onPointerLeave={() => setTrailDots([])}
+        >
           <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
+          {trailDots.map((dot, idx) => (
+            <span
+              key={dot.id}
+              aria-hidden="true"
+              className="phenom-cursor-trail-dot"
+              style={{
+                position: 'absolute',
+                left: dot.x,
+                top: dot.y,
+                width: 6,
+                height: 6,
+                marginLeft: -3,
+                marginTop: -3,
+                borderRadius: '50%',
+                pointerEvents: 'none',
+                background: stateColor,
+                opacity: (idx + 1) / (trailDots.length + 1) * 0.65,
+                boxShadow: `0 0 8px ${stateColor}`,
+                transition: 'opacity 220ms ease',
+              }}
+            />
+          ))}
           {state === 'idle' && (
             <>
               <div aria-hidden="true" className="phenom-orb-glint" />
