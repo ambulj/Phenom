@@ -1,4 +1,4 @@
-import React, { Suspense, useEffect, useMemo, useState } from 'react';
+import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { AppShell } from '@astryxdesign/core/AppShell';
 import {
   SideNav,
@@ -87,6 +87,11 @@ export interface PhenomStudioShellProps {
   renderPanelContent: (panel: string) => React.ReactNode;
 }
 
+// Empirically measured at 1600x900: left status cluster (100.26px) + right toolbar cluster (657.83px) + 16px gap = 774.09px.
+// Adding ~26px safety buffer yields 800px, plus 24px hysteresis to prevent flicker near the boundary.
+export const HEADER_COMPACT_THRESHOLD_PX = 800;
+const HEADER_COMPACT_HYSTERESIS_PX = 24;
+
 export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
   orbState,
   amplitude,
@@ -124,15 +129,30 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
   const [isShortcutsOpen, setIsShortcutsOpen] = useState<boolean>(false);
   const [reducedMotion, setReducedMotion] = useState<boolean>(false);
   const [highContrastFocus, setHighContrastFocus] = useState<boolean>(false);
-  const [isCompactHeader, setIsCompactHeader] = useState<boolean>(() =>
-    typeof window !== 'undefined' ? window.innerWidth < 1280 : false
-  );
+  const headerRowRef = useRef<HTMLDivElement>(null);
+  const [isCompactHeader, setIsCompactHeader] = useState<boolean>(false);
   const [isHeaderOverflowOpen, setIsHeaderOverflowOpen] = useState<boolean>(false);
 
   useEffect(() => {
-    const onResize = () => setIsCompactHeader(window.innerWidth < 1280);
-    window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    const el = headerRowRef.current;
+    if (!el) return;
+
+    const evaluateWidth = (width: number) => {
+      if (width <= 0) return;
+      setIsCompactHeader((prev) => {
+        if (!prev && width < HEADER_COMPACT_THRESHOLD_PX) return true;
+        if (prev && width >= HEADER_COMPACT_THRESHOLD_PX + HEADER_COMPACT_HYSTERESIS_PX) return false;
+        return prev;
+      });
+    };
+
+    evaluateWidth(el.getBoundingClientRect().width);
+    const observer = new ResizeObserver((entries) => {
+      const width = entries[0]?.contentRect.width ?? el.getBoundingClientRect().width;
+      evaluateWidth(width);
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
   }, []);
 
   const cycleDensity = () => {
@@ -491,7 +511,8 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
         header={
           <LayoutHeader padding={4}>
             <VStack gap={2}>
-              <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap" style={{ width: '100%', minWidth: 0 }}>
+              <div ref={headerRowRef} style={{ width: '100%', minWidth: 0 }}>
+                <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap" style={{ width: '100%', minWidth: 0 }}>
                 <HStack vAlign="center" gap={2} style={{ flexShrink: 0 }}>
                   <StatusDot
                     variant={isConnected ? 'success' : 'warning'}
@@ -627,6 +648,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                   />
                 </HStack>
               </HStack>
+              </div>
               <SystemSentinelStrip />
             </VStack>
           </LayoutHeader>
