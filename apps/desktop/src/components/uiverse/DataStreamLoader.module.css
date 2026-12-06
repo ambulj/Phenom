@@ -1,0 +1,20 @@
+.loader {
+  width: 36px;
+  height: 28px;
+  background:
+    linear-gradient(transparent calc(1 * 100% / 6), var(--phenom-accent-primary, #0052ff) 0 calc(3 * 100% / 6), transparent 0),
+    linear-gradient(transparent calc(2 * 100% / 6), var(--phenom-info, #7fa8c9) 0 calc(4 * 100% / 6), transparent 0),
+    linear-gradient(transparent calc(3 * 100% / 6), var(--phenom-accent-primary, #0052ff) 0 calc(5 * 100% / 6), transparent 0);
+  background-size: 8px 400%;
+  background-repeat: no-repeat;
+  animation: matrix 1s infinite linear;
+}
+
+@keyframes matrix {
+  0% {
+    background-position: 0% 100%, 50% 100%, 100% 100%;
+  }
+  100% {
+    background-position: 0% 0%, 50% 0%, 100% 0%;
+  }
+}

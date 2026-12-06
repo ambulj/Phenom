@@ -1,0 +1,63 @@
+.btn {
+  min-width: 112px;
+  height: 36px;
+  padding: 0 14px;
+  background-color: var(--phenom-surface-elevated, rgba(20, 27, 42, 0.9));
+  border: 1px solid var(--phenom-border-glass, rgba(255, 255, 255, 0.1));
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+  border-radius: var(--phenom-radius-control, 8px);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  position: relative;
+  overflow: hidden;
+  transition: box-shadow var(--phenom-dur-standard, 240ms) var(--phenom-ease-enter, ease),
+    border-color var(--phenom-dur-standard, 240ms) ease;
+}
+
+.text {
+  color: var(--phenom-accent-lime, #ccff00);
+  font-size: var(--phenom-text-small-size, 12px);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  z-index: 2;
+  margin: 0;
+  transition: color var(--phenom-dur-standard, 240ms) ease;
+}
+
+.icon {
+  z-index: 2;
+  display: inline-flex;
+  color: var(--phenom-accent-lime, #ccff00);
+  transition: color var(--phenom-dur-standard, 240ms) ease;
+}
+
+.effect {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  background-color: var(--phenom-accent-lime, #ccff00);
+  border-radius: 50%;
+  z-index: 1;
+  opacity: 0;
+  transform: scale(1);
+  transition: transform var(--phenom-dur-standard, 240ms) var(--phenom-ease-enter, ease),
+    opacity var(--phenom-dur-standard, 240ms) ease;
+}
+
+.btn:hover:not(:disabled) {
+  border-color: var(--phenom-accent-lime, #ccff00);
+  box-shadow: 0 0 14px rgba(204, 255, 0, 0.35);
+}
+
+.btn:hover:not(:disabled) .effect {
+  transform: scale(16);
+  opacity: 1;
+}
+
+.btn:hover:not(:disabled) .text,
+.btn:hover:not(:disabled) .icon {
+  color: var(--phenom-bg-base, #05070d);
+}

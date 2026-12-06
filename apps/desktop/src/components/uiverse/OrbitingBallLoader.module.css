@@ -1,0 +1,47 @@
+.loader {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  position: relative;
+  border: 2px solid rgba(0, 82, 255, 0.25);
+  box-shadow: 0 0 12px rgba(0, 82, 255, 0.18), inset 0 0 8px rgba(124, 77, 255, 0.2);
+}
+
+.loader::before {
+  content: "";
+  display: inline-block;
+  position: absolute;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  background: repeating-conic-gradient(
+    rgba(0, 82, 255, 0.22) 0%,
+    rgba(124, 77, 255, 0.5) 16%,
+    rgba(13, 17, 26, 0.9) 33.33%
+  );
+}
+
+.ball {
+  width: 5px;
+  height: 5px;
+  display: inline-block;
+  background: radial-gradient(circle at 2px 2px, var(--phenom-text-primary, #f8fafc) 15%, var(--phenom-accent-primary, #0052ff));
+  border-radius: 50%;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) translateX(19px);
+  animation: rotate 3.2s calc(var(--delay) * 0.16s) infinite linear;
+}
+
+@keyframes rotate {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg) translateX(19px);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg) translateX(19px);
+  }
+}

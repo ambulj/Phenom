@@ -1,0 +1,76 @@
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--phenom-space-2, 8px);
+}
+
+.input {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.label {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--phenom-space-2, 8px);
+  font-size: var(--phenom-text-body-size, 14px);
+  color: var(--phenom-text-primary, #f8fafc);
+}
+
+.icon {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: stroke var(--phenom-dur-standard, 240ms) ease, fill var(--phenom-dur-standard, 240ms) ease;
+}
+
+.back {
+  stroke: var(--phenom-text-secondary, #94a3b8);
+  transition: transform var(--phenom-dur-standard, 240ms) ease, stroke var(--phenom-dur-standard, 240ms) ease;
+}
+
+.check {
+  stroke: var(--phenom-text-primary, #f8fafc);
+  stroke-dasharray: 16;
+  stroke-dashoffset: 16;
+  transition: stroke-dashoffset var(--phenom-dur-standard, 240ms) ease;
+}
+
+.input:checked + .label .icon {
+  fill: var(--phenom-accent-primary, #0052ff);
+}
+
+.input:checked + .label .back {
+  stroke: var(--phenom-accent-primary, #0052ff);
+  transform: scale(1.08);
+  animation: bookmark-pop var(--phenom-dur-standard, 240ms) ease;
+}
+
+.input:checked + .label .check {
+  stroke-dashoffset: 0;
+  transition-delay: var(--phenom-dur-micro, 120ms);
+}
+
+.input:focus-visible + .label {
+  outline: 2px solid var(--phenom-accent-primary, #0052ff);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@keyframes bookmark-pop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.16);
+  }
+  100% {
+    transform: scale(1.08);
+  }
+}

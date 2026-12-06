@@ -15,6 +15,7 @@ import { Text, Heading } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { useToast } from '@astryxdesign/core/Toast';
 import { apiFetch } from '../utils/api';
+import { DataStreamLoader } from './uiverse/DataStreamLoader';
 import {
   PaperAirplaneIcon,
   StopIcon,
@@ -281,12 +282,15 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
       >
         <div style={{ paddingInline: 'var(--spacing-1)', marginBottom: 4 }}>
           <HStack hAlign="between" vAlign="center" gap={2}>
-            <Button
-              label={showTrace ? 'Hide Thought Stream' : 'Thought Stream'}
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowTrace((prev) => !prev)}
-            />
+            <HStack vAlign="center" gap={2}>
+              <Button
+                label={showTrace ? 'Hide Thought Stream' : 'Thought Stream'}
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowTrace((prev) => !prev)}
+              />
+              {isStreaming && <DataStreamLoader label="Streaming response" />}
+            </HStack>
             {traceSteps[0] && (
               <Badge
                 label={`Confidence ${Math.round(traceSteps[0].confidence * 100)}%${traceSteps[0].confidence < 0.6 ? ' (Ask-First)' : ''}`}

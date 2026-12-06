@@ -45,6 +45,7 @@ import { FloatingDock } from './FloatingDock';
 import { HomeWidgetBoard } from './HomeWidgetBoard';
 import { LiveCaptionsStrip } from './LiveCaptionsStrip';
 import { ActivityTimelineStrip } from './ActivityTimelineStrip';
+import { HudGridBackground } from '../uiverse/HudGridBackground';
 import { OrbState } from '../../types/protocol';
 import { DeveloperWorkspaceState } from '../../types/workspace';
 
@@ -660,13 +661,15 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                 <VStack gap={3} style={{ height: '100%', minHeight: 0, maxWidth: 900, width: '100%', marginInline: 'auto' }}>
                   {!splitTelemetry && (messages.length === 0 || orbPinnedOpen) && (
                     <Card variant="muted" padding={2}>
-                      <Orb
-                        state={orbState}
-                        isShrunk={messages.length > 0}
-                        amplitude={amplitude}
-                        qualityLevel={reducedMotion ? 'low' : orbQuality}
-                        embedded
-                      />
+                      <HudGridBackground>
+                        <Orb
+                          state={orbState}
+                          isShrunk={messages.length > 0}
+                          amplitude={amplitude}
+                          qualityLevel={reducedMotion ? 'low' : orbQuality}
+                          embedded
+                        />
+                      </HudGridBackground>
                     </Card>
                   )}
 

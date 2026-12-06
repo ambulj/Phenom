@@ -6,6 +6,7 @@ import { HStack, VStack } from '@astryxdesign/core/Stack';
 import { Text } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { apiFetch } from '../../utils/api';
+import { GlitchRadioGroup } from '../uiverse/GlitchRadioGroup';
 
 export const TierCControlsTab: React.FC = () => {
   const [displays, setDisplays] = useState<any[]>([]);
@@ -93,11 +94,17 @@ export const TierCControlsTab: React.FC = () => {
       <VStack gap={3}>
         <HStack hAlign="between" vAlign="center" gap={2} wrap="wrap">
           <Text weight="semibold" size="sm">ADVANCED DECK CONTROLS (TIER C)</Text>
-          <Button
-            label={fullHud ? 'Full HUD: ON' : 'Full HUD Mode'}
-            size="sm"
-            variant={fullHud ? 'primary' : 'ghost'}
-            onClick={toggleFullHud}
+          <GlitchRadioGroup
+            ariaLabel="Full HUD Mode"
+            value={fullHud ? 'hud' : 'std'}
+            onChange={(val) => {
+              const next = val === 'hud';
+              if (next !== fullHud) toggleFullHud();
+            }}
+            options={[
+              { value: 'std', label: 'STD' },
+              { value: 'hud', label: 'FULL HUD' },
+            ]}
           />
         </HStack>
 
