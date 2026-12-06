@@ -230,3 +230,193 @@
     animation: none !important;
   }
 }
+
+/* Section 2.1: Orb idle sonar pulse ring (8s) */
+.phenom-orb-sonar {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 140px;
+  height: 140px;
+  margin-left: -70px;
+  margin-top: -70px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 82, 255, 0.55);
+  pointer-events: none;
+  animation: phenom-sonar 8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+}
+
+@keyframes phenom-sonar {
+  0% {
+    transform: scale(0.75);
+    opacity: 0;
+  }
+  8% {
+    opacity: 0.65;
+  }
+  38%, 100% {
+    transform: scale(1.65);
+    opacity: 0;
+  }
+}
+
+/* Section 2.1: Orbiting specialist agent satellites */
+.phenom-orb-satellites {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.phenom-satellite {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--phenom-accent-lime, #ccff00);
+  box-shadow: 0 0 10px rgba(204, 255, 0, 0.75);
+  animation: phenom-orbit var(--orbit-dur, 6s) linear infinite;
+}
+
+@keyframes phenom-orbit {
+  from {
+    transform: translate(-50%, -50%) rotate(0deg) translateX(var(--orbit-r, 78px));
+  }
+  to {
+    transform: translate(-50%, -50%) rotate(360deg) translateX(var(--orbit-r, 78px));
+  }
+}
+
+/* Section 2.2: Living background circuit pulses & breathing load vignette */
+.phenom-grid-pulse {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, transparent 0%, rgba(0, 82, 255, 0.22) 50%, transparent 100%) 0 28% / 35% 1px no-repeat,
+    linear-gradient(90deg, transparent 0%, rgba(124, 77, 255, 0.18) 50%, transparent 100%) 0 72% / 28% 1px no-repeat;
+  animation: phenom-circuit-flow 12s linear infinite;
+}
+
+@keyframes phenom-circuit-flow {
+  0% {
+    background-position: -40% 28%, 140% 72%;
+    opacity: 0;
+  }
+  20%, 80% {
+    opacity: 0.85;
+  }
+  100% {
+    background-position: 140% 28%, -40% 72%;
+    opacity: 0;
+  }
+}
+
+.phenom-load-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: radial-gradient(circle at 50% 45%, transparent 55%, rgba(0, 82, 255, 0.06) 100%);
+  animation: phenom-vignette-breathe 9s ease-in-out infinite;
+}
+
+@keyframes phenom-vignette-breathe {
+  0%, 100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+/* Section 2.3: Energy-trace border & Materialize-in scanline reveal */
+.phenom-energy-border {
+  position: relative;
+  border: 1px solid rgba(0, 82, 255, 0.35);
+}
+
+.phenom-panel-materialize {
+  animation: phenom-materialize 340ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes phenom-materialize {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+/* Section 2.4: Voice waveform & neural thinking dots */
+.phenom-waveform-bar {
+  width: 3px;
+  border-radius: 999px;
+  transition: height 90ms ease-out;
+}
+
+.phenom-neural-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.phenom-neural-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--phenom-accent-primary, #0052ff);
+  box-shadow: 0 0 8px rgba(0, 82, 255, 0.65);
+  animation: phenom-neural-travel 1.2s ease-in-out infinite;
+}
+
+.phenom-neural-dot:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.phenom-neural-dot:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes phenom-neural-travel {
+  0%, 80%, 100% {
+    transform: scale(0.75);
+    opacity: 0.45;
+  }
+  40% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+}
+
+/* Section 3 Restraint: Low drops purely ambient effects; Off disables all */
+[data-animation-level="low"] .phenom-orb-sonar,
+[data-animation-level="low"] .phenom-orb-satellites,
+[data-animation-level="low"] .phenom-grid-pulse,
+[data-animation-level="low"] .phenom-load-vignette,
+[data-animation-level="off"] .phenom-orb-sonar,
+[data-animation-level="off"] .phenom-orb-satellites,
+[data-animation-level="off"] .phenom-grid-pulse,
+[data-animation-level="off"] .phenom-load-vignette,
+[data-animation-level="off"] .phenom-panel-materialize,
+[data-animation-level="off"] .phenom-neural-dot {
+  animation: none !important;
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phenom-orb-sonar,
+  .phenom-orb-satellites,
+  .phenom-grid-pulse,
+  .phenom-load-vignette,
+  .phenom-panel-materialize,
+  .phenom-neural-dot {
+    animation: none !important;
+  }
+}

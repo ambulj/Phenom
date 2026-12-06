@@ -140,11 +140,16 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
     const el = headerRowRef.current;
     if (!el) return;
 
+    const dynamicThreshold =
+      HEADER_COMPACT_THRESHOLD_PX +
+      (workspaceState?.name ? 110 : 0) +
+      (messages.length > 0 && !splitTelemetry ? 100 : 0);
+
     const evaluateWidth = (width: number) => {
       if (width <= 0) return;
       setIsCompactHeader((prev) => {
-        if (!prev && width < HEADER_COMPACT_THRESHOLD_PX) return true;
-        if (prev && width >= HEADER_COMPACT_THRESHOLD_PX + HEADER_COMPACT_HYSTERESIS_PX) return false;
+        if (!prev && width < dynamicThreshold) return true;
+        if (prev && width >= dynamicThreshold + HEADER_COMPACT_HYSTERESIS_PX) return false;
         return prev;
       });
     };
@@ -156,7 +161,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
     });
     observer.observe(el);
     return () => observer.disconnect();
-  }, []);
+  }, [workspaceState?.name, messages.length, splitTelemetry]);
 
   const cycleDensity = () => {
     setChatDensity((prev) =>
@@ -184,11 +189,16 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
   const isApprovalsOpen = activePanel === 'approvals';
   const isDofBlurred = !isApprovalsOpen && (Boolean(activePanel) || isPaletteOpen || isShortcutsOpen);
   const ambientColor = STATE_CSS_HEX[orbState] || '#0052FF';
+  const [showSynapseArc, setShowSynapseArc] = useState(false);
 
   useEffect(() => {
     if (activePanel && activePanel !== 'approvals') {
       uiSoundFX.playPanelOpen();
+      setShowSynapseArc(true);
+      const timer = window.setTimeout(() => setShowSynapseArc(false), 700);
+      return () => window.clearTimeout(timer);
     }
+    setShowSynapseArc(false);
   }, [activePanel]);
 
   const commands: PaletteCommand[] = useMemo(
@@ -680,7 +690,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
               <StackItem style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', height: '100%' }}>
                 <VStack gap={3} style={{ height: '100%', minHeight: 0, maxWidth: 900, width: '100%', marginInline: 'auto' }}>
                   {!splitTelemetry && (messages.length === 0 || orbPinnedOpen) && (
-                    <Card variant="muted" padding={2}>
+                    <Card variant="muted" padding={2} className="phenom-energy-border">
                       <HudGridBackground>
                         <Orb
                           state={orbState}
@@ -698,6 +708,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
                   <LiveCaptionsStrip
                     captionText={streamingText || (messages.length > 0 ? messages[messages.length - 1].content : '')}
                     orbState={orbState}
+                    amplitude={amplitude}
                   />
 
                   <ChatBox
@@ -784,11 +795,38 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
           padding={4}
         >
           <Suspense fallback={<Text size="sm" color="secondary">Loading panel...</Text>}>
-            <div className={isApprovalsOpen ? undefined : 'phenom-panel-enter'} style={{ height: '100%' }}>
+            <div className={isApprovalsOpen ? undefined : 'phenom-panel-enter phenom-panel-materialize'} style={{ height: '100%' }}>
               {renderPanelContent(activePanel)}
             </div>
           </Suspense>
         </Drawer>
+      )}
+
+      {!isApprovalsOpen && !reducedMotion && (
+        <div className="phenom-load-vignette" aria-hidden="true" />
+      )}
+
+      {showSynapseArc && !reducedMotion && (
+        <svg
+          aria-hidden="true"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            width: '100%',
+            height: '100%',
+            pointerEvents: 'none',
+            zIndex: 180,
+          }}
+        >
+          <path
+            d="M 240 200 Q 520 90 780 220"
+            fill="none"
+            stroke={ambientColor}
+            strokeWidth="1.5"
+            strokeOpacity="0.45"
+            strokeDasharray="6 6"
+          />
+        </svg>
       )}
 
       <FloatingDock

@@ -154,10 +154,22 @@ export const App: React.FC = () => {
 
   const [confirmRequest, setConfirmRequest] = useState<ConfirmRequestPayload | null>(null);
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
+  const lastToastAtRef = useRef<Record<string, number>>({});
 
   const addToast = (type: ToastType, title: string, message?: string, durationMs?: number) => {
-    const id = `toast_${Date.now()}_${Math.random().toString(36).substr(2, 5)}`;
-    setToasts((prev) => [...prev, { id, type, title, message, durationMs }]);
+    const key = `${type}|${title}|${message || ''}`;
+    const now = Date.now();
+    if (now - (lastToastAtRef.current[key] || 0) < 3000) {
+      return;
+    }
+    lastToastAtRef.current[key] = now;
+    const id = `toast_${now}_${Math.random().toString(36).substr(2, 5)}`;
+    setToasts((prev) => {
+      if (prev.some((t) => t.type === type && t.title === title && t.message === message)) {
+        return prev;
+      }
+      return [...prev, { id, type, title, message, durationMs }];
+    });
   };
 
   const dismissToast = (id: string) => {

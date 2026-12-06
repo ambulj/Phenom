@@ -41,10 +41,14 @@ export const HudGridBackground: React.FC<HudGridBackgroundProps> = ({
     <div
       className={className ? `${styles.grid} ${className}` : styles.grid}
       style={{
+        position: 'relative',
         backgroundPosition: `${offset.x}px ${offset.y}px`,
         transition: 'background-position 160ms ease-out',
       }}
     >
+      {animationLevel !== 'off' && animationLevel !== 'low' && (
+        <div className="phenom-grid-pulse" aria-hidden="true" />
+      )}
       {children}
     </div>
   );

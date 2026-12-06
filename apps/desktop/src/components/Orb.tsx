@@ -595,7 +595,20 @@ export const Orb: React.FC<OrbProps> = ({
       ) : (
         <div style={{ width: '100%', height: '100%', position: 'relative' }}>
           <div ref={containerRef} style={{ width: '100%', height: '100%' }} />
-          {state === 'idle' && <div aria-hidden="true" className="phenom-orb-glint" />}
+          {state === 'idle' && (
+            <>
+              <div aria-hidden="true" className="phenom-orb-glint" />
+              <div aria-hidden="true" className="phenom-orb-sonar" />
+            </>
+          )}
+          {(state === 'thinking' || state === 'acting') && (
+            <div aria-hidden="true" className="phenom-orb-satellites">
+              <span className="phenom-satellite" style={{ '--orbit-r': '68px', '--orbit-dur': '4.5s' } as React.CSSProperties} />
+              <span className="phenom-satellite" style={{ '--orbit-r': '82px', '--orbit-dur': '6.2s' } as React.CSSProperties} />
+              <span className="phenom-satellite" style={{ '--orbit-r': '94px', '--orbit-dur': '8.0s' } as React.CSSProperties} />
+              <span className="phenom-satellite" style={{ '--orbit-r': '58px', '--orbit-dur': '3.8s' } as React.CSSProperties} />
+            </div>
+          )}
         </div>
       )}
 

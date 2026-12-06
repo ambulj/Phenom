@@ -317,6 +317,13 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
                 onClick={() => setShowTrace((prev) => !prev)}
               />
               {isStreaming && <DataStreamLoader label="Streaming response" />}
+              {(isStreaming || orbState === 'thinking') && (
+                <span className="phenom-neural-dots" aria-label="Phenom is thinking">
+                  <span className="phenom-neural-dot" />
+                  <span className="phenom-neural-dot" />
+                  <span className="phenom-neural-dot" />
+                </span>
+              )}
             </HStack>
             {traceSteps[0] && (
               <Badge
