@@ -688,7 +688,7 @@ export const PhenomStudioShell: React.FC<PhenomStudioShellProps> = ({
           <LayoutContent padding={4} className={isDofBlurred ? 'phenom-dof-blur' : undefined}>
             <HStack gap={4} vAlign="stretch" style={{ height: '100%', minHeight: 0 }}>
               <StackItem style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', height: '100%' }}>
-                <VStack gap={3} style={{ height: '100%', minHeight: 0, maxWidth: 900, width: '100%', marginInline: 'auto' }}>
+                <VStack gap={3} style={{ height: '100%', minHeight: 0, maxWidth: 900, width: '100%', marginInline: 'auto', paddingBottom: 62 }}>
                   {!splitTelemetry && (messages.length === 0 || orbPinnedOpen) && (
                     <Card variant="muted" padding={2} className="phenom-energy-border phenom-hud-frame">
                       <HudGridBackground>

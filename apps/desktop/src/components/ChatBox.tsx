@@ -352,7 +352,15 @@ export const ChatBox: React.FC<ChatBoxProps> = ({
         <div
           ref={scrollContainerRef}
           onScroll={handleScroll}
-          style={{ flex: 1, minHeight: 0, overflowY: 'auto', paddingInline: 'var(--spacing-1)' }}
+          style={{
+            flex: 1,
+            minHeight: 0,
+            overflowY: 'auto',
+            paddingInline: 'var(--spacing-1)',
+            display: !hasHistory ? 'flex' : undefined,
+            flexDirection: !hasHistory ? 'column' : undefined,
+            justifyContent: !hasHistory ? 'center' : undefined,
+          }}
         >
           {!hasHistory ? (
             <VStack gap={3} vAlign="center" hAlign="center" style={{ paddingBlock: 'var(--spacing-6)' }}>
